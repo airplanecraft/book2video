@@ -1,0 +1,382 @@
+episode:
+  id: ep01-4
+  book: 从零构建编程智能体（上册）
+  chapter: 第1章
+  section: '1.4'
+  title: 为什么搜到了关键词，仍然列错了任务？
+  header: 从零构建编程智能体 · 第1章 1.4 搜到关键词为什么还列错
+  source: taskflow/chapters/01-first/zh/chapter.md §1.4 及章末练习/自测
+  mode: script
+  goals:
+  - 用三个表达式亲手算清：标题匹配和状态待办是两道判断，缺一不可
+  - 换五个查询词，把一句「搜索又坏了」缩小成别人能复查的故障记录
+  - 识破「去掉第一项」的错误修法，并想清半个单词算不算匹配要先约定
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch01
+publish:
+  title: "《从零构建编程智能体》1.4 为什么搜到了关键词，仍然列错了任务？"
+  description: "亲手算 if、换五个查询词，第1章小结练习自测。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 上一集我们找到了决定名单的那一行，问题也定位了：程序只看了标题，没看状态。可是先别急着改。这一集要回答一个更基础的问题：为什么搜到了关键词，仍然会列错任务？答案藏在两道判断里。标题里有没有这个词，是一道；任务是不是还待办，是另一道。只过第一道就收下，名单自然会错。这一集我们不改代码，先把判断算清楚，再学会把故障说到别人能复查。最后小结第 1 章，预告第 2 章。
+  scene:
+    type: title
+    kicker: 第 1 章 · 1.4 章末集
+    headline: 搜到关键词，为什么还列错？
+    subline: 标题是一道判断 · 状态是另一道 · **只过一道就收下，名单必错**
+    footer: 本集不改代码：先算清判断，再写一份能复查的故障记录
+  handout: 上一集已定位：程序只看标题、没看状态。本集不改代码，先算清「标题匹配」与「状态待办」两道判断，再把故障缩小成别人能复查的记录，最后小结第 1 章并预告第 2 章。本集全程离线，不调用任何模型、不需要密钥。
+- num: 2
+  title: 本集目标
+  narration: 本集三个目标。第一，在终端里亲手算三个表达式，搞懂 lower、in、两个等号和 and 各在问什么。第二，换五个查询词运行演示，把一句「搜索又坏了」缩小成具体的输入、要求和实际结果。第三，识破一个看起来能修好的错误改法，并想一想：只输入半个单词，到底算不算匹配？跟做前确认你站在 ch01 的 start 目录，三张任务卡已恢复原样：T1 已完成，T2、T3 待办。
+  scene:
+    type: goals
+    items:
+    - title: 算清三个表达式
+      detail: lower / in / == / and 各在问什么
+    - title: 五个词缩小故障
+      detail: 输入、要求、实际结果三样齐全
+    - title: 识破错误修法
+      detail: 「去掉第一项」为什么不行，半个词算不算匹配
+  handout: 三个目标见集首。跟做前确认站在 `ch01/start` 目录，三张任务卡恢复原样：T1 done、T2 open、T3 open。若上一集改过 tasks.json，先改回并保存。
+  checkpoint: 当前目录末尾是 ch01/start，三张卡状态为 done、open、open。
+- num: 3
+  title: 三个表达式亲手算
+  narration: 先进 Python 交互环境，就是出现三个大于号的窗口。逐行输入画面上三个表达式，每行回车，输入前先猜真还是假。第一行问：小写的 login，出现在变小写后的标题里吗？lower 把大写 L 变小写，in 问「在不在里面」，答案 True，真。第二行两个等号是比较：done 等于 open 吗？不相等，False，假。第三行用 and 连接，and 要求左右同时成立，一真一假，结果还是 False。记住这三个结果，下一段审三张卡。
+  scene:
+    type: terminal
+    note: 先猜真假，再回车；三个结果记下来审三张卡
+    lines:
+    - t: $ python
+      cmd: true
+      c: text
+    - t: '>>> "login" in "Login timeout".lower()'
+      cmd: true
+      c: text
+    - t: 'True'
+      c: green
+    - t: '>>> "done" == "open"'
+      cmd: true
+      c: text
+    - t: 'False'
+      c: red
+    - t: '>>> ("login" in "Login timeout".lower()) and ("done" == "open")'
+      cmd: true
+      c: text
+    - t: 'False'
+      c: red
+    - t: '# lower 变小写 · in 问在不在 · == 是比较 · and 要两边都真'
+      c: yellow
+  handout: 在终端输入单独的解释器命令（如 `python`、`python3.12` 或 `py -3.12`，用你查版本时那个前缀），见到三个大于号后逐行输入三个表达式，先预测真假再回车。`lower` 把大写变小写，`in` 问是否出现在标题里，`==` 是比较，`and` 要求左右同时成立。画面输出为隔离真跑记录。算完输入 `exit()` 回终端。
+  mode: script
+  checkpoint: 三行依次输出 True、False、False。
+  terminal:
+    commands:
+    - python
+    - '"login" in "Login timeout".lower()'
+    - '"done" == "open"'
+    - ("login" in "Login timeout".lower()) and ("done" == "open")
+    - exit()
+    expected_output: True / False / False
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: print("login" in "Login timeout".lower());print("done" == "open");print(("login" in "Login timeout".lower()) and ("done" == "open"))
+    expect_contains:
+    - 'True'
+    - 'False'
+- num: 4
+  title: 三张卡过两道判断
+  narration: 用刚才的结果审三张卡。T1，Login timeout，标题里有 login，第一道过；但状态是 done，第二道不过，被状态排除。T2，Login button，标题有 login，状态是 open，两道都过，留下。T3，Export report，状态没问题，但标题里没有 login，第一道就停下，被标题排除。所以搜 login 正确的名单只有 T2。原程序只问了第一道，一见 True 就把编号收下了。
+  scene:
+    type: diagram
+    title: 三张卡过同一组判断 · 哪张能进待办名单
+    subtitle: 第一道看标题有没有关键词，第二道看状态是不是 open
+    rows:
+    - tag: T1
+      label: 状态排除
+      detail: Login timeout · done：标题过，状态不过
+      color: red
+    - tag: T2
+      label: 两关都过
+      detail: Login button · open：留下，名单只有它
+      color: green
+      emphasis: true
+    - tag: T3
+      label: 标题排除
+      detail: Export report · open：标题里没有 login
+      color: blue
+    - tag: 规则
+      label: 两关才收
+      detail: 标题含关键词 and 状态为 open，缺一不可
+      color: orange
+    footer: 原程序只问第一道，一见 True 就收下编号
+  handout: T1 被状态排除（标题匹配但已完成），T3 被标题排除（待办但标题无 login），T2 两关都过。搜 login 的正确名单只有 T2。下面是三张卡的完整数据（仓库原文）。
+  checkpoint: 能说清 T1、T3 分别被哪一道判断排除。
+  code_ref:
+    path: taskflow-source/ch01/start/taskflow/tasks.json
+    lines: null
+- num: 5
+  title: 原程序只问了第一句
+  narration: 回到决定名单的那一行。画面是搜索函数的完整原文。循环里每个任务只经过一个 if：查询词的小写，在不在标题的小写里。在，就把编号 append 进名单。整个函数从头到尾，没有出现 status 这个词。正确的条件应该是两句用 and 连起来：标题匹配，并且状态等于 open。注意，这一章我们故意不修它。先保留故障，把证据收集齐；真正动手改，要等第 8 章学了审批和编辑。现在先学会证明它错在哪。
+  scene:
+    type: code
+    title: taskflow/search.py · 完整原文（只问了标题）
+    fontSize: 40
+    lines:
+    - t: 'def search(tasks, query):'
+      c: blue
+    - t: '    matches = []'
+    - t: '    for task in tasks:'
+    - t: '        if query.lower() in task["title"].lower():'
+      c: yellow
+      highlight: true
+      note: ← 只问标题
+    - t: '            matches.append(task["id"])'
+    - t: '    return matches'
+    notes:
+    - 整个函数没有出现 status：状态从未被检查
+    - 正确条件：标题匹配 and 状态 == "open"（第 8 章才动手改）
+  handout: 搜索函数完整原文见下方仓库代码。`if` 只检查标题是否含查询词，全函数没有出现 `status`。正确条件应为标题匹配 `and` 状态等于 `open`。本章故意不修，保留故障收集证据；第 8 章再改。注意：ch01 的 start 与 end 内容完全一致，没有空壳要补，照敲不会卡在未实现函数上。
+  mode: script
+  checkpoint: 能在 search.py 里指出 if 行，并确认全文没有 status。
+  code_ref:
+    path: taskflow-source/ch01/start/taskflow/search.py
+    lines: null
+- num: 6
+  title: 换个词 export 试试
+  narration: 回到终端，换一个关键词：python lab.py demo export。先预测：只有 T3 标题含 export，状态又是 open，名单应该只有 T3。运行后最后一行，Matches 后面确实只有 T3，一致了。可是想一想：这次正确，会不会只是因为 export 恰好没有命中任何已完成的任务？这个例子根本用不到状态判断，证明不了状态条件生效。想分清，就得让命中的任务变成已完成，先预测再看结果。那正是讲义留题。
+  scene:
+    type: terminal
+    note: 这次对了，但证明不了状态判断生效
+    lines:
+    - t: $ python lab.py demo export
+      cmd: true
+      c: text
+    - t: T1 done Login timeout
+      c: muted
+    - t: T2 open Login button
+      c: muted
+    - t: T3 open Export report
+      c: muted
+    - t: 'Query: export'
+      c: blue
+    - t: 'Matches: T3'
+      c: green
+    - t: '# export 没命中任何已完成任务，这个例子用不到状态判断'
+      c: yellow
+  handout: '运行 `python lab.py demo export`，最后一行 `Matches: T3`，与预期一致。但 export 没有命中任何已完成任务，这个例子用不到状态判断，证明不了状态条件生效。要分清，需让命中的任务变为已完成再测（见留题）。画面输出为隔离真跑记录。'
+  mode: script
+  checkpoint: '最后一行是 Matches: T3，并能说清它为什么证明不了状态判断。'
+  terminal:
+    commands:
+    - python lab.py demo export
+    expected_output: 'Matches: T3'
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import subprocess,sys;print(subprocess.run([sys.executable,"lab.py","demo","export"],capture_output=True,text=True).stdout)
+    expect_contains:
+    - 'Query: export'
+    - 'Matches: T3'
+- num: 7
+  title: 五个词把投诉缩小
+  narration: 同事只说一句「搜索又坏了」，助手只能猜：是搜不到、搜太多、顺序错，还是大小写的问题？现在练一次成本很低的调查。不用改任何文件，把查询词接在 demo 后面，依次试五个词：大写的 LOGIN、timeout、report、paper，还有带空格的 Login button。最后一个词中间有空格，要用一对英文双引号包起来，告诉终端把两个词当一个整体。画面是五次运行的对照表：应该显示什么，实际显示什么。先遮住实际那一列，自己填一遍，再对答案。
+  scene:
+    type: code
+    title: 五个查询词 · 应显示 vs 实际编号
+    fontSize: 40
+    lines:
+    - t: LOGIN         → 应 T2    · 实际 T1 T2
+      c: red
+    - t: timeout       → 应 无    · 实际 T1
+      c: red
+    - t: report        → 应 T3    · 实际 T3
+      c: green
+    - t: paper         → 应 无    · 实际 无
+      c: green
+    - t: '"Login button" → 应 T2   · 实际 T2'
+      c: green
+    notes:
+    - 带空格的查询词要用英文双引号包成一个整体
+    - 先遮住「实际」列自己填，再对答案
+  handout: 不改文件，把查询词接在 `demo` 后面依次运行五条命令（见下方）。带空格的 `"Login button"` 必须用英文双引号包成一个整体，省掉引号程序会收到多余的一项。对照表与画面一致：「无」表示 Matches 后没有编号。五次输出均为隔离真跑记录。
+  mode: script
+  checkpoint: 五次 Matches 依次为 T1 T2、T1、T3、空、T2。
+  terminal:
+    commands:
+    - python lab.py demo LOGIN
+    - python lab.py demo timeout
+    - python lab.py demo report
+    - python lab.py demo paper
+    - python lab.py demo "Login button"
+    expected_output: 'Matches: T1 T2 / T1 / T3 / （空） / T2'
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import subprocess,sys;[print(subprocess.run([sys.executable,"lab.py","demo",q],capture_output=True,text=True).stdout) for q in ["LOGIN","timeout","report","paper","Login button"]]
+    expect_contains:
+    - 'Query: LOGIN'
+    - 'Matches: T1 T2'
+    - 'Query: timeout'
+    - 'Matches: T1'
+    - 'Query: report'
+    - 'Matches: T3'
+    - 'Query: paper'
+    - 'Query: Login button'
+    - 'Matches: T2'
+- num: 8
+  title: 只能发两次，选哪两次
+  narration: 如果只能把两次运行发给同事，选哪两次？书里的选择是 timeout 和 Login button。它们各自只命中一个标题。timeout 只命中已完成的 T1，它单独出现，说明问题不是「结果一多就乱」。Login button 只命中待办的 T2，又正确出现，说明程序找得到待办任务。再看 paper 和 timeout：两次都该是空名单，但 paper 是没命中，timeout 是命中了却已完成。两条到达同一答案的路，值得各走一遍。简报就写三句：查了什么词、哪一项不该出现、实际编号是什么。
+  scene:
+    type: diagram
+    title: 只能发两次运行给同事 · 选 timeout 和 Login button
+    subtitle: 各自只命中一个标题，一次揭穿、一次对照
+    rows:
+    - tag: timeout
+      label: 单独揭穿
+      detail: 只命中已完成的 T1 却出现：不是结果多才乱
+      color: red
+      emphasis: true
+    - tag: button
+      label: 对照正常
+      detail: Login button 只命中待办 T2，正确出现
+      color: green
+    - tag: 空名单
+      label: 两条空路
+      detail: paper 没命中标题；timeout 命中但已完成
+      color: blue
+    - tag: 简报
+      label: 写三句话
+      detail: 查了什么词 · 哪项不该出现 · 实际编号
+      color: orange
+    footer: 输入、要求、实际结果放一起，别人才能独立判断
+  handout: 只发两次就选 timeout 与 Login button：各自只命中一个标题，前者单独揭穿已完成任务混入，后者证明待办任务找得到。paper 与 timeout 都应为空，但一条是没命中、一条是命中已完成，两条路各走一遍。简报三句：查了什么词、哪一项的状态使它不该出现、实际编号。暂时删掉「可能数据库没刷新」之类猜测——目前操作的只有本机文件。
+  checkpoint: 能说清为什么选 timeout 和 Login button，而不是随便两次。
+- num: 9
+  title: 错误修法：去掉第一项
+  narration: 再看一个反方向的练习。有人建议：只要把结果的第一项去掉就行。搜 login 得到 T1、T2，去掉第一项，正好剩 T2，看起来修好了。先别写程序，把这个规则用到 report 那一行：report 的结果只有 T3，去掉第一项，名单就空了，唯一应该保留的 T3 被删掉。看，一个输入就让错误修法露馅。把 report 这一行圈起来。第 8 章真有人要动搜索代码时，你已经知道先让他试哪一行。记住：能让错误修法露馅的输入，比十句解释都管用。
+  scene:
+    type: compare
+    left:
+      title: 错误修法 · 去掉第一项
+      subtitle: 搜 login 看起来正好修好：
+      steps:
+      - label: login 结果 T1 T2
+        color: line
+      - label: 去掉第一项 → T2
+        color: green
+      midLabel: 换 report 试同一规则：
+      moreSteps:
+      - label: report 结果只有 T3
+        color: orange
+      - label: 去掉第一项 → 空名单
+        color: red
+      verdict: ✓ 揭穿成功：唯一该保留的 T3 被删了
+    right:
+      title: 错误所在
+      subtitle: 删的是位置，不是补判断：
+      boxTitle: 去掉第一项 ≠ 修好
+      boxText: 正确条件：标题匹配 and 状态 == "open"，两道判断都过才收编号
+      footer: '把 report 这一行圈起来
+
+
+        第 8 章改代码前先试它'
+  handout: 「去掉第一项」能把 login 的 T1 T2 变成 T2，看似修好；但用到 report，唯一该保留的 T3 会被删掉。能让错误修法露馅的输入要先圈起来，第 8 章改代码前先试它。正确方向是补状态判断，不是删位置。
+  checkpoint: 能用 report 一行反驳「去掉第一项」。
+- num: 10
+  title: 半个单词算不算匹配
+  narration: 最后留一个新输入。同事每次只肯敲三个字母，记得标题开头，记不住后面。运行 python lab.py demo log，最后一行仍然是 Matches，T1、T2。因为这版 TaskFlow 约定：标题里连续出现查询词的全部字母就算命中，大小写不影响。log 正好覆盖两个标题的前三个字母。可另一位同事若要求完整单词匹配，他会认为两件都不该出现。结果一模一样，想要的答案却不一样。所以给编程助手任务时，加上一组短词样例，告诉它哪些旧习惯要保留。等它提出改法，你也能验收：原来搜半个词也行，现在还行吗？
+  scene:
+    type: terminal
+    note: 结果一样、想要的答案不一样：先约定，再打分
+    lines:
+    - t: $ python lab.py demo log
+      cmd: true
+      c: text
+    - t: T1 done Login timeout
+      c: muted
+    - t: T2 open Login button
+      c: muted
+    - t: T3 open Export report
+      c: muted
+    - t: 'Query: log'
+      c: blue
+    - t: 'Matches: T1 T2'
+      c: yellow
+    - t: '# 约定：标题连续含全部字母即命中，不分大小写'
+      c: yellow
+    - t: '# 若要求完整单词匹配，同一结果会被判为全错'
+      c: blue
+  handout: '运行 `python lab.py demo log`，最后一行仍是 `Matches: T1 T2`：本版约定标题连续含查询词全部字母即命中、不分大小写，log 覆盖两个标题前三个字母。若要求完整单词匹配，同一结果会被判全错。给助手任务时附短词样例，说明哪些旧习惯要保留，改完也能自己验收。画面输出为隔离真跑记录。'
+  mode: script
+  checkpoint: '最后一行是 Matches: T1 T2，并能说清这是约定问题、不是对错问题。'
+  terminal:
+    commands:
+    - python lab.py demo log
+    expected_output: 'Matches: T1 T2'
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import subprocess,sys;print(subprocess.run([sys.executable,"lab.py","demo","log"],capture_output=True,text=True).stdout)
+    expect_contains:
+    - 'Query: log'
+    - 'Matches: T1 T2'
+- num: 11
+  title: 第1章小结：故障记录
+  narration: 小结第 1 章。这一章我们没有修任何代码，只做了一件事：留下别人也能复查的故障记录。一份合格的记录有四样：输入是什么，查了哪个词；要求是什么，待办名单应该显示谁；实际结果是什么，完整编号一个不少；还有决定名单的那一行实现。拿到这些材料的人，不用相信任何人的诊断，自己就能判断多了谁、漏了谁。还要记住两个教训：只知道模型说了什么，无法判断它有没有读文件；只知道测试通过，还要读测试，确认它在验证修复，还是在重现故障。
+  scene:
+    type: diagram
+    title: 第 1 章小结 · 一份别人能复查的故障记录
+    subtitle: 不用相信诊断，拿到材料自己判断多了谁、漏了谁
+    rows:
+    - tag: 输入
+      label: 查了什么词
+      detail: 关键词 + 匹配到的完整编号和各自状态
+      color: blue
+    - tag: 要求
+      label: 应该显示谁
+      detail: 标题匹配 and 状态 open，才进待办名单
+      color: green
+    - tag: 实际
+      label: 实际编号
+      detail: 完整列出，一个不少，不只说「返回了两条」
+      color: orange
+      emphasis: true
+    - tag: 实现
+      label: 决定名单行
+      detail: search.py 的 if 只查标题、没查 status
+      color: purple
+    footer: 只听模型说 ≠ 它读了文件；测试通过也要读它在验证什么
+  handout: 第 1 章小结：没修代码，只留下可复查的故障记录——输入（关键词、完整编号与状态）、要求（两道判断）、实际结果（完整编号）、决定名单的那一行实现。只知道模型说了什么，无法判断它有没有读文件；只知道测试通过，还要读测试确认它在验证修复还是重现故障。留在 ch01/start 做完练习和自测（见留题），再把三张卡恢复原样，保留还没修好的搜索代码。
+  checkpoint: 能默写故障记录四样：输入、要求、实际、实现。
+- num: 12
+  title: 留题与预告第2章
+  narration: 留题在讲义里，一共两道练习加六道自测，先自己做，答案都在讲义，做完可以去评论区对一下。特别提醒第二道：先用 export 找到一次正确结果，再只改一项，让它应该返回空名单，记录证据后恢复原值。做完把三张卡恢复原样，搜索代码先别修。下一章，我们亲手把问题送给 DeepSeek，再追问一次：把追问排在答复后面，看看模型能不能说出本机文件名。第 2 章见。
+  scene:
+    type: summary
+    items:
+    - 标题匹配与状态待办是两道判断，只过一道名单必错
+    - 五个查询词把「搜索又坏了」缩小成可复查的记录
+    - 错误修法要用 report 揭穿；半个词算不算匹配先约定
+    exercise: 两道练习 + 六道自测在讲义，先做再看答案
+    exerciseNote: 做完把三张卡恢复原样 · 下一章 2.1 亲手把问题送给模型
+  handout: 小结三句见画面。章末练习与自测（先做后看答案）：练习一：在 tasks.json 自拟两张同关键词、不同状态的卡，运行前写下期望编号，运行后把一张改为已完成再比较，做完恢复原文件；完成标准是写出两次的关键词、状态、期望与实际完整编号，并指出哪张卡不该出现。练习二见下方留题。自测六题答案：1 谁实际打开 search.py？本机读文件工具。2 离线替身为什么每次查相同路径？脚本预设读请求。3 什么能证明刚保存的状态已被本次搜索读到？本次输出列出 T2 done。4 搜 login 时 T3 被哪项排除？标题没有 login。5 哪些数据能揭穿只查标题的实现？标题匹配的一项已完成任务。6 改变搜索文件文字后脚本显示新文字，可确认本机这次重新读了文件。下一章 2.1 为什么搜 login 会找到已完成的任务？
+exercise:
+  question: 练习二：先用 export 找到一次正确结果。只改一项，让标题仍匹配但应返回空名单，记录复跑证据，再恢复原值。为什么第一次的正确结果无法证明状态条件生效？
+  answer: '先运行 python lab.py demo export，Matches 为 T3（正确）。把 tasks.json 中 T3 的 status 由 open 改为 done 并保存，再运行同一命令：标题仍含 export、但已完成，按要求应返回空名单，实际仍输出 Matches: T3，证明状态未被检查。记录改前改后的任务行与 Matches 行，然后把 T3 改回 open 并复跑确认恢复。第一次结果无法证明状态条件生效，因为 export 当时只命中待办的 T3，根本没有已完成任务参与，状态判断用不用都得到同一结果；只有让命中的任务变为已完成，两种实现才会给出不同答案。'
+next_episode: 2.1 为什么搜 login 会找到已完成的任务？
+continuity:
+  prev_hook: 1.3 找到只查标题的 if，本集算清两道判断缺一不可
+  new_concepts: [标题匹配与状态待办是两道独立判断, 换查询词缩小故障记录, 识破去掉第一项的错误修法]
+  prereq: [1.3 对照实验结论, 1.2 的 demo 运行方式]
+  next_hook: 2.1 为什么搜 login 会找到已完成的任务？（第2章开始亲手补代码）

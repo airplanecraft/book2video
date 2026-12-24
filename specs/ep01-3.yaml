@@ -1,0 +1,395 @@
+episode:
+  id: ep01-3
+  book: 从零构建编程智能体（上册）
+  chapter: 第1章
+  section: '1.3'
+  title: 让助手找出决定名单的那一行
+  header: 从零构建编程智能体 · 第1章 1.3 找出决定名单的那一行
+  source: taskflow/chapters/01-first/zh/chapter.md §1.3
+  mode: script
+  goals:
+  - 运行离线替身的调查入口，分清读请求、本机返回的原文和脚本诊断
+  - 在 search.py 里找到决定名单的 if，确认它只查标题、不查状态
+  - 只改变 T2 一个状态做对照实验，证明名单不随状态变化，并恢复现场
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch01
+publish:
+  title: "《从零构建编程智能体》1.3 让助手找出决定名单的那一行"
+  description: "让离线替身请求读代码，找到只查标题没查状态的 if。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 上一集我们亲手搜了一次 login，结果是 T1、T2 两张卡。可是 T1 明明已经完成，状态是 done，它不该再交给今天处理登录问题的人。问题到底出在数据没有保存，还是出在挑选规则本身？这一集我们不靠猜。我们让一个离线替身开口，请求读取决定名单的那份代码。先说清标注：这是
+    script，离线脚本演示，替身照着预先写好的台词说话，不联网、不花钱、不要密钥；但在本机打开文件、读回原文这一步，是真的发生的。
+  scene:
+    type: title
+    kicker: 第 1 章 · 观察故障 · 1.3
+    headline: 决定名单的是哪一行？
+    subline: 不靠猜 · 让替身请求读代码 · **script 离线演示**
+    footer: 承接 1.2：搜 login 多出了已完成的 T1
+  handout: 承接 1.2：搜 `login` 得到 T1、T2，但 T1 状态是 done，不该出现在待办名单里。本集不靠猜，让离线替身请求读取决定名单的代码。标注 **script（离线脚本演示）**：替身照预写台词说话，不联网、不花钱、不要密钥；本机打开文件读回原文这一步真实发生。
+- num: 2
+  title: 本集目标
+  narration: 先说这一集的目标，一共三个。第一，运行替身的调查入口，分清三样东西：替身发出的读请求、本机返回的文件原文、脚本最后给出的诊断。第二，打开 search.py，找到真正决定名单的那一行
+    if，亲眼确认它只查标题、不查状态。第三，做一个只改变一个状态的对照实验：把 T2 也改成完成，看名单变不变，最后把现场恢复原样。跟不上的地方随时暂停，讲义里每一步都有命令和检查点。
+  scene:
+    type: goals
+    items:
+    - title: 分清请求、原文、诊断
+      detail: 运行替身的调查入口，看清三段输出
+    - title: 找到决定名单的 if
+      detail: 亲眼确认：只查标题，不查状态
+    - title: 只改一个状态做实验
+      detail: T2 改完成看名单，最后恢复现场
+    footer: 跟不上随时暂停 · 讲义每步都有命令和检查点
+  handout: 三个目标见集首「本集目标」。本集仍在 ch01/start 目录操作，不需要账号、密钥或付费调用。
+- num: 3
+  title: 先预测，再启动调查
+  narration: 还站在上一集的目录，就是能看见 lab.py 的 ch01/start，先不要换目录。运行之前先预测：替身会请求任务数据，还是请求决定名单的代码？把答案写在纸上，再敲命令：python，空格，横线
+    m，空格，edualc，空格，demo，回车。这里的横线 m，是让 Python 把 edualc 当成一个包来启动，入口在 edualc 文件夹的下划线下划线 main 下划线下划线点 py 里。看输出第一行：它请求读的是
+    taskflow/search.py。也就是说，它要看的不是任务卡，而是挑选规则本身。
+  scene:
+    type: terminal
+    fontSize: 31
+    lines:
+    - t: $ python -m edualc demo
+      cmd: true
+      c: text
+    - t: 'Offline stand-in requests: read taskflow/search.py'
+      c: yellow
+    - t: 'Local reader returns:'
+      c: blue
+    - t: '"""Return matching task IDs.'
+      c: muted
+    - t: 'Book: Chapter 1, section 1.1'
+      c: muted
+    - t: 'Run: python lab.py test'
+      c: muted
+    - t: '"""'
+      c: muted
+    - t: 'def search(tasks, query):'
+    - t: '    matches = []'
+    - t: '    for task in tasks:'
+    - t: '        if query.lower() in task["title"].lower():'
+      c: orange
+    - t: '            matches.append(task["id"])'
+      c: green
+    - t: '    return matches'
+    - t: 'Script: title checked, status missing. No file changed.'
+      c: yellow
+  handout: 保持在 ch01/start 目录（能看见 `lab.py` 的那层），先预测替身会请求任务数据还是决定名单的代码，再运行调查入口。`-m` 表示把 `edualc` 当作包启动，入口是
+    `edualc/__main__.py`（完整代码见下）。输出第一行表明替身请求读 `taskflow/search.py`——看的是挑选规则，不是任务卡。画面输出为隔离真跑记录（script 离线演示）。
+  mode: script
+  checkpoint: '第一行输出 `Offline stand-in requests: read taskflow/search.py`，最后一行是脚本诊断。'
+  terminal:
+    commands:
+    - python -m edualc demo
+    expected_output: 'Offline stand-in requests: read taskflow/search.py … Script: title checked, status
+      missing. No file changed.'
+  code_ref:
+    path: taskflow-source/ch01/start/edualc/__main__.py
+    lines: null
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import subprocess,sys;print(subprocess.run([sys.executable,'-m','edualc','demo'],capture_output=True,text=True).stdout)
+    expect_contains:
+    - 'Offline stand-in requests: read taskflow/search.py'
+    - 'Local reader returns:'
+    - 'if query.lower() in task["title"].lower():'
+    - 'Script: title checked, status missing. No file changed.'
+- num: 4
+  title: 请求、原文、诊断不要混
+  narration: 慢慢看这段输出，从第一行到第二行，传递的东西变了。第一行是替身说的话：我想读这个文件，它只给出了文件名，还没有碰磁盘。第二行开始，是本机程序打开文件以后返回的原文，从三引号一直到
+    return，都是文件里本来就有的字，一个字也没有改。最后一行才是脚本给出的诊断：查了标题，没查状态，而且没有改动任何文件。记住这三段，请求、原文、诊断，是三件不同的事。以后真正的模型接进来，路线也是这样：它提出请求，本机决定读不读，再把原文送回去。
+  scene:
+    type: diagram
+    title: 一段输出，三件事
+    subtitle: 请求 ≠ 原文 ≠ 诊断，不要混成一件事
+    rows:
+    - tag: 1 请求
+      label: 替身开口
+      detail: 只给出文件名，还没碰磁盘
+      color: blue
+    - tag: 2 原文
+      label: 本机读回
+      detail: 三引号到 return，文件本来就有的字
+      color: green
+    - tag: 3 诊断
+      label: 脚本判断
+      detail: 查了标题、没查状态、未改文件
+      color: orange
+      emphasis: true
+    footer: 真模型接进来也是这条路线：提请求 → 本机决定读不读 → 送回原文
+  handout: 输出分三段：①替身的读请求（只给文件名，未碰磁盘）；②本机打开文件返回的原文（三引号到 `return`，一字未改）；③脚本诊断（查了标题、没查状态、未改文件）。实现这条路线的 `investigate()`
+    完整代码见下（仓库原文）。
+  mode: script
+  checkpoint: 能指着输出说清哪一行是请求、哪一段是原文、哪一行是诊断。
+  code_ref:
+    path: taskflow-source/ch01/start/edualc/demo.py
+    lines:
+    - 27
+    - 35
+- num: 5
+  title: 决定名单的是 if，不是 append
+  narration: 现在用纯文本编辑器打开 start/taskflow/search.py，找到 matches.append 这一行。append 的意思是，把当前任务的编号放进名单。可是决定放不放的，不是这一行，而是它上面缩进少一级的
+    if。if 后面的条件成立，才会执行里面那行 append；条件不成立，就跳过去，看下一张卡。外面的 for 负责把三张卡一张一张拿过来，if 负责逐张把关，最后 return 把名单交出去。所以我们要审问的，是这个
+    if 到底问了什么问题。
+  scene:
+    type: code
+    title: taskflow/search.py · 决定名单的函数
+    fontSize: 44
+    lines:
+    - t: 'def search(tasks, query):'
+      c: blue
+    - t: '    matches = []'
+    - t: '    for task in tasks:'
+      c: muted
+      note: ← 一张一张拿卡
+    - t: '        if query.lower() in task["title"].lower():'
+      c: orange
+      highlight: true
+      note: ← 决定放不放
+    - t: '            matches.append(task["id"])'
+      c: green
+      note: ← 放进名单
+    - t: '    return matches'
+      c: muted
+    notes:
+    - if 条件成立才执行 append；不成立就跳过这张卡
+    - 要审问的是：这个 if 到底问了什么？（文件全文见讲义）
+  handout: 用纯文本编辑器打开 `start/taskflow/search.py`（完整原文见下）。`for` 一张一张拿卡；缩进少一级的 `if` 决定放不放；条件成立才执行 `matches.append(task["id"])`
+    把编号放进名单；`return` 交出名单。
+  checkpoint: 能指出：决定编号进不进名单的是 `if` 那一行，不是 `append` 那一行。
+  code_ref:
+    path: taskflow-source/ch01/start/taskflow/search.py
+    lines: null
+- num: 6
+  title: 遮住诊断，自己找 title 和 status
+  narration: 用指尖遮住最后一行诊断，自己在 if 里找一找。能看见 title 吗？能。它先把标题变成小写，再问关键词在不在标题里面，所以大小写不同也能命中。能看见 status 吗？看不见。整个文件里，都没有
+    status 这个词。也就是说，程序只问了标题对不对，从来没问这件事做完了没有。T1 的标题里有 login，于是被收了进去；T3 的标题里没有，于是被挡在外面。名单错得很有规律：它完全按这行 if
+    在办事，只是这行 if 少问了一句。
+  scene:
+    type: compare
+    left:
+      title: if 问了：标题
+      subtitle: query.lower() in task["title"].lower()
+      steps:
+      - label: T1 标题含 login → 收下
+        color: orange
+      - label: T2 标题含 login → 收下
+        color: orange
+      midLabel: 大小写不影响：先变小写再比
+      moreSteps:
+      - label: T3 标题不含 login → 挡下
+        color: line
+      verdict: 名单完全按这行 if 办事
+    right:
+      title: ✗ if 没问：状态
+      subtitle: 整个文件没有 status 这个词
+      boxTitle: status 从未被检查
+      boxText: 程序只问「标题对不对」，从没问「这件事做完了没有」。T1 已完成，照样被收进名单。
+      footer: '错得很有规律：
+
+        这行 if 少问了一句'
+  handout: 遮住诊断自己在 `if` 里找：有 `title`（标题变小写后查关键词是否在其中），没有 `status`（全文件无此词）。程序只问标题对不对、没问做完没有，所以 T1 被收下、T3
+    被挡下。
+- num: 7
+  title: 两个入口，各回答一个问题
+  narration: 这里有两个入口，各回答一个问题，不要混用。运行 lab.py，能确认这一次读到了什么数据、最后列出了谁，这是看结果。读取 search.py，能查看程序是怎样选编号的，这是看规则。最后一句诊断，是脚本识别出熟悉的源码写法以后打印的，它没有请求写入，也没有保存任何修复。把诊断抄进故障记录的时候，要连支持它的
+    if 条件一起留下，因为换一种写法，脚本也可能认不出来，到时候它会说这份源码不熟悉，请你手动检查。
+  scene:
+    type: diagram
+    title: 图 1.2 · 两个入口各回答一个问题
+    subtitle: 一个看结果，一个看规则
+    rows:
+    - tag: lab.py
+      label: 看结果
+      detail: 本次读到了什么数据、最后列出了谁
+      color: blue
+    - tag: search.py
+      label: 看规则
+      detail: 程序怎样选编号，if 问了什么
+      color: green
+    - tag: 诊断
+      label: 脚本识别
+      detail: 认出熟悉写法才打印；未请求写入、未保存修复
+      color: orange
+      emphasis: true
+    - tag: 记录
+      label: 连证据抄
+      detail: 诊断 + 支持它的 if 条件一起留
+      color: purple
+    footer: 换一种写法脚本可能认不出，会提示手动检查
+  handout: 两个入口：`lab.py` 确认本次输入与结果（看结果）；读 `search.py` 查看选编号的规则（看规则）。诊断由脚本识别熟悉源码写法后打印，未请求写入、未保存修复。抄进故障记录时连支持它的
+    `if` 条件一起留；换写法脚本可能认不出，会打印不熟悉源码、请手动检查。
+- num: 8
+  title: 只改变一个状态：T2 改成 done
+  narration: 接下来做一个只改变一个状态的对照实验。在编辑器里打开 start/taskflow/tasks.json。方括号里有三对花括号，每一对围住一张完整的任务卡，编号、标题、状态都在里面。找到编号
+    T2 的那张，只把 status 后面引号里的 open 改成 done。其他什么都不要动，英文引号、花括号和逗号都保留，然后按保存。动手之前先在纸上写下预测：两张登录任务都关闭以后，按照任务约定，名单后面应该还剩谁？把预测写下来，等会儿和实际结果对照。
+  scene:
+    type: code
+    title: taskflow/tasks.json · 只改 T2 的一个词
+    fontSize: 42
+    lines:
+    - t: '['
+      c: muted
+    - t: '  {"id": "T1", "title": "Login timeout", "status": "done"},'
+    - t: '  {"id": "T2", "title": "Login button", "status": "open"},'
+      c: orange
+      highlight: true
+      note: ← 只把 open 改成 done
+    - t: '  {"id": "T3", "title": "Export report", "status": "open"}'
+    - t: ']'
+      c: muted
+    notes:
+    - 只改一个词：英文引号、花括号、逗号都保留，改完保存（Ctrl+S / Command+S）
+    - 先在纸上写预测：两张都关闭，名单应还剩谁？
+  handout: '打开 `start/taskflow/tasks.json`（原文见下）：三对花括号各围一张任务卡。只把 T2 的 `status` 由 `"open"` 改成 `"done"`，保留英文引号、花括号和逗号，保存（Ctrl+S，macOS
+    用 Command+S）。改之前先在纸上写预测：两张登录任务都关闭后，名单应还剩谁？
+
+
+    ⚠️ 跟做提示：本章 start 与 end 代码完全一致、没有未实现空壳，bug 是故意保留的教学现场；这一集只改 tasks.json 的一个词，不要改 search.py。'
+  checkpoint: tasks.json 里 T2 已是 done，其余两张未动；纸上已写下预测。
+  code_ref:
+    path: taskflow-source/ch01/start/taskflow/tasks.json
+    lines: null
+- num: 9
+  title: 名单不随状态变化
+  narration: 回到原来的终端，运行 python lab.py demo。先核对第二行，T2 确实已经变成 done，说明程序读到了你的修改，数据没有保存失败。再看最后一行，Matches 后面还是
+    T1、T2。按照任务约定，两张登录任务都关闭，名单应当留空，一个编号都不剩。T2 前后只改了一项，程序也读到了变化，名单却不随之变化。这就把问题钉死了：决定名单的那一行，根本没有看状态。上一集的疑问到这里有了证据，不再是猜测。
+  scene:
+    type: terminal
+    fontSize: 38
+    note: 程序读到了变化，名单却不变 → 那行 if 没看状态
+    lines:
+    - t: $ python lab.py demo
+      cmd: true
+      c: text
+    - t: T1 done Login timeout
+    - t: T2 done Login button
+      c: yellow
+    - t: T3 open Export report
+    - t: 'Query: login'
+      c: blue
+    - t: 'Matches: T1 T2'
+      c: orange
+    - t: ''
+    - t: '# 按约定名单应留空；实际 T1、T2 都在'
+      c: yellow
+    - t: '# 只改了一项、程序已读到、名单不变'
+      c: yellow
+  handout: '回原终端运行 `python lab.py demo`。先核对 T2 那行已变成 done（程序读到了修改），再看末行：`Matches: T1 T2`。按约定两张都关闭名单应留空；只改一项、程序已读到、名单却不变，证明决定名单的那行没看状态。画面输出已在隔离副本中真跑验证（改
+    T2 后运行），仓库原文件未被改动。'
+  mode: script
+  checkpoint: '第二行是 `T2 done Login button`，末行仍是 `Matches: T1 T2`。'
+  terminal:
+    commands:
+    - python lab.py demo
+    expected_output: 'T2 done Login button … Matches: T1 T2'
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: 'import os,sys,shutil,json,subprocess,tempfile
+
+      tmp=tempfile.mkdtemp();dst=os.path.join(tmp,''start'');shutil.copytree(os.getcwd(),dst)
+
+      p=os.path.join(dst,''taskflow/tasks.json'');d=json.load(open(p));d[1][''status'']=''done'';json.dump(d,open(p,''w''))
+
+      print(subprocess.run([sys.executable,''lab.py'',''demo''],cwd=dst,capture_output=True,text=True).stdout)'
+    expect_contains:
+    - T1 done Login timeout
+    - T2 done Login button
+    - 'Matches: T1 T2'
+- num: 10
+  title: 对不上先查路径，做完恢复现场
+  narration: 如果你看到的还是 T2 open，先别急着改代码。先检查编辑器标题栏里的文件路径，你改的是不是终端站的那个 start 里面的文件；再在终端敲 pwd，核对当前目录末尾是不是 ch01/start。如果出现要求检查
+    JSON 的提示，就去 end 里面打开原文件，逐个对照引号和逗号，多半是改的时候碰掉了一个。实验做完，把 T2 改回 open，保存，再跑一次 demo，确认输出恢复到第一个现场。以后每次做实验，都要把现场恢复好，再交给下一个人。
+  scene:
+    type: diagram
+    title: 对不上先查这三处，做完恢复现场
+    subtitle: 先查路径和标点，不要先改代码
+    rows:
+    - tag: 仍 open
+      label: 查文件路径
+      detail: 编辑器标题栏 vs 终端所在的 start
+      color: blue
+    - tag: pwd
+      label: 核对目录
+      detail: 当前目录末尾应是 ch01/start
+      color: green
+    - tag: JSON 提示
+      label: 对照原文件
+      detail: 逐个查引号和逗号是否被碰掉
+      color: orange
+      emphasis: true
+    - tag: 恢复
+      label: T2 改回 open
+      detail: 保存再跑 demo，确认回到第一个现场
+      color: purple
+    footer: 每次实验做完，都把现场恢复好
+  handout: '仍看到 `T2 open`：查编辑器标题栏文件路径是否为终端所在的 start，再用 `pwd` 核对目录末尾是 ch01/start。出现检查 JSON 的提示：去 end 打开原文件逐个对照引号和逗号。做完把
+    T2 改回 open、保存、再跑 `python lab.py demo` 确认恢复第一个现场（T2 open，Matches: T1 T2）。'
+  checkpoint: 'T2 已改回 open，demo 输出恢复为 T2 open、Matches: T1 T2。'
+- num: 11
+  title: 重画路线：三个方框
+  narration: 最后合上书，用三个方框重画这条路线：模型或替身、本机助手、本机文件。在箭头上标明四件事：发出读请求、允许后读取、返回原文、然后停止。如果本机不准读，应该由助手返回拒绝原因，这条路线不会带回任何文件内容。第一章的脚本只演示了读取指定文件的路线，图中的许可判断，是完整助手后面要补上的一环。想让它修复文件，还要给它另一种操作，并决定谁能批准。这一集它只读、只诊断，一个字都没有改，这正是我们想要的边界。
+  scene:
+    type: diagram
+    title: 三个方框重画路线
+    subtitle: 读请求 → 允许后读取 → 返回原文 → 停止
+    rows:
+    - tag: 方框 1
+      label: 模型或替身
+      detail: 发出读请求：想读哪个文件
+      color: blue
+    - tag: 方框 2
+      label: 本机助手
+      detail: 判断许不许读；不准就返回拒绝原因
+      color: orange
+      emphasis: true
+    - tag: 方框 3
+      label: 本机文件
+      detail: 允许后才打开，原文返回给替身
+      color: green
+    - tag: 边界
+      label: 只读不改
+      detail: 修复是另一种操作，还要决定谁能批准
+      color: purple
+    footer: 本章脚本只演示读取路线；许可判断是完整助手要补的一环
+  handout: 合上书用三个方框重画：模型或替身、本机助手、本机文件；箭头标明读请求、允许后读取、返回原文、停止。本机不准读时由助手返回拒绝原因、不带回文件内容。本章脚本只演示读取指定文件的路线，许可判断是完整助手要补的一环；修复文件需要另一种操作，并决定谁能批准。
+- num: 12
+  title: 小结与留题
+  narration: 这一集小结三句话。第一，替身只发出读请求，原文是本机读回来送过去的，诊断是脚本识别写法后给的，三件事不要混。第二，决定名单的是 search.py 里那行 if，它只查标题、没查状态，所以已完成的
+    T1 被收了进去。第三，只把 T2 改成完成，名单纹丝不动，这就是证据。留一道题给你：如果把 T3 的标题改成 Login report，状态保持 open，再搜 login，名单会变成什么？先写预测，再动手验证，验完记得恢复。下一集我们把这行
+    if 拆开，一句一句算真假。我们下一集见。
+  scene:
+    type: summary
+    items:
+    - 请求、原文、诊断是三件事：替身开口、本机读回、脚本判断
+    - 决定名单的 if 只查标题、没查状态，T1 因此被收进名单
+    - 只改 T2 为完成，名单不变——这是证据，不是猜测
+    exercise: T3 标题改成 Login report（仍 open），搜 login 名单变成什么？
+    exerciseNote: 先写预测再验证，验完恢复现场 · 答案在讲义
+    next: 下一集 1.4：为什么搜到了关键词，仍然列错了任务？
+  handout: 小结三句见画面。留题答案见集末。下一集 1.4 为什么搜到了关键词，仍然列错了任务？
+exercise:
+  question: 把 T3 的标题改成 Login report，状态保持 open，再运行 python lab.py demo 搜 login，Matches 后面会是什么？为什么？
+  answer: 'Matches: T1 T2 T3。决定名单的 if 只查标题是否含关键词：三张卡标题都含 Login（大小写不影响），全部被收下；状态从未被检查，所以已完成的 T1、T2 也在。验证后记得把标题改回
+    Export report、T2 改回 open，恢复现场。'
+next_episode: 1.4 为什么搜到了关键词，仍然列错了任务？
+continuity:
+  prev_hook: '1.2 亲手复现 Matches: T1 T2，名单到底由哪一行决定'
+  new_concepts: [离线替身调查入口, search.py 决定名单的 if 只查标题不查状态, 只改一个变量的对照实验]
+  prereq: [1.2 跑通 demo 并读懂输出, 1.1 搜索约定两条件]
+  next_hook: 1.4 为什么搜到了关键词，仍然列错了任务？

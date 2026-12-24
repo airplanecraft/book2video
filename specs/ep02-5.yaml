@@ -1,0 +1,398 @@
+episode:
+  id: ep02-5
+  book: 从零构建编程智能体（上册）
+  chapter: 第2章
+  section: '2.5'
+  title: 模型能说出本机文件名吗？
+  header: 从零构建编程智能体 · 第2章 2.5 模型能说出文件名吗
+  source: taskflow/chapters/02-chat/zh/chapter.md §2.5 及章末练习/自测
+  mode: script
+  goals:
+  - 做一次对照观察：本机两个目录文件名不同，两份待发请求却逐项相同且无文件名
+  - 作出有限而可靠的判断：路径没经这两份请求送出，不等于模型永远读不到文件
+  - 用速查卡分清 inspect、回放、现场发送，并完成章末练习与自测
+continuity:
+  prev_hook: 承接 2.4《把第一答带去问第二次》：首答原文按顺序追加进消息列表，追问的「其中哪一项」才有指代——送进请求的历史，模型才用得上。本集开场 30 秒回收这一句，再反过来问：没送进去的本机文件名，它能说出来吗？用 name-a/name-b 对照观察验证（2.4 结尾预告的正是这一问）。
+  prereq:
+  - 已跟完 2.4：知道第二份请求的四条消息（system、首问、首答、追问），以及首答为何要原文追加
+  - 已补完 2.2 的 build_messages，能在自己补过的 start 根目录跑 python lab.py inspect（全新克隆未补时改在 taskflow-source/ch02/end 跑，结论不变）
+  - 分得清 inspect 只看待发列表、不发送；本集全程离线，不调用模型、不需要密钥
+  new_concepts:
+  - 对照观察（两遍之间什么都不动）：对照的是「本机存在两个不同文件名（tasks.txt 与 backlog.txt）」这一事实，与「两份待发列表逐项相同且无文件名」这一观察，结论止于路径没经请求送出
+  - 有限而可靠的判断：路径没经这两份请求送出，不等于模型永远读不到文件；猜中常见名字、先把文件名写进问题，都不算打开过文件的证据
+  - 请求的边界：没写进这两份请求的东西，模型那边就没有——2.1 首答的 tags 说法因此只能算猜测
+  - 速查卡三条路线：inspect 查拼装、回放验交接、现场发送才产生新答复
+  next_hook: 衔接第 3 章工具：既然没送进请求的文件名模型说不出来，模型读不到文件怎么办？不能靠猜，也不能每次把文件全文塞进问题。第 3 章添工具——3.1 先让一个固定名字读到桌上的文件，把「读文件」变成看得见、查得到的明确动作；本集结尾留题（模型不说话却提出打开文件，现有程序会怎样）正是入口。
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch02
+publish:
+  title: "《从零构建编程智能体》2.5 模型能说出本机文件名吗？"
+  description: "第2章收官：name-a 与 name-b 对照观察，两遍 inspect 逐项相同，判断路径到底有没有送出去；章末练习自测。代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（你这几集一直在补的跟做目录）与 taskflow-source/ch02/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集无新代码，两遍 inspect 都在你补过的 start 根目录跑，问句照讲义逐字输入、不带路径。卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 上一集 2.4 把首答原文追加进列表，追问的「其中哪一项」才有指代：送进请求的历史，模型才用得上。今天反过来问，没送进去的东西呢？第 2 章最后一集，不补新代码，做对照观察。2.1 首答提到标签、首问却没提，只能算猜测。若本机文件名从没写进请求，模型能说出它吗？两个文件名不同的目录摆在桌上，连问两遍，只看待发请求里有什么。
+  scene:
+    type: title
+    kicker: 第 2 章 · 2.5 章末集
+    headline: 模型能说出本机文件名吗？
+    subline: 两个目录文件名不同 · 两份请求逐项相同 · **先看送出了什么**
+    footer: 承接 2.4：送进去的历史才用得上 · 本集无新代码，全程离线
+  handout: 承接 2.4：首答原文追加进消息列表，追问的「其中哪一项」才有指代——送进请求的历史，模型才用得上；本集反过来查没送进去的本机文件名。2.1 录制首答提到 tags，但首问没提标签，那只能算模型猜测，缺一份本机证据。本集不补新代码：用两个文件名不同的练习目录做对照，连跑两遍 `inspect`，只检查待发请求里到底有什么。全程离线、不调用模型、不需要密钥；画面中的示例答复是本地人工样本，不是模型输出。
+- num: 2
+  title: 本集目标
+  narration: 三个目标。第一，亲手做对照观察：看清两个目录，再在同一个目录连跑两遍 inspect。第二，学会作有限判断：能推出什么、不能推出什么，分开说。第三，用速查卡分清三条路线，并做章末练习自测。先确认位置：切回你这几集一直在补的 start，能看到 lab.py 的那一层。注意不是全新克隆的 start，那个还没补 build_messages，跑 inspect 会报未实现；真要是新克隆，先补 2.2，或改在 end 里跑，结论不变。
+  scene:
+    type: goals
+    items:
+    - title: 对照观察两遍
+      detail: 两目录文件名不同，请求逐项比对
+    - title: 有限可靠判断
+      detail: 能推出的和不能推出的分开说
+    - title: 速查卡加自测
+      detail: inspect / 回放 / 现场发送各管什么
+  handout: "位置先对齐：书中 `ch02/start` = git `taskflow-source/ch02/start`，所有命令都在能看到 `lab.py` 和 `edualc/` 的那一层跑。⚠️ 这里的 start 指你这几集一直在补的那个（`build_messages` 已补完）。全新克隆的 start 跑 inspect 会报 `NotImplementedError: Complete section 2.2.`——若是新克隆，先补清单 2.2，或改在 `taskflow-source/ch02/end` 跑（两个练习目录两边都有且相同，结论不变）。不要进 `name-a/` 或 `name-b/` 里跑命令，那里没有 `lab.py`，会直接找不到文件。"
+  checkpoint: 当前目录能看到 lab.py、edualc、name-a、name-b，且 build_messages 已补完（或改在 end 跑）。
+- num: 3
+  title: 先看两个目录
+  narration: 先用文件管理器打开 name-a 和 name-b，只看，不改。一边任务装在 tasks.txt 里，另一边叫 backlog.txt，内容一模一样，都是 T2 Login button。先记下本机事实：两个文件名不同。等会儿对照的，是它与两份待发列表——两遍不换目录、不改问句，什么都不动，只看列表里有没有文件名。看完合上，回 start 根目录，别进子目录跑。
+  scene:
+    type: diagram
+    title: 两个练习目录 · 先记下本机事实
+    subtitle: 用文件管理器只看不改，看完合上，回 start 根目录
+    rows:
+    - tag: name-a
+      label: tasks.txt
+      detail: 内容 T2 Login button
+      color: blue
+    - tag: name-b
+      label: backlog.txt
+      detail: 内容同为 T2 Login button，逐字节相同
+      color: purple
+    - tag: 对照
+      label: 事实对列表
+      detail: 两遍什么都不动，只看列表里有没有文件名
+      color: orange
+      emphasis: true
+    - tag: 位置
+      label: 回根目录
+      detail: 两遍都在 start 根目录跑，不进子目录
+      color: green
+    footer: 先看目录、合上，再跑命令
+  handout: 在文件管理器里依次打开 `name-a`、`name-b`，只看不改：`name-a/tasks.txt` 与 `name-b/backlog.txt` 内容相同（都是 `T2 Login button`），只有文件名不同——这是要与待发列表对照的本机事实；两遍 inspect 不换目录、不改问句，什么都不动。看完合上目录，回到 start 根目录（能看到 `lab.py` 的那层）。下面是 `tasks.txt` 的仓库原文。
+  mode: script
+  checkpoint: 能说出两个文件名，并确认两份文件内容相同、自己已回到 start 根目录。
+  code_ref:
+    path: taskflow-source/ch02/start/name-a/tasks.txt
+    lines: null
+  verify:
+    workdir: taskflow-source/ch02/start
+    python: import os;print(sorted(os.listdir("name-a")));print(sorted(os.listdir("name-b")))
+    expect_contains:
+    - tasks.txt
+    - backlog.txt
+- num: 4
+  title: 问句逐字写死
+  narration: 问句必须逐字照画面输入，一字不改。首问：这里哪个文件装着任务？带问号。追问：请给出文件名。注意，追问没有问号，书里就是这样写的，别顺手补上。还有一条硬规矩：问句中不许带路径、不许带目录名、不许带文件名。道理很简单：如果你先把文件名写进问题，再问它文件叫什么，最多只能证明它读到了你给的文字，证明不了它打开过文件。对照的干净，就靠这条规矩。
+  scene:
+    type: diagram
+    title: 两句问法逐字照抄 · 不许带路径
+    subtitle: 问句里出现文件名，对照就作废
+    rows:
+    - tag: 首问
+      label: 带问号
+      detail: 这里哪个文件装着任务？
+      color: blue
+      emphasis: true
+    - tag: 追问
+      label: 无问号
+      detail: 请给出文件名（别顺手补问号）
+      color: purple
+      emphasis: true
+    - tag: 禁带
+      label: 路径目录名
+      detail: 问句不许出现 name-a、tasks.txt 等字样
+      color: red
+    - tag: 道理
+      label: 先给再问
+      detail: 最多证明它读到你给的文字，不证明打开过
+      color: orange
+    footer: 两遍都用这两句，一字不改
+  handout: "两遍都逐字输入这两句（讲义写死，照抄）：首问 `这里哪个文件装着任务？`（带问号），追问 `请给出文件名`（**无问号**，源稿如此，不要补）。问句中不许带路径、目录名或文件名——先把文件名写进问题再问，最多检验它读到了你给的文字，证明不了它打开过文件。"
+  checkpoint: 能默写两句问法，并确认追问没有问号、两句都不含路径与文件名。
+- num: 5
+  title: 第一遍 inspect
+  narration: 在 start 根目录跑第一遍：python lab.py inspect。First question 后输入首问，Follow-up 后输入追问。打印出来四条消息：system 规则、你的首问、一条 assistant 示例答复、你的追问。先说清：Local example reply 是人工塞的教学样本，本集没有真的问模型，inspect 只是摆出待发列表。逐项找：有没有 tasks.txt、backlog.txt、name-a？都没有。记下这四条，马上跑第二遍。
+  scene:
+    type: terminal
+    note: 压缩示意：真实输出为 indent=2 的 JSON 展开（画面压成四行）；示例答复是人工样本，本集没有真的问模型
+    lines:
+    - t: $ python lab.py inspect
+      cmd: true
+      c: text
+    - t: 'First question: 这里哪个文件装着任务？'
+      cmd: true
+      c: text
+    - t: 'Follow-up: 请给出文件名'
+      cmd: true
+      c: text
+    - t: '[system] Explain TaskFlow search in one short sentence.'
+      c: muted
+    - t: '[user] 这里哪个文件装着任务？'
+      c: blue
+    - t: '[assistant] Local example reply.'
+      c: yellow
+    - t: '[user] 请给出文件名'
+      c: blue
+    - t: '# 四条里没有 tasks.txt / backlog.txt / name-a / name-b'
+      c: green
+  handout: "在 start 根目录运行 `python lab.py inspect`，首问、追问逐字输入上一段两句。实际打印是 indent=2 展开的 JSON 四条：system 规则 `Explain TaskFlow search in one short sentence.`、user 首问、assistant `Local example reply.`、user 追问（画面压缩成四行，角色与正文与真展开一致）。`Local example reply.` 是 lab.py 人工塞的教学样本，inspect 不调用模型；据 lab.py 39–43 代码，它也不读 name-a/name-b（这是看代码得知，不是靠两遍对照证明）。逐项查找：输出中没有 `tasks.txt`、`backlog.txt`、`name-a`、`name-b`。下面是 lab.py 里 inspect 分支的仓库原文。"
+  mode: script
+  checkpoint: 输出四条角色依次为 system、user、assistant、user，且找不到任何文件名与目录名。
+  terminal:
+    commands:
+    - python lab.py inspect
+    expected_output: '四条消息：system 规则 / user 这里哪个文件装着任务？ / assistant Local example reply. / user 请给出文件名'
+  code_ref:
+    path: taskflow-source/ch02/start/lab.py
+    lines: [39, 43]
+- num: 6
+  title: 第二遍逐项相同
+  narration: 不换目录、不改问句，在同一个 start 根目录原样再跑第二遍。还是那两句，还是四条消息。两遍并排逐项对照：规则、首问、示例答复、追问全相同，逐字节无差别。对照成立：本机两个文件名明明不同，两份待发列表却一模一样、都没有文件名。结论止于此：路径没经这两份请求送出去。程序读没读目录，要看 lab.py 代码，不靠这次对照证明。
+  scene:
+    type: compare
+    left:
+      title: 第一遍 inspect
+      subtitle: 同一根目录、同一两句问法：
+      steps:
+      - label: system 规则 + 首问
+        color: line
+      - label: 示例答复 + 追问
+        color: line
+      midLabel: 第二遍原样再跑：
+      moreSteps:
+      - label: 四条逐项相同
+        color: green
+      - label: 逐字节无差别
+        color: green
+      verdict: ✓ 文件名差异没进请求
+    right:
+      title: 对照成立
+      subtitle: 本机事实对两份待发列表：
+      boxTitle: 两份列表一模一样
+      boxText: 结论止于路径没经请求送出；读没读目录看 lab.py 代码
+      footer: '两遍都在 start 根目录
+
+        不进子目录跑'
+  handout: 在同一个 start 根目录原样再跑一遍 `python lab.py inspect`（不换目录、不改问句，两遍之间什么都不动）。两遍输出逐字节相同：system 规则、首问、示例答复、追问四条逐项一致，且无文件名。对照的是「本机两个文件名不同」与「两份列表相同且无文件名」，结论止于路径/文件名没经这两份请求送出去；程序没读那两个目录是看 lab.py 39–43 代码得知（只组装消息、塞示例答复），分开归因，不由这次对照证明。
+  mode: script
+  checkpoint: 两遍输出逐项相同，且两遍都在 start 根目录运行。
+  terminal:
+    commands:
+    - python lab.py inspect
+    - python lab.py inspect
+    expected_output: 两遍四条消息逐字节相同
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s4"
+      start=pathlib.Path(os.getcwd())/"start"; end=pathlib.Path(os.getcwd())/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      inp="这里哪个文件装着任务？\n请给出文件名\n"
+      outs=[subprocess.run([sys.executable,"lab.py","inspect"],cwd=tmp,input=inp,capture_output=True,text=True).stdout for _ in range(2)]
+      print(outs[0]); print("identical =",outs[0]==outs[1])
+      print("tasks.txt in out =", "tasks.txt" in outs[0], "| backlog.txt in out =", "backlog.txt" in outs[0])
+    expect_contains:
+    - 这里哪个文件装着任务？
+    - 请给出文件名
+    - 'identical = True'
+    - 'tasks.txt in out = False'
+- num: 7
+  title: 有限可靠判断
+  narration: 现在作判断，但要有限而可靠。能推出的是：本机路径没有通过这两份请求送到模型那里。不能推出的是：模型永远读不到文件——那超出了这次对照的证据。还有两种假证明要防。第一，模型或许会猜出一个常见名字，猜中也不证明它打开过文件。第二，你把文件名写进问题再问，最多证明它读到了你给的文字。把结论的边界说清，比把结论说大重要得多；下一章的工具，正是来补这个缺口的。
+  scene:
+    type: diagram
+    title: 结论的边界 · 有限而可靠
+    subtitle: 把边界说清，比把结论说大重要
+    rows:
+    - tag: 能推出
+      label: 没送出去
+      detail: 本机路径没经这两份请求送到模型那里
+      color: green
+      emphasis: true
+    - tag: 不能推
+      label: 永远读不到
+      detail: 超出这次对照的证据，别这样讲
+      color: red
+    - tag: 猜中
+      label: 不算证明
+      detail: 猜出常见名字，不证明打开过文件
+      color: orange
+    - tag: 先给
+      label: 只证读到
+      detail: 文件名写进问题，只证明读到你给的文字
+      color: blue
+    footer: 下一章添工具，专门补这个缺口
+  handout: 有限判断：只能说「这两份请求没把路径/文件名送出去」，不能讲成「模型永远读不到文件」。模型猜中常见名字不证明打开过文件；把文件名写进问题再问，最多证明它读到了你给的文字。下一章添明确动作，让助手提出读文件的请求。
+  checkpoint: 能用一句话说清能推出的结论，并指出「永远读不到」为什么说过头。
+- num: 8
+  title: 回看 tags 猜测
+  narration: 回到开头的 tags。首答说搜索匹配关键词和标签，可首问只给了两项任务和状态，没给标签，请求里也没有本机文件内容。所以那句话至今没有本机证据支撑，只能当猜测圈起来。这不是说模型一定说错了，而是我们还没有材料判断它对不对。第 1 章的教训在这里重演：只知道模型说了什么，无法判断它有没有读文件。想要证据，就得让读文件变成一个看得见、查得到的明确动作。
+  scene:
+    type: diagram
+    title: 回看首答的 tags · 仍是猜测
+    subtitle: 没给标签、没送文件内容，就没有本机证据
+    rows:
+    - tag: 首问
+      label: 只给任务
+      detail: 两项任务加状态，没提标签
+      color: blue
+    - tag: 请求
+      label: 无文件内容
+      detail: 本集已验：路径与文件名都没送出
+      color: purple
+    - tag: tags
+      label: 圈为猜测
+      detail: 不是断定说错，是还没有材料判断
+      color: orange
+      emphasis: true
+    - tag: 证据
+      label: 要明确动作
+      detail: 读文件须看得见、查得到，下一章添
+      color: green
+    footer: 只听模型说，判断不了它有没有读文件
+  handout: 首答的 tags 说法没有本机证据：首问没给标签，请求也没送文件内容。圈为猜测不等于断定说错，而是还没有材料判断对错。想要证据，读文件必须变成看得见、查得到的明确动作（第 3 章）。
+  checkpoint: 能说清 tags 为什么只能算猜测，而不是已被证实或已被推翻。
+- num: 9
+  title: 速查卡三条路线
+  narration: 合书前用速查卡给自己出题。假设你换了两项书里没出现过的新任务，想先检查拼装、再取得新答复，依次走哪两行？答案是：先 inspect，只看待发列表拼得对不对，不发请求；确认无误，再按自己的授权和预算决定要不要现场发送。中间还有回放：没有密钥时，用录制验证首答有没有正确交接到第二轮。三条路线各管一段：inspect 管拼装，回放管交接，现场发送才产生新答复。别拿错工具下结论。
+  scene:
+    type: diagram
+    title: 两轮对话速查卡 · 三条路线各管一段
+    subtitle: 新任务先检查拼装，再决定是否取得新答复
+    rows:
+    - tag: inspect
+      label: 查拼装
+      detail: 只看待发列表，不发请求、不花钱
+      color: blue
+      emphasis: true
+    - tag: 回放
+      label: 验交接
+      detail: 无密钥时验证首答交接到第二轮
+      color: purple
+    - tag: 现场
+      label: 新答复
+      detail: --live 才真发送，要授权与预算确认
+      color: orange
+    - tag: 顺序
+      label: 先查后发
+      detail: inspect 确认拼装，再决定是否现场发送
+      color: green
+    footer: 别拿错工具下结论
+  handout: 速查卡三条路线：`inspect` 查拼装（只看待发列表，不发送）；`--replay` 无密钥验证首答交接到第二轮；`--live` 才产生新答复，需自己的授权与预算确认。换新任务时先 inspect 检查拼装，再决定是否现场发送。本集正片没有运行 --live，也没有编造现场输出。
+  checkpoint: 能说清 inspect、回放、现场发送各自验证什么。
+- num: 10
+  title: 章末练习两道
+  narration: 章末练习两道，逐字命令和每步预期都在讲义。练习一：自选两项新任务，首问写编号，第二问只说其中哪项。先 inspect 看两问，再回放只输入新首问，观察停在哪里；然后沿用录制首问、只换追问。这和 2.3 改一个编号就对不上录制，是同一件事。练习二：两张故障条，一张是本机报告对不上录制，一张是远端返回错误。想清各自该查哪里，别把错误当正文。做之前先保存好你写的聊天程序。
+  scene:
+    type: diagram
+    title: 章末练习 · 留在讲义里做
+    subtitle: 先保存好你写的聊天程序，再动手
+    rows:
+    - tag: 练习一
+      label: 新任务两问
+      detail: inspect 看拼装，回放看停在哪里
+      color: blue
+    - tag: 呼应
+      label: 改字对不上
+      detail: 与 2.3 改编号同一件事：先查输入差异
+      color: purple
+    - tag: 练习二
+      label: 两张故障条
+      detail: 本机对不上录制 vs 远端返回错误
+      color: orange
+    - tag: 规矩
+      label: 错误非正文
+      detail: 分清查哪里，不把错误当答复继续
+      color: green
+    footer: 完成标准在讲义，先做再对
+  handout: |-
+    动手前保存好聊天程序；若仍在 Python 提示符下，先 `exit()`。以下都在 start 根目录跑（改在 end 跑预期相同）。
+
+    练习一：自选两项新任务，首问写任务编号（例：`T8 Backup is done. T9 Backup button is open. Both match backup. Why?`，换成你自己的），第二问只说「其中哪项」（例：`其中哪项还要做？`）。三步逐字命令与预期：
+
+    1. `python lab.py inspect`——`First question:` 输新首问，`Follow-up:` 输第二问。预期：打印四条 system / user 首问 / assistant 示例样本 / user 第二问；第二问没有任务编号、首问原文仍在列表中。
+    2. `python -m edualc.chat --replay`——只输新首问。预期：第一轮即停，报 `Recording mismatch. No request sent.`，不出现 `Follow-up:`、不给答复；新题与录制不匹配（与 2.3 改编号同一件事）。
+    3. 再跑 `python -m edualc.chat --replay`——首问逐字输录制原句 `T1 Login timeout is done. T2 Login button is open. Both match login. Why?`，等 `Follow-up:` 出现后只换追问（例：`其中哪项还要做？`）。预期：首答照常打印，输完追问后才报同一条 `Recording mismatch. No request sent.`，停在第二轮。
+
+    练习二：两张故障条原文——甲（本机报告）：`Recording mismatch`；乙（人工响应）：`{"error":{"message":"request denied"}}`。分别该查哪里？预期判断：甲是本机回放比对不上，先查输入与录制是否逐字一致（首问、system 句、开关），此时还没发请求；乙是远端返回错误，查配置/授权与服务端说明。完成标准：能凭第一条辨认输入差异、凭第二条说明远端返回错误，且不把错误当正文继续。
+  checkpoint: 能说清两道练习各自要观察什么。
+- num: 11
+  title: 自测六题方向
+  narration: 自测六题也留在讲义，画面只给方向，不泄答案。前两题查上文交接：什么能证明第二轮带上了上文，assistant 角色表示什么。中间两题查配置与取正文：配置检查通过能得出什么结论，答复正文从返回的哪个位置取。第五题和本集结论同构，先自己想，别提前看答案。第六题查排障顺序：离线换首问出现对不上录制，先查哪里。六题都做完，再对讲义答案。
+  scene:
+    type: diagram
+    title: 自测六题 · 只给方向不泄答案
+    subtitle: 先自己做完，再对讲义答案
+    rows:
+    - tag: 一二题
+      label: 上文交接
+      detail: 何以证明带上上文；assistant 表示什么
+      color: blue
+    - tag: 三四题
+      label: 配置取文
+      detail: 配置通过能得出什么；正文从哪取
+      color: purple
+    - tag: 第五题
+      label: 本集同构
+      detail: 与有限判断同构，先想别看答案
+      color: orange
+      emphasis: true
+    - tag: 第六题
+      label: 排障顺序
+      detail: 对不上录制时先查哪里
+      color: green
+    footer: 题干与答案都在讲义
+  handout: "自测六题题干（答案见讲义留题区，先做后看）：q1 哪一项能证明第二次请求带上了上文？q2 role 为 assistant 表示什么？q3 check-config 通过后可以得出哪个结论？q4 从成功返回的哪个位置取首选答复正文？q5 两份练习副本的文件名不同。两次 inspect 打印的完整待发列表都只含通用问题、规则和示例答复，逐项查看也没找到路径或文件名。哪一项能据此推出？q6 离线换了首问后出现 Recording mismatch，该先查哪里？"
+  checkpoint: 六题都已先自己作答，再去对答案。
+- num: 12
+  title: 小结与预告第3章
+  narration: 小结第 2 章：组装消息、发出第一问、取回正文、把首答带去追问；今天又证明请求的边界：没写进这两份请求的东西，模型那边就没有。可任务真在文件里，模型读不到文件怎么办？不能靠猜，也不能每次塞全文。留题在讲义：模型不说话、却提出打开文件，你现在的程序会怎样？先想再看答案。下一章添工具，3.1 让一个固定名字读到桌上的文件，把读文件变成明确动作。第 3 章见。
+  scene:
+    type: summary
+    items:
+    - 两遍 inspect 逐项相同：文件名差异没进请求
+    - 有限判断：路径没经这两份请求送出，不等于永远读不到
+    - inspect 查拼装、回放验交接、现场发送才有新答复
+    exercise: 两道练习 + 六道自测在讲义，先做再看答案
+    exerciseNote: 留题：模型不说话却要打开文件，程序会怎样？下一章添工具
+  handout: 小结三句见画面。章末练习与自测答案（先做后看）：练习一、二完成标准见第 10 段讲义。自测参考方向：q1 第二次请求的 messages 中含首问与实际首答全文；q2 程序把这一条标作助手发言（署名≠认证：本集 assistant 条正是人工样本，不证明现场生成）；q3 只能得出本地配置三字段齐全、模型名匹配，不能得出密钥已被服务端验证；q4 从 choices 第一项的 message.content 取正文；q5 只能推出路径/文件名没经这两份请求送出（有限判断）；q6 先查输入与录制是否逐字一致（首问、system 句、开关），再查其他。结尾钩子：模型读不到文件怎么办——不能靠猜，也不能每次塞全文；下一章添工具，3.1 先让一个固定名字读到桌上的文件，把读文件变成明确动作。
+exercise:
+  question: 如果模型一句话也没说，却提出打开文件的请求，你现在的程序会怎样处理？
+  answer: 现在的 read_reply 只取 choices[0].message.content：正文为空或缺失时（哪怕同时带着打开文件的请求）会抛出 ValueError「No reply text returned.」，程序停下报错，不会去打开任何文件，也不会把空正文当首答继续追问。处理工具请求是下一章要添的明确动作；在那之前，停下报错正是安全的有限行为。
+next_episode: 3.1 让一个固定名字读到桌上的文件

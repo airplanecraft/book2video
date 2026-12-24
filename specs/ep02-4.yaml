@@ -1,0 +1,525 @@
+episode:
+  id: ep02-4
+  book: 从零构建编程智能体（上册）
+  chapter: 第2章
+  section: '2.4'
+  title: 把第一答带去问第二次
+  header: 从零构建编程智能体 · 2.4 带首答问第二次
+  source: taskflow/chapters/02-chat/zh/chapter.md §2.4（含「把两次请求并排放在桌上」「只发第二问，费用会少掉多少」）
+  mode: replay
+  goals:
+  - 补完 dialogue 完整版，把首答原文按顺序追加进消息列表再发追问
+  - 回放跑通两轮并跑 lab.py test，核对第二份请求的四条消息与首答实际值
+  - 分清列表别名、浅拷贝与逐条新建字典，并算清 55 是差、123 是和
+continuity:
+    prereq:
+    - 已跟完 2.1–2.3：自己 start 里 build_messages、make_payload、read_reply、reply 前四个函数已补完，dialogue 仍是只问一轮的三行版
+    - 能在能看到 lab.py 与 edualc/ 的 start 根目录运行命令；全新克隆的 start 五个函数都是空壳，不能直接跑
+    - 知道首份请求只有 system 规则与 user 首问两条，首答正文由 read_reply 取出；本集回放不联网、不需要密钥
+    prev_hook: 承接 2.3《发出第一问，把返回的正文取出来》：上一集结尾 dialogue 只有三行，发出第一问、打印首答就结束，首答没有被存下来带走。本集开场回收这一点——追问只写「其中哪一项 / those」时，指代必须靠把首答原文按顺序追加回同一消息列表，模型不会自己记住上一轮。
+    new_concepts:
+    - 多轮对话历史：第二份请求 = system 规则 + user 首问 + assistant 首答原文 + user 追问，按说话先后 append
+    - assistant 角色消息与变量交接：首答存进 first 再原样追加，写死示例文字是形状对、交接错
+    - 指代靠历史、证据在请求本身：答对不能证明历史被带过去，划掉首问首答后 those 落空
+    - 列表别名、list() 浅拷贝（新列表、旧字典）与逐条新建字典留底的区别
+    - 输入用量账：55 是两轮输入之差、123 是两次实际输入之和，首答回送又占输入的一部分
+    next_hook: 2.5《模型能说出本机文件名吗？》——本集证明历史是我们亲手写进请求才存在的；反过来，没写进请求的东西，模型那边有没有？下一集切回你补过的 start，做 name-a / name-b 对照实验，只看待发请求里到底有什么。先猜：文件名从没写进请求，它能说出来吗？
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch02
+publish:
+  title: "《从零构建编程智能体》2.4 把第一答带去问第二次"
+  description: "补完 dialogue 完整版：首答存进 first、原样追加再追问，回放两轮加 lab.py test 自查，再看列表别名与浅拷贝，算清输入 55 是差、123 是和。代码仓库 education-edualc，本章 taskflow-source/ch02。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（起点）与 taskflow-source/ch02/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是你逐集补代码的跟做起点、end 是对照答案。本集两句回放问句必须逐字输入，卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 上一集结尾，dialogue 还只有三行：发出第一问、打印首答，就结束了，首答没有被存下来。可是追问里如果只写「其中哪一项」，模型凭什么知道「其中」指谁？这一集把清单二点六补进 dialogue：第一答先存进变量 first，再原样追加进消息列表，然后才输入追问、发出第二次请求。我们还会算一笔费用账，并看清一个容易误判的列表别名现象。全程回放本地存档，不联网、不花钱。
+  scene:
+    type: title
+    kicker: 第 2 章 · 2.4 两次请求
+    headline: 追问只写「其中」，它指谁？
+    subline: 首答存进 first · 原样追加 · **再问第二次**
+    footer: 本集回放本地存档：不联网、不花钱、不需要密钥
+  handout: 承接 2.3：上一集 dialogue 还是三行版、只问一轮，打印完首答就结束，首答没有被存下来。本集用清单 2.6 整体替换它：首答存进 `first`、打印、原样以 assistant 身份追加，再追加追问并发出第二次请求。随后跑本章自查、做列表别名练习、算费用。本集演示为 replay（读本地录制存档逐项比对），不是 live 真实调用。
+- num: 2
+  title: 本集目标
+  narration: 三个目标。第一，补完 dialogue，五个函数全齐。第二，回放跑通两轮，核对四条消息顺序和首答原文。第三，分清别名与 list 复制，算清五十五和一百二十三。跟做站在你一直在补的 start 目录，能看到 lab.py 的那一层；书里的 ch02/start 对应仓库 taskflow-source/ch02/start。
+  scene:
+    type: goals
+    items:
+    - title: 补完 dialogue
+      detail: 首答存 first，原样追加再追问
+    - title: 回放两轮加自查
+      detail: 查四条顺序与首答实际值
+    - title: 别名与费用账
+      detail: 浅拷贝保不住什么，55 与 123
+  handout: 路径映射：书中 `ch02/start` = 仓库 `taskflow-source/ch02/start`，`ch02/end` = `taskflow-source/ch02/end`。所有命令都在能看到 `lab.py` 和 `edualc/` 的那层运行，进子目录跑会找不到 `lab.py`。前提：你已按 2.1–2.3 在自己的 start 里补过前四个函数；全新克隆的 start 五个函数都是空壳，直接跑会报 NotImplementedError。
+  checkpoint: 当前目录能看到 lab.py 与 edualc/，且 chat.py 前四个函数已补完、dialogue 还是三行版。
+- num: 3
+  title: 清单2.6补dialogue
+  narration: 打开 edualc/chat.py，用清单二点六整体替换三行 dialogue。看重点：组装首问；调用 ask，返回值起名 first；打印；把 first 原文以 assistant 身份追加；追加追问；再把同一列表交给 ask。第四行用变量 first，不是 inspect 的示例文字。写死示例，形状对、交接错，自查会抓住。
+  scene:
+    type: code
+    title: edualc/chat.py · 清单 2.6 dialogue 完整版
+    fontSize: 32
+    lines:
+    - t: 'def dialogue(ask):'
+      c: blue
+    - t: '    messages = build_messages(input("First question: "))'
+    - t: '    first = ask(messages)'
+      c: yellow
+      highlight: true
+      note: ← 首答起名 first
+    - t: '    print(first)'
+    - t: '    messages.append({"role": "assistant", "content": first})'
+      c: green
+      highlight: true
+      note: ← 原文追加，不是示例文字
+    - t: '    messages.append({"role": "user", "content": input("Follow-up: ")})'
+    - t: '    print(ask(messages))'
+    notes:
+    - 整体替换三行版 dialogue，文件头 import 与底部入口不要动
+    - 至此五函数全齐，与 end 只差 docstring 与 region 注释
+  handout: 在你自己的 `start/edualc/chat.py` 里，用下方仓库原文（清单 2.6）整体替换三行版 `dialogue`；文件头 import 与底部入口保留不动。关键行是 `first = ask(messages)` 与追加 assistant 的那行：追加的必须是变量 `first` 的原文，绝不能写死 `Local example reply.`——那是 2.2 inspect 的人工教学样本，写死后消息条数仍是四条，但交接是假的，本集自查会失败。补完后五函数全齐，你的 chat.py 与 end 只差 docstring 与 region 注释。
+  mode: script
+  checkpoint: dialogue 为六行版，assistant 追加行里写的是变量 first，不是示例文字。
+  code_ref:
+    path: taskflow-source/ch02/end/edualc/chat.py
+    lines: [48, 56]
+- num: 4
+  title: 第二份请求四条
+  narration: 第二次请求四条：system 规则、user 首问、assistant 首答、user 追问。顺序就是说话先后，append 错一位，「其中」可能指错。看时机：第一次调用只有前两条，首答回来追加第三条，输入追问才有第四条。检查点查两样：四角色顺序，assistant 条是不是首答全文。
+  scene:
+    type: diagram
+    title: 第二次请求 · 四条消息按说话先后排
+    subtitle: 第一次调用只有前两条，后两条依次追加
+    rows:
+    - tag: '1'
+      label: 系统规则
+      detail: system · Explain TaskFlow search in one short sentence.
+      color: blue
+    - tag: '2'
+      label: 用户首问
+      detail: user · T1 与 T2 两项任务及状态
+      color: green
+    - tag: '3'
+      label: 助手首答
+      detail: assistant · first 原文，首答回来后才追加
+      color: orange
+      emphasis: true
+    - tag: '4'
+      label: 用户追问
+      detail: user · Which of those belongs in my open list?
+      color: purple
+    footer: append 顺序或内容错位，都是静默失败
+  handout: 第二份请求四条：system 规则、user 首问、assistant 首答全文、user 追问。第一次调用时列表只有前两条，首答到手后追加第三条，输入追问后追加第四条。append 顺序错一位或 assistant 条内容写错，程序都不会当场报错，只会在回放第二轮 mismatch 或自查失败时暴露——所以检查点必须查顺序加首答实际值，不能只数条数。
+  checkpoint: 能按顺序说出四条角色，并指出 assistant 条应等于刚打印的首答全文。
+- num: 5
+  title: 回放跑通两轮
+  narration: 在 start 目录运行回放。原样输入首问，等 Follow-up 出现再原样输入追问；两句讲义逐字给出，改一字就对不上录制。第一轮输入三十四、输出四十二，第二轮输入八十九、输出二十九，第二答选出 T2。提醒：回放读本地存档比对请求，不经过 reply 和网关；不要裸跑无参数命令，报离线错误是预期。
+  scene:
+    type: terminal
+    fontSize: 30
+    lines:
+    - t: $ python -m edualc.chat --replay
+      cmd: true
+      c: text
+    - t: 'First question: T1 Login timeout is done. T2 Login button is open. Both match login. Why?'
+      cmd: true
+      c: text
+    - t: 'Recorded request: {…两条消息…}'
+      c: muted
+    - t: 'Model: deepseek-flash'
+      c: blue
+    - t: 'Input: 34  Output: 42  Total: 76'
+      c: blue
+    - t: 'Both tasks match "login" because …shared keywords/tags, not on task status…'
+      c: green
+    - t: 'Follow-up: Which of those belongs in my open list?'
+      cmd: true
+      c: text
+    - t: 'Recorded request: {…四条消息…}'
+      c: muted
+    - t: 'Model: deepseek-flash'
+      c: blue
+    - t: 'Input: 89  Output: 29  Total: 118'
+      c: blue
+    - t: "T2 (Login button) — it's open. T1 is done, so it belongs in your completed list, not your open list."
+      c: green
+    - t: '# replay 读本地存档不联网；Recorded request 画面截断'
+      c: yellow
+  handout: '在自己的 start 目录运行 `python -m edualc.chat --replay`，依次逐字输入两句（先等首答与 Follow-up 提示出现再输第二句）：`T1 Login timeout is done. T2 Login button is open. Both match login. Why?` 与 `Which of those belongs in my open list?`。首答全文：Both tasks match "login" because the search matches on shared keywords/tags, not on task status — so T1 (timeout) and T2 (button) both surface despite being different work items. 核对第二条 Recorded request：从追问往前最近一条 assistant 消息应与首答逐字相同，再往前是含 T1、T2 的首问。注意：回放由 console 自己组装比对，只用 make_payload 与 read_reply，不经过你新写的 reply 与网关；reply 的验证靠下一段自查。本集起只用 --replay（或自愿 --live），裸跑无参数会报 Offline 错误，是预期行为。画面 Recorded request 为截断显示，终端里是完整 JSON。'
+  mode: replay
+  checkpoint: '两轮用量依次为 Input: 34 与 Input: 89，第二答选出 T2；第二份请求 assistant 条等于首答全文。'
+  terminal:
+    commands:
+    - python -m edualc.chat --replay
+    - T1 Login timeout is done. T2 Login button is open. Both match login. Why?
+    - Which of those belongs in my open list?
+    expected_output: 'Input: 34  Output: 42  Total: 76 / Input: 89  Output: 29  Total: 118'
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s4"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      r=subprocess.run([sys.executable,"-m","edualc.chat","--replay"],cwd=tmp,
+          input="T1 Login timeout is done. T2 Login button is open. Both match login. Why?\nWhich of those belongs in my open list?\n",
+          capture_output=True,text=True)
+      print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'Input: 34  Output: 42  Total: 76'
+    - 'Input: 89  Output: 29  Total: 118'
+    - Which of those belongs in my open list?
+    - T2 (Login button)
+- num: 6
+  title: those靠历史指代
+  narration: 追问里只有 those，没有任务编号。它能指对，靠的是同一份请求里前面的首问和首答。做个反证：划掉首问和首答，只剩规则和追问，纸面上再也找不到 T1、T2 是谁。模型就算猜对，也不能证明历史被带过去了。跟做时若追问改了一字，第一轮照常打印、到 Follow-up 才报 Recording mismatch；这不影响已完成的第一轮，先逐字对追问，再对首问。
+  scene:
+    type: diagram
+    title: 划掉历史 · those 还指谁
+    subtitle: 答对一道题，不能证明历史被带过去
+    rows:
+    - tag: 完整
+      label: 指代成立
+      detail: 首问有 T1、T2，首答在前，those 有着落
+      color: green
+    - tag: 反证
+      label: 指代落空
+      detail: 只剩规则加追问，纸面找不到两个编号
+      color: red
+      emphasis: true
+    - tag: 改字
+      label: 次轮报错
+      detail: 追问改一字，Follow-up 后才 mismatch
+      color: orange
+    - tag: 排查
+      label: 先对追问
+      detail: 逐字对追问，再对首问与 system 句
+      color: blue
+    footer: 第二轮比对失败，不影响已完成的第一轮
+  handout: 反证做法：在 inspect 打印的副本上划掉首问与首答，只留规则和追问，指出哪几个字符还告诉你 those 指什么——找不到。模型猜对不等于历史送达，证据在请求本身。跟做坑：追问改一字时首轮正常打印、到 Follow-up 才报 `Recording mismatch. No request sent.`，已完成的第一轮不受影响；排查顺序先逐字对追问，再对首问，再对 system 句与 stream/thinking 开关。想用自己的新问题追问，先用 inspect 看预览，再按自己的授权与预算决定是否 --live；live 每轮各有预算预览与 yes 确认，第一笔成功不会自动代确认第二笔。
+  checkpoint: 能说清划掉首问首答后 those 为何落空，并知道 mismatch 时先对哪一句。
+- num: 7
+  title: 本章自查test
+  narration: 现在跑本章自查，上一集跑它必失败，这一集才是验收。运行 lab.py test，只有三行：reply-1、reply-2 和 PASS。它用教学正文替代网络返回，核对第二份里 assistant 条是不是实际首答 reply-1。reply-1 不是模型答复；输入被模拟，没有提示符属正常。
+  scene:
+    type: terminal
+    note: reply-1、reply-2 是教学替身，不是模型答复
+    lines:
+    - t: $ python lab.py test
+      cmd: true
+      c: text
+    - t: reply-1
+      c: green
+    - t: reply-2
+      c: green
+    - t: 'PASS: two requests, actual first reply, and error handling.'
+      c: green
+    - t: '# 输入被模拟：没有 First question 提示符，属正常'
+      c: yellow
+    - t: '# 数消息只验形状，核对首答实际值才验交接'
+      c: blue
+  handout: '在自己的 start 目录运行 `python lab.py test`。它用 mock 网关在本机返回教学正文 reply-1、reply-2（不是模型答复），记录两次组装的请求，断言第二份等于第一份加上 assistant 的 reply-1 与 user 的 next，并顺带检查 read_reply 的错误处理。输入被 mock，所以不打印 First question 提示符。若 assistant 追加处写死了 Local example reply.，条数仍是四条但这里会失败。注意时序：本集之前 dialogue 只有一轮时跑 test 必失败，它是本集的验收，不要提前当检查点。'
+  mode: script
+  checkpoint: '输出三行：reply-1、reply-2、PASS: two requests, actual first reply, and error handling.'
+  terminal:
+    commands:
+    - python lab.py test
+    expected_output: 'PASS: two requests, actual first reply, and error handling.'
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s4"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      r=subprocess.run([sys.executable,"lab.py","test"],cwd=tmp,
+          capture_output=True,text=True)
+      print(r.stdout); print(r.stderr)
+    expect_contains:
+    - reply-1
+    - reply-2
+    - 'PASS: two requests, actual first reply, and error handling.'
+- num: 8
+  title: 别名同贴一张纸
+  narration: 接下来切到 end 做别名练习，全程不发请求。先暂停视频逐行跟敲：在 start 目录运行 cd ../end，再启动 Python。先输入 import 那一行，再逐行输入后面五句：组装两条消息，让 first 等于 thread，追加两条，最后打印两个长度。先预测再回车。结果是四、四。原因不神秘：赋值只是把 first 这张便签贴到同一张纸上，append 往纸上添行，从哪张便签看都是四条。先赋值的名字不会替你保留旧样子。
+  scene:
+    type: terminal
+    fontSize: 36
+    note: 先暂停逐行跟敲，先预测两个长度，再回车
+    lines:
+    - t: $ cd ../end && python
+      cmd: true
+      c: text
+    - t: '>>> from edualc.chat import build_messages'
+      cmd: true
+      c: text
+    - t: '>>> thread = build_messages("Is X1 open?")'
+      cmd: true
+      c: text
+    - t: '>>> first = thread'
+      cmd: true
+      c: text
+    - t: '>>> thread.append({"role": "assistant", "content": "Unknown."})'
+      cmd: true
+      c: text
+    - t: '>>> thread.append({"role": "user", "content": "What about X2?"})'
+      cmd: true
+      c: text
+    - t: '>>> print(len(first), len(thread))'
+      cmd: true
+      c: text
+    - t: 4 4
+      c: yellow
+    - t: '# 两个名字贴在同一张纸上，append 添行两边都看得见'
+      c: blue
+  handout: 别名练习按源稿在 `ch02/end`（仓库 `taskflow-source/ch02/end`）运行，全程不发请求；照源稿切 end 更稳，避免自己的 start 没补完时 import 到空壳。先暂停视频逐行跟敲：在 start 目录运行 `cd ../end` 切到 end，再运行 `python` 启动 Python；先输入 import 那一行，再逐行输入后面五句（五句不含 import），先预测再回车，结果 `4 4`。赋值把 first 与 thread 两个名字指向同一个列表，append 后从任一名字看都是四条；先赋值的名字不保留旧样子。这也解释了「事后打印第一份请求却看到四条」：变的不是已发出的请求，而是你留在本机的列表。
+  mode: script
+  checkpoint: print(len(first), len(thread)) 输出 4 4，并能用便签比喻解释。
+  terminal:
+    commands:
+    - cd ../end
+    - python
+    - from edualc.chat import build_messages
+    - thread = build_messages("Is X1 open?")
+    - first = thread
+    - 'thread.append({"role": "assistant", "content": "Unknown."})'
+    - 'thread.append({"role": "user", "content": "What about X2?"})'
+    - print(len(first), len(thread))
+    expected_output: 4 4
+  verify:
+    workdir: taskflow-source/ch02/end
+    python: |
+      from edualc.chat import build_messages
+      thread = build_messages("Is X1 open?")
+      first = thread
+      thread.append({"role": "assistant", "content": "Unknown."})
+      thread.append({"role": "user", "content": "What about X2?"})
+      print(len(first), len(thread))
+    expect_contains:
+    - 4 4
+- num: 9
+  title: list复制新纸
+  narration: 重做一次：重新组装 thread，这回把 first 等于 thread 那一行换成 first 等于 list 括号 thread，其余追加不变。先预测哪边少两条。结果二、四。list 在这里拿出一张新纸，把已有两条抄过去；之后往 thread 末尾追加，新纸上没有新位置。只关心后来加了几条时，这个办法够用。但它只复制了外层列表，下一段看它保不住什么。
+  scene:
+    type: terminal
+    fontSize: 36
+    note: 起始状态：重新组装 thread，只有两条
+    lines:
+    - t: '>>> thread = build_messages("Is X1 open?")'
+      cmd: true
+      c: text
+    - t: '>>> first = list(thread)'
+      cmd: true
+      c: yellow
+    - t: '>>> thread.append({"role": "assistant", "content": "Unknown."})'
+      cmd: true
+      c: text
+    - t: '>>> thread.append({"role": "user", "content": "What about X2?"})'
+      cmd: true
+      c: text
+    - t: '>>> print(len(first), len(thread))'
+      cmd: true
+      c: text
+    - t: 2 4
+      c: green
+    - t: '# list 拿新纸抄已有两条，追加只进 thread'
+      c: blue
+  handout: '起始状态要重建：重新运行 `thread = build_messages("Is X1 open?")` 回到两条，再把 `first = thread` 那一行换成 `first = list(thread)`，之后追加原来的两条。先预测哪边少两条，结果 `2 4`。list 新建外层列表并抄入已有两条，末尾追加只影响 thread。只关心「追问有没有过早送出、后来加了几条」时够用；但它只复制外层，下一段看内层字典。'
+  mode: script
+  checkpoint: 重建后 print(len(first), len(thread)) 输出 2 4。
+  terminal:
+    commands:
+    - thread = build_messages("Is X1 open?")
+    - first = list(thread)
+    - 'thread.append({"role": "assistant", "content": "Unknown."})'
+    - 'thread.append({"role": "user", "content": "What about X2?"})'
+    - print(len(first), len(thread))
+    expected_output: 2 4
+  verify:
+    workdir: taskflow-source/ch02/end
+    python: |
+      from edualc.chat import build_messages
+      thread = build_messages("Is X1 open?")
+      first = list(thread)
+      thread.append({"role": "assistant", "content": "Unknown."})
+      thread.append({"role": "user", "content": "What about X2?"})
+      print(len(first), len(thread))
+    expect_contains:
+    - 2 4
+- num: 10
+  title: 浅拷贝保不住名牌
+  narration: 保持刚才的状态，改已有消息里面的文字：把 thread 第二条的 content 改成 Was X1 closed，再打印 first 第二条。结果 first 那边也变了。把两份列表想成两张座位表：表抄了两份，第二个座位上坐的还是同一个字典。复制外层保住了条数，没替你另做每张名牌。这就是浅拷贝：新列表，旧字典。
+  scene:
+    type: terminal
+    note: 起始状态：上一段的 first 与 thread，不重建
+    lines:
+    - t: '>>> thread[1]["content"] = "Was X1 closed?"'
+      cmd: true
+      c: text
+    - t: '>>> print(first[1]["content"])'
+      cmd: true
+      c: text
+    - t: Was X1 closed?
+      c: red
+    - t: '# 两张座位表，第二个座位还是同一个字典'
+      c: yellow
+    - t: '# 浅拷贝：新列表，旧字典，改名牌两边都变'
+      c: blue
+  handout: 保持上一段状态（first 是 list 复制出的两条、thread 已追加成四条），运行画面两行。`first[1]["content"]` 同步变成 `Was X1 closed?`：外层列表是两份，内层每条消息的字典仍是同一个对象。复制外层保住条数，保不住已有消息的文字；怀疑有人改过首问编号时，只数条数不够。
+  mode: script
+  checkpoint: print(first[1]["content"]) 输出 Was X1 closed?，并能说清浅拷贝新在哪、旧在哪。
+  terminal:
+    commands:
+    - 'thread[1]["content"] = "Was X1 closed?"'
+    - print(first[1]["content"])
+    expected_output: Was X1 closed?
+  verify:
+    workdir: taskflow-source/ch02/end
+    python: |
+      from edualc.chat import build_messages
+      thread = build_messages("Is X1 open?")
+      first = list(thread)
+      thread.append({"role": "assistant", "content": "Unknown."})
+      thread.append({"role": "user", "content": "What about X2?"})
+      thread[1]["content"] = "Was X1 closed?"
+      print(first[1]["content"])
+    expect_contains:
+    - Was X1 closed?
+- num: 11
+  title: 逐条新建字典
+  narration: 要连名牌一起留底，就逐条新建字典。第一行从右往左读：for m in thread 逐条取出消息，左边用 role 和 content 填进新字典，排成列表 saved。之后再改 thread，saved 仍是 Was X1 closed，thread 变成 Is X3 open。排查记住：两份打印相同，先看打印时机。
+  scene:
+    type: terminal
+    fontSize: 32
+    note: 起始状态：上一段 thread，第二条已是 Was X1 closed?
+    lines:
+    - t: '>>> saved = [{"role": m["role"], "content": m["content"]} for m in thread]'
+      cmd: true
+      c: text
+    - t: '>>> thread[1]["content"] = "Is X3 open?"'
+      cmd: true
+      c: text
+    - t: '>>> print(saved[1]["content"])'
+      cmd: true
+      c: text
+    - t: Was X1 closed?
+      c: green
+    - t: '>>> print(thread[1]["content"])'
+      cmd: true
+      c: text
+    - t: Is X3 open?
+      c: yellow
+    - t: '# 先读 for m in thread，再读左边新建的字典'
+      c: blue
+    - t: '>>> exit()'
+      cmd: true
+      c: muted
+  handout: 保持上一段状态运行画面三行。列表推导式从右往左读：`for m in thread` 逐条取出消息，左边用其当前 role 与 content 新建字典，最外层方括号排成新列表 saved。之后改 thread，saved 保持 `Was X1 closed?`、thread 为 `Is X3 open?`。这里 content 只有字符串；日后 content 里还有列表时还要继续往里复制。回到 dialogue：服务商收到的数据不会因本机稍后 append 而变，会变的是本机留看的列表；两份打印相同时，先查打印时机。练完输入 `exit()` 回命令行。
+  mode: script
+  checkpoint: saved 第二条保持 Was X1 closed?，thread 第二条为 Is X3 open?。
+  terminal:
+    commands:
+    - 'saved = [{"role": m["role"], "content": m["content"]} for m in thread]'
+    - 'thread[1]["content"] = "Is X3 open?"'
+    - print(saved[1]["content"])
+    - 'print(thread[1]["content"])'
+    - exit()
+    expected_output: Was X1 closed? / Is X3 open?
+  verify:
+    workdir: taskflow-source/ch02/end
+    python: |
+      from edualc.chat import build_messages
+      thread = build_messages("Is X1 open?")
+      first = list(thread)
+      thread.append({"role": "assistant", "content": "Unknown."})
+      thread.append({"role": "user", "content": "What about X2?"})
+      thread[1]["content"] = "Was X1 closed?"
+      saved = [{"role": m["role"], "content": m["content"]} for m in thread]
+      thread[1]["content"] = "Is X3 open?"
+      print(saved[1]["content"])
+      print(thread[1]["content"])
+    expect_contains:
+    - Was X1 closed?
+    - Is X3 open?
+- num: 12
+  title: 55是差123是和
+  narration: 最后算费用。第一轮输入三十四，第二轮八十九，相差五十五。有人说第二问只要五十五个输入单位，这是把两份请求的长短差，误当成第二份的价钱。第二份纸上仍写着规则、首问、首答和追问；两次实际输入相加是三十四加八十九，等于一百二十三。首答第一次生成算输出，后来作为前文送回去，又占输入的一部分。只发追问能省多少，要先给代词补上编号和状态才能比。
+  scene:
+    type: diagram
+    title: 两次录制的 Input · 差与和别混
+    subtitle: 仅凭差额，无法把每个单位归到某一条消息
+    rows:
+    - tag: 首轮
+      label: 输入34
+      detail: 规则加首问，输出 42
+      color: blue
+    - tag: 次轮
+      label: 输入89
+      detail: 规则、首问、首答、追问，输出 29
+      color: purple
+    - tag: 差55
+      label: 只是差
+      detail: 89 减 34 是两份请求的长短差，不是次轮价钱
+      color: red
+    - tag: 和123
+      label: 实际相加
+      detail: 34 加 89，首答回送又占输入的一部分
+      color: green
+      emphasis: true
+    footer: 只发追问要先补编号状态，未发送就别填旧用量
+  handout: 费用只讲三点：55 是两请求输入长度之差（89−34），不是第二问的价格；两次实际输入合计 34+89=123；首答生成时算输出、回送时又占输入的一部分。仅凭差额无法把每个单位归到某一条消息。若只发追问，必须给代词补上编号与状态，改写后的新问题可能更短也可能更长；它尚未发送，不能把上次用量填到旁边。回放与 check-config 不产生模型调用费用。
+  checkpoint: 能说清 55 与 123 各是什么，并指出首答为何两次计入不同侧。
+- num: 13
+  title: 小结与留题
+  narration: 小结三句：追问的指代靠历史，历史靠把首答原文按顺序追加；数消息只验形状，核对首答实际值才验交接；五十五是差、一百二十三是和。留题在讲义：先预测再动手，验证只发追问时要补什么。下一集二点五先别急着答：这一集历史是我们亲手写进请求的；反过来，文件名从没写进请求，模型能说出本机文件名吗？运行 cd ../start 切回你补过的 start，做 name-a 和 name-b 对照，只看待发请求里到底有什么。
+  scene:
+    type: summary
+    items:
+    - 指代靠历史：首答原文按顺序追加，those 才有着落
+    - 数条数验形状，核对首答实际值才验交接
+    - 别名同纸、浅拷贝旧字典；55 是差、123 是和
+    exercise: 留题在讲义，先预测再动手
+    exerciseNote: 下一集 2.5：文件名没写进请求，它能说出来吗？
+  handout: 小结三句见画面。下一集 2.5《模型能说出本机文件名吗？》留钩子：本集历史靠亲手写进请求才存在，没写进请求的文件名模型那边有没有，先猜再看对照。先运行 `cd ../start` 切回你这几集一直在补的那个 start（不是全新克隆，全新 start 的 build_messages 还是空壳会直接报错），在 start 根目录跑 inspect 两遍做 name-a/name-b 对照；不要进子目录跑。留题见下方，先做再看答案。
+exercise:
+  question: 把追问 Which of those belongs in my open list? 单独拿出来，只保留 system 规则和这一句。它还缺什么信息才能成为别人看得懂的问题？给它补上必要的任务编号和状态，写出改写后的问句，并说明为什么不能直接说「这样只花 55 个输入单位」。
+  answer: 缺 those 的指代对象：不知道有哪几项任务、各自编号与状态（T1 已完成、T2 待办）都不在这一句里。改写示例：T1 Login timeout is done and T2 Login button is open. Which of those belongs in my open list?（编号与状态补回后，别人不看首问也能回答。）不能说只花 55：55 是第二轮输入 89 与第一轮 34 的差额，只是两份请求的长短差；改写后的新问题尚未发送，没有实测用量，它的长度取决于你补了多少限定，可能比完整历史短、也可能更长，不能把上一次的差额填成它的价钱。两次实际录制的输入合计是 34+89=123。
+next_episode: 2.5 模型能说出本机文件名吗？

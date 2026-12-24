@@ -1,0 +1,416 @@
+episode:
+  id: ep02-1
+  book: 从零构建编程智能体（上册）
+  chapter: 第2章
+  section: '2.1'
+  title: 为什么搜 login 会找到已完成的任务？
+  header: 从零构建编程智能体·2.1 为什么找到已完成
+  source: taskflow/chapters/02-chat/zh/chapter.md §2.1
+  mode: replay
+  goals:
+  - 读懂随书录制的第一轮请求与答复，分清哪些是事实、哪些是模型猜测
+  - 说清聊天模型和网关各负责什么，为什么追问里的「其中」不会自己补齐
+  - 把清单 2.1 两个函数搬进自己的 chat.py，用 T1、T9 两次同答验证输入输出接通
+continuity:
+  prev_hook: '承接 1.4 结尾预告「下一章亲手把问题送给 DeepSeek，再追问一次：把追问排在答复后面，看看模型能不能说出本机文件名」：本集开场先回收该预告，真送之前先离线打开随书录制的第一轮 request，看 model 栏与 messages 两条消息（system 规则、user 首问）如何装下标题与状态；「请求长什么样」是本集新提出的问题，不是上一集原话。'
+  new_concepts:
+  - '录制回放（replay，段3）：demo 读本机存档 recording.json 的两次交换，不联网、非实时调用'
+  - '请求 request / 答复 response（段3-4）：寄出去的信与模型交回的结果，demo 先后打印两个 JSON 对象'
+  - 'model 栏（段4）：指定交给哪个模型，本集录制为 deepseek-flash'
+  - 'messages（段4）：消息列表，本集第一轮含 system 规则与 user 首问两条'
+  - 'usage 与 token（段5）：服务商用量计数 Input 34 / Output 42 / Total 76，token 可能只占词的一部分'
+  - '聊天模型（段6）：根据给定消息生成答复，DeepSeek 为服务提供方'
+  - '网关（段6）：本机 Python 模块，负责核费用、取确认、送出请求、交回结果，不替用户补状态或做决定'
+  - '空壳函数与 NotImplementedError（段7）：chat.py 五个未实现函数，本集只换 reply 与 dialogue'
+  - 'ask（段8）：入口递给 dialogue 的函数，普通离线启动时指向固定答复版 reply'
+  next_hook: '2.2「把追问排在答复后面」要解决：追问「其中哪项还要做」单独看指代不明，「其中」指哪几项、靠什么成立？须把 system 规则、首问、首答、追问按顺序组装成带 role/content 的消息列表（补 build_messages）。'
+  prereq:
+  - '第1章结论：搜 login 命中 T1 Login timeout（done）与 T2 Login button（open），标题匹配与状态待办是两道判断'
+  - '能在终端进入仓库 taskflow-source/ch02/start 并运行 python 命令（Python 前缀沿用第1章选择）'
+  - '读懂基本 Python：函数定义、return、input/print、只装一个元素的列表 [question]'
+  - '知道 JSON 是键值嵌套结构，能顺着 request/response 的字段往下找值；本集离线，不需要 API 密钥'
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch02
+publish:
+  title: "《从零构建编程智能体》2.1 为什么搜 login 会找到已完成的任务？"
+  description: "读随书录制的第一轮请求与答复（回放，非实时调用），把清单2.1固定答复搬进 chat.py，T1/T9 两次同答看清程序还没看问题。代码仓库 education-edualc，本章 taskflow-source/ch02。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（起点）与 taskflow-source/ch02/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集在 start 里补清单2.1；demo 是录制回放、固定答复是本地程序，都不是实时模型回答。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: '上一章搜 login，列出了 T1 Login timeout 和 T2 Login button。T1 已完成，为什么还在结果里？上一集结尾说，这一章亲手把问题送给 DeepSeek，再追问一次，看看模型能不能说出本机文件名。真送之前先问清：发出去的请求到底长什么样？追问「其中哪项该留在待办」时，模型从哪里得知两项状态？本集先不联网：读随书录制，再补两个函数，让终端能问、能答。'
+  scene:
+    type: title
+    kicker: 第 2 章 · 2.1 两轮对话
+    headline: 搜 login，为什么找到已完成的 T1？
+    subline: 先读录制 · 再补清单 2.1 · **本集不联网、不花钱**
+    footer: demo 是录制回放，固定答复是本地程序，都不是实时模型回答
+  handout: 上一章搜 login 列出了已完成的 T1 与待办的 T2。上一集（1.4）结尾预告：下一章亲手把问题送给 DeepSeek，再追问一次，看看模型能不能说出本机文件名。本集先不真送，先提出新问题「发出去的请求到底长什么样」，打开录制的第一轮 request 看清结构；追问「其中哪项该留在待办清单里」没有任务编号，最后要打开第二个请求看状态从哪里来。本集先读随书录制（回放），再补清单 2.1 两个函数；全程离线，不需要密钥。
+- num: 2
+  title: 本集目标
+  narration: '本集三个目标：读懂录制的第一轮请求和答复，分清事实和猜测；说清聊天模型和网关各管什么；把清单 2.1 两个函数搬进 chat.py，两次运行验证。跟做前站对目录：克隆后运行 cd education-edualc/taskflow-source/ch02/start，到能看到 lab.py 和 edualc 文件夹的那层，这就是书里的 ch02/start。Python 命令沿用第 1 章，下文统一写 python。'
+  scene:
+    type: goals
+    items:
+    - title: 读懂第一轮录制
+      detail: 请求装了什么，答复哪句是猜测
+    - title: 分清模型与网关
+      detail: 谁生成答复，谁负责寄件记账
+    - title: 补清单 2.1
+      detail: 两个函数搬进 chat.py，两次运行验证
+    footer: 克隆后先 cd education-edualc/taskflow-source/ch02/start
+  handout: '三个目标见集首。跟做前先站对目录：克隆仓库后运行 `cd education-edualc/taskflow-source/ch02/start`（已在仓库根目录则 `cd taskflow-source/ch02/start`）。路径映射：书中 `ch02/start` = 仓库 `taskflow-source/ch02/start`；所有命令都在能看到 `lab.py` 和 `edualc/` 的那层运行，不要进子目录。Python 前缀沿用第 1 章的选择（`python`、`python3.12` 或 `py -3.12`），讲义统一写 `python`。'
+  checkpoint: 当前目录能同时看到 lab.py 和 edualc 文件夹。
+- num: 3
+  title: 核对与录制
+  narration: '先跑两条命令。check-start 核对章号，输出「Chapter 02: two-turn chat」，站对了章。demo 打开随书保存的两次交换：读本机存档，不联网、不花钱，这是回放，不是实时调用。它先后打印两个 JSON 对象，九十多行，不是一个数组。先只读第一条记录，别整段复制去解析。画面截的是第一轮开头。'
+  scene:
+    type: terminal
+    note: demo 是录制回放：读本机存档，不联网
+    lines:
+    - t: $ python lab.py check-start
+      cmd: true
+      c: text
+    - t: 'Chapter 02: two-turn chat.'
+      c: green
+    - t: $ python lab.py demo
+      cmd: true
+      c: text
+    - t: '{'
+      c: muted
+    - t: '  "request": {'
+      c: blue
+    - t: '    "model": "deepseek-flash",'
+      c: text
+    - t: '    "messages": [ ... 两条消息 ... ],'
+      c: text
+    - t: '    "stream": false, "thinking": {"type": "disabled"}'
+      c: muted
+    - t: '  },'
+      c: muted
+    - t: '  "response": { ... 答复与用量 ... }'
+      c: muted
+    - t: '# 后面还有第二个 JSON 对象：第二轮交换'
+      c: yellow
+  handout: '依次运行 `python lab.py check-start` 与 `python lab.py demo`。前者输出 `Chapter 02: two-turn chat.` 核对章号；后者读 `edualc/recording.json` 存档回放两次交换，不联网、不花钱。demo 先后打印两个独立的 JSON 对象（共 98 行），不是一个数组，整段复制去解析会失败；本集只读第一条记录。画面为节选，输出经隔离真跑核对。'
+  mode: replay
+  checkpoint: 'check-start 输出 Chapter 02: two-turn chat.，demo 打印出带 request 的 JSON。'
+  terminal:
+    commands:
+    - python lab.py check-start
+    - python lab.py demo
+    expected_output: 'Chapter 02: two-turn chat. / 两个 JSON 对象（request+response）'
+  verify:
+    workdir: taskflow-source/ch02/start
+    python: |
+      import subprocess,sys
+      for cmd in (["lab.py","check-start"],["lab.py","demo"]):
+          r=subprocess.run([sys.executable]+cmd,capture_output=True,text=True)
+          print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'Chapter 02: two-turn chat.'
+    - 'shared keywords/tags'
+    - '"prompt_tokens": 34'
+    - '"prompt_tokens": 89'
+- num: 4
+  title: 读请求首问
+  narration: '先看第一轮的 request，寄出去的那封信。model 栏是 deepseek-flash，指定交给哪个模型。messages 两条：system 是规则，要求一句话解释 TaskFlow 搜索；user 是首问，写了两个标题、各自的状态，还有两项都匹配 login。记住，状态是写进这句话里的，不是模型自己查的。下一集亲手组装这两条消息。'
+  scene:
+    type: code
+    title: 第一轮 request 节选 · 寄出去的信
+    fontSize: 36
+    lines:
+    - t: '"model": "deepseek-flash",'
+      c: blue
+      note: ← 指定交给哪个模型
+    - t: '"messages": ['
+    - t: '  {"role": "system", "content":'
+      c: yellow
+    - t: '   "Explain TaskFlow search in one short sentence."},'
+      c: yellow
+    - t: '  {"role": "user", "content":'
+      c: green
+      highlight: true
+    - t: '   "T1 Login timeout is done. T2 Login button'
+      c: green
+    - t: '    is open. Both match login. Why?"}'
+      c: green
+      note: ← 标题、状态、结果都在这句里
+    - t: ']'
+  notes:
+  - 状态是写进首问的，不是模型自己查的
+  - system 是规则，user 是问题，下一集亲手组装
+  handout: 第一轮 `request`：`model` 为 `deepseek-flash`；`messages` 两条——system 规则「Explain TaskFlow search in one short sentence.」与 user 首问「T1 Login timeout is done. T2 Login button is open. Both match login. Why?」。标题、状态、搜索结果都写在首问里，不是模型自己查的。下面是录制文件原文节选。
+  mode: replay
+  checkpoint: 能在 demo 输出里找到 request 的最后一个 content，并读出两项任务的状态。
+  code_ref:
+    path: taskflow-source/ch02/start/edualc/recording.json
+    lines: [4, 20]
+- num: 5
+  title: 读答复用量
+  narration: '沿着 response、choices、第一项、message、content 找到答复：两项都匹配 login，因为搜索按共同关键词或标签匹配，不看状态。标签这个说法要圈起来：首问写了两个标题都有 Login，却没说任务带标签，tags 是模型猜的，留待下一章查文件。再看 usage：Input 三十四、Output 四十二、Total 七十六，单位叫 token，可能只占一个词的一部分，不要按单词个数复算。录制日期是 2026 年 12 月 22 日，北京时间。'
+  scene:
+    type: diagram
+    title: 第一轮答复 · 哪句是事实，哪句是猜测
+    subtitle: 沿 response → choices → message → content 找正文
+    rows:
+    - tag: 正文
+      label: 按词匹配
+      detail: 搜索按共同关键词匹配，不看任务状态
+      color: green
+    - tag: tags
+      label: 圈为猜测
+      detail: 首问没提标签，下一章查文件核实
+      color: red
+      emphasis: true
+    - tag: 用量
+      label: 用量计数
+      detail: Input 34 / Output 42 / Total 76，单位 token
+      color: blue
+    - tag: 录制
+      label: 录制日期
+      detail: 2026 年 12 月 22 日，解释仍需拿源代码核实
+      color: orange
+    footer: 模型说的解释不等于已证实，先圈猜测再查证
+  handout: '答复正文在 response → choices → 第一项 → message → content：两项都匹配 login 是因为搜索按共同关键词/标签匹配、不看状态。其中 tags 在首问里没有依据，圈为猜测，下一章查文件核实。usage 为 Input 34、Output 42、Total 76（token 计数，可能只占词的一部分，不按单词数复算）；录制日期 2026 年 12 月 22 日（北京时间）。'
+  mode: replay
+  checkpoint: 能指出 tags 为什么是猜测，并说出三项用量 34、42、76。
+- num: 6
+  title: 模型与网关
+  narration: '分清两个词。聊天模型根据给定消息生成答复，DeepSeek 是提供服务的一方，model 栏指定用哪个模型。可是第二次请求若只装一句「其中哪项还没做完」，服务商不会替你补齐任务状态，这正是本章自己组装请求的原因。网关像寄件记账的窗口：收下请求，核费用，取确认，送到服务商，再交回结果；它不会替你决定哪个任务还要做。它是你电脑里的 Python 模块，不用另起服务器，读存档时也用不到。'
+  scene:
+    type: diagram
+    title: 聊天模型与网关 · 各管什么
+    subtitle: 模型生成答复，网关寄件记账，谁都不替你补状态
+    rows:
+    - tag: 模型
+      label: 生成答复
+      detail: 按给定消息作答，model 栏指定用哪个
+      color: blue
+    - tag: 追问
+      label: 其中指谁
+      detail: 只装一句追问，服务商不会替你补任务状态
+      color: red
+      emphasis: true
+    - tag: 网关
+      label: 寄件记账
+      detail: 核费用、取确认、送出、交回，不做决定
+      color: green
+    - tag: 本机
+      label: 无需服务器
+      detail: 网关是本机 Python 模块，读存档用不到它
+      color: orange
+    footer: 本章自己动手组装请求，原因就在「其中」二字
+  handout: 聊天模型根据给定消息生成答复，DeepSeek 是服务提供方，`model` 栏指定模型、读录制时核对返回的模型名。第二次请求若只装「其中哪项还没做完」，服务商不会补齐任务状态，所以本章自己组装请求。网关是寄件记账的窗口：核费用、取确认、送到服务商、交回结果，不替你决定哪个任务还要做；它是本机 Python 模块，无需另起服务器，读存档时用不到。
+  checkpoint: 能说清模型、网关各负责什么，以及「其中」为什么需要自己补齐。
+- num: 7
+  title: 打开空壳文件
+  narration: '打开 edualc/chat.py，五个函数全是空壳，一调用就抛 NotImplementedError。本集只换 reply 和 dialogue：import 和底部入口不要动，另外三个空壳原样留着。提醒一个坑：现在直接运行会报 Complete section 2.4，这不是让你等到 2.4，恰恰是让你现在补清单 2.1。本集也别提前跑 inspect 和 test，它们依赖还没补的函数，必崩或必失败。'
+  scene:
+    type: code
+    title: start/edualc/chat.py · 五个空壳，本集换两个
+    fontSize: 36
+    lines:
+    - t: '# build_messages / make_payload / read_reply：三个空壳原样留着'
+      c: muted
+    - t: 'def reply(messages):'
+      c: yellow
+      highlight: true
+      note: ← 本集换掉
+    - t: '    raise NotImplementedError("Complete section 2.1, then 2.3.")'
+      c: yellow
+    - t: 'def dialogue(ask):'
+      c: green
+      highlight: true
+      note: ← 本集换掉
+    - t: '    raise NotImplementedError("Complete section 2.4.")'
+      c: green
+  notes:
+  - import 与底部入口不要动；其余三个空壳原样留着
+  - 报错写 2.4 不是等 2.4，是让你现在补清单 2.1
+  handout: '打开 `start/edualc/chat.py`：五个函数全是空壳。本集只替换 `reply`（22–23 行）与 `dialogue`（26–27 行）；文件头 import 与底部入口（30–31 行）保留，`build_messages`、`make_payload`、`read_reply` 三个空壳原样留着。⚠️ 全新 start 直接运行会报 `NotImplementedError: Complete section 2.4.`——这不是让你等到 2.4，而是现在就补清单 2.1。本集不要提前跑 `lab.py inspect`（必崩）或 `lab.py test`（必失败），它们依赖后续小节的函数。'
+  mode: script
+  checkpoint: 能指出要换的两个空壳，并知道报错里的 2.4 不用等。
+  code_ref:
+    path: taskflow-source/ch02/start/edualc/chat.py
+    lines: [10, 31]
+  verify:
+    workdir: taskflow-source/ch02/start
+    python: |
+      import subprocess,sys
+      r=subprocess.run([sys.executable,"-m","edualc.chat"],input="Why is T1 listed?\n",capture_output=True,text=True)
+      print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'NotImplementedError: Complete section 2.4.'
+- num: 8
+  title: 清单2.1
+  narration: '清单 2.1 在对照目录的 steps.py 里，把两个函数搬进你的 chat.py，替换那两个空壳；steps.py 底部的入口行不要搬。reply 不管收到什么，都返回同一句 I received your question。dialogue 用 input 接住问题，把它装进只装一句话的列表交给 ask，再 print 结果。ask 是入口递给你的函数，普通启动时指向 reply。列表里是裸字符串，还不是带 role 的消息字典，那是下一集的事。'
+  scene:
+    type: code
+    title: 清单 2.1 · 搬进 chat.py 的两个函数
+    fontSize: 40
+    lines:
+    - t: 'def reply(messages):'
+      c: blue
+    - t: '    return "I received your question."'
+      c: yellow
+      highlight: true
+      note: ← 不看参数，固定返回
+    - t: 'def dialogue(ask):'
+      c: blue
+    - t: '    question = input("First question: ")'
+    - t: '    print(ask([question]))'
+      c: green
+      highlight: true
+      note: ← 只装一句裸字符串的列表
+    - t: '# 普通启动时 ask 指向 reply，离线不联网'
+      c: muted
+  notes:
+  - steps.py 底部的入口行不要搬；import 与 chat.py 入口保留
+  - ask 是入口递给你的函数，普通启动时指向 reply
+  handout: '清单 2.1 原文见下方仓库代码（`end/steps.py` 5–13 行）：把 `reply` 与 `dialogue` 搬进自己的 `start/edualc/chat.py`，替换两个空壳；steps.py 底部 `dialogue(reply)` 入口不要搬。`reply` 固定返回 `I received your question.`；`dialogue` 用 input 接问题，把只装一句裸字符串的列表 `[question]` 交给 ask 并 print。ask 是入口递给你的函数，普通启动时指向 reply。列表里还不是 role/content 消息字典，下一集才组装。'
+  mode: script
+  checkpoint: chat.py 里 reply 与 dialogue 已替换，import、底部入口和三个空壳都在。
+  code_ref:
+    path: taskflow-source/ch02/end/steps.py
+    lines: [5, 13]
+- num: 9
+  title: 第一次运行
+  narration: '保存后运行 python -m edualc.chat，看到 First question，输入带 T1 的问题回车，得到 I received your question。说清：这不是模型答的。普通启动是离线状态，ask 指向固定版 reply，根本不联网。这一句只证明终端的输入和输出接通了。下一段做对照实验，看清它到底没看什么。'
+  scene:
+    type: terminal
+    note: 本地固定答复，不是模型回答，不联网
+    lines:
+    - t: $ python -m edualc.chat
+      cmd: true
+      c: text
+    - t: 'First question: Why is T1 still listed?'
+      cmd: true
+      c: blue
+    - t: I received your question.
+      c: green
+    - t: '# 离线启动：ask 指向固定版 reply'
+      c: yellow
+    - t: '# 这一句只证明输入输出接通'
+      c: blue
+    - t: '# 下一段换 T9，看它到底看没看问题'
+      c: blue
+  handout: '运行 `python -m edualc.chat`，在 `First question:` 后输入带 T1 的问题（如 `Why is T1 still listed?`）回车，得到 `I received your question.`。这是本地固定答复：无参数启动为离线状态，ask 指向固定版 reply，不联网、不是模型回答。它只证明终端输入输出已接通。'
+  mode: script
+  checkpoint: 输入带 T1 的问题，得到 I received your question.。
+  terminal:
+    commands:
+    - python -m edualc.chat
+    expected_output: 'First question: <你的问题> / I received your question.'
+- num: 10
+  title: T9对照
+  narration: '再运行一次，把 T1 改成 T9，结果逐字相同。这不是程序坏了，是故意实验。顺着读：input 接住了新问题，dialogue 也传了下去，到了 reply，唯一一行径直返回引号里的文字，程序甚至没有打开那个列表，所以写什么都一样。保留这次成功：输入输出通了，接下来教它寄出一封完整的信。'
+  scene:
+    type: terminal
+    note: 两次同答是故意实验，不是程序坏了
+    lines:
+    - t: $ python -m edualc.chat
+      cmd: true
+      c: text
+    - t: 'First question: Why is T1 still listed?'
+      cmd: true
+      c: blue
+    - t: I received your question.
+      c: green
+    - t: $ python -m edualc.chat
+      cmd: true
+      c: text
+    - t: 'First question: Why is T9 still listed?'
+      cmd: true
+      c: blue
+    - t: I received your question.
+      c: green
+    - t: '# reply 没有打开列表，问题写什么都一样'
+      c: yellow
+  handout: '再运行一次，把 T1 改成 T9：两次答复逐字相同。这是故意实验，不是程序坏了。追踪：input 接住问题、dialogue 传下去，但 reply 唯一一行直接返回固定文字，根本没有打开那个列表。保留这次成功——输入输出已接通，接下来教它寄出一封完整的信。画面输出经隔离真跑核对（分阶段拼装清单 2.1 后运行）。'
+  mode: script
+  checkpoint: T1、T9 两次得到逐字相同的答复，并能指出 reply 哪一行决定的。
+  terminal:
+    commands:
+    - python -m edualc.chat
+    - python -m edualc.chat
+    expected_output: '两次均为 I received your question.'
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s1"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      for q in ("Why is T1 still listed?\n","Why is T9 still listed?\n"):
+          r=subprocess.run([sys.executable,"-m","edualc.chat"],cwd=tmp,input=q,capture_output=True,text=True)
+          print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'First question: I received your question.'
+- num: 11
+  title: 接通了什么
+  narration: '盘点现状：终端能问能答；录制读懂了，状态写在首问里，tags 是猜测，用量是服务商计数。还没做的是组装：你传下去的只是一句裸字符串，模型收到的是带 role 的消息列表。下一集补 build_messages，把追问排在答复后面，看「其中」靠什么成立。补完的 chat.py 别动，后面每集都在它上面累积。'
+  scene:
+    type: diagram
+    title: 本集接通了什么 · 还差组装
+    subtitle: 输入输出通了，消息还没组装成带 role 的列表
+    rows:
+    - tag: 已通
+      label: 问与答
+      detail: input 接问题，print 出固定答复
+      color: green
+    - tag: 已读
+      label: 录制一轮
+      detail: 状态在首问里，tags 是猜测，用量 34/42/76
+      color: blue
+    - tag: 未做
+      label: 消息组装
+      detail: 现在传的还是一句裸字符串
+      color: orange
+      emphasis: true
+    - tag: 下集
+      label: 排消息
+      detail: build_messages 把追问排在答复后面
+      color: purple
+    footer: chat.py 别动，后面每集都在它上面累积
+  handout: 现状：终端输入输出接通；录制第一轮已读懂（状态在首问里、tags 是猜测、用量 34/42/76）。未做：消息组装——现在传的还是一句裸字符串，模型收到的是带 role 的消息列表。下一集补 `build_messages`。已补的 chat.py 保留，后续每集累积。
+  checkpoint: 能说清本集接通了什么、还差什么。
+- num: 12
+  title: 小结留题
+  narration: '小结三句：demo 是录制回放，状态在首问里，tags 是猜测待核实；模型作答、网关寄件记账，「其中」靠自己组装请求；清单 2.1 接通问答，T1、T9 同答证明 reply 还没看问题。留题在讲义，先预测再运行。下一集 2.2 把追问排在答复后面：「其中」指哪几项，靠什么成立？'
+  scene:
+    type: summary
+    items:
+    - 录制回放：状态写在首问里，tags 是猜测待核实
+    - 模型作答、网关寄件记账，「其中」靠自己组装请求
+    - 清单 2.1 接通问答，T1/T9 同答说明还没看问题
+    exercise: 留题在讲义：换一句完全无关的问题，先预测答复再运行
+    exerciseNote: 下一集 2.2 把追问排在答复后面
+  handout: 小结三句见画面。留题见下方，先写预测再运行。下一集 2.2 把追问排在答复后面，解决「其中」指哪几项、靠什么成立。
+exercise:
+  question: 把问题换成一句与任务完全无关的话（例如 What is the weather?），运行前先预测答复，并指出是哪一行代码决定的。运行后对照。
+  answer: '答复仍是 I received your question.。input 接住了新问题、dialogue 把 [question] 传给 ask，但 reply 唯一一行 return "I received your question." 不看参数、没有打开列表，所以输入什么都得到同一句。这证明当前程序只接通了输入输出，还没有把问题组装成请求寄给模型。'
+next_episode: 2.2 把追问排在答复后面

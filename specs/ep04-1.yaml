@@ -1,0 +1,440 @@
+episode:
+  id: ep04-1
+  book: 从零构建编程智能体（上册）
+  chapter: 第4章
+  section: '4.1'
+  title: 把第 3 章留下的回单送回去
+  header: 从零构建编程智能体 · 第4章 4.1 把回单送回去
+  source: taskflow/chapters/04-loop/zh/chapter.md §4.1
+  mode: script
+  goals:
+  - 走完一次完整往返：模型请求读文件 → 本地读回 → 把结果送回模型
+  - 搞懂 append 与 extend 的区别
+  - 故意试一次缺件出错，理解程序为什么必须停下来
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch04
+publish:
+  title: "《从零构建编程智能体》4.1 把第3章留下的回单送回去（试点集）"
+  description: "试点集：模型请求读文件、本地读回送回，append 与 extend。代码仓库 education-edualc，本章 taskflow-source/ch04。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch04/start（起点）与 taskflow-source/ch04/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch04/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 上一章结束的时候，屏幕上已经有了搜索函数的原文。现在把终端关掉，想一个问题：谁看见了这段代码？你看见了，执行读取的 Python 程序也拿到了。可是模型呢？模型上一次说话的时候，文件还没有打开。所以它根本没看见。要让它根据文件内容回答，我们得再给它一次说话的机会。这一集，我们就把这张回单，送回去。
+  scene:
+    type: title
+    kicker: 第 4 章 · 智能体循环
+    headline: 谁看见了这段代码？
+    subline: 你看见了 · Python 程序拿到了 · **模型没看见**
+    footer: 这一集：把回单送回去，给模型第二次说话的机会
+  handout: 上一章结束时屏幕上已有搜索函数原文。你看见了，执行读取的 Python 程序也拿到了，但模型上一次说话时文件还没打开，所以它没看见。要让它根据文件内容回答，必须再给它一次说话的机会——这一集把这张「回单」送回去。
+- num: 2
+  title: 本集目标
+  narration: 先说这一集的目标，一共三个。第一，亲手走完一次完整的往返：模型请求读文件，本地把文件读回来，再把结果送回给模型。第二，搞懂两个动作的区别，一个叫 append，一个叫 extend，这是新手最容易混的地方。第三，故意试一次出错的情况，看看程序为什么必须停下来。跟不上的地方随时暂停，讲义里每一步都有对应的命令和检查点。
+  scene:
+    type: goals
+    items:
+    - title: 走完一次完整往返
+      detail: 模型请求读文件 → 本地读回 → 把结果送回模型
+    - title: 搞懂 append 与 extend
+      detail: 新手最容易混的两个动作
+    - title: 故意试一次出错
+      detail: 看看程序为什么必须停下来
+    footer: 跟不上随时暂停 · 讲义里每一步都有命令和检查点
+  handout: 三个目标见集首「本集目标」。跟不上的地方随时暂停，本讲义每一步都有命令和检查点。
+- num: 3
+  title: 检查目录
+  narration: 先进入第 4 章的起点目录，运行检查命令。如果终端说找不到 lab.py，先别慌，多半是文件夹进错了，检查一下你现在站在哪一层。这一章我们只改一个文件，就是 edualc 文件夹里的
+    loop.py，其他模块都已经接好了，你不用动。
+  scene:
+    type: terminal
+    note: 这一章只改 edualc/loop.py，其他模块已接好
+    lines:
+    - t: $ cd ch04/start
+      cmd: true
+      c: text
+    - t: $ python lab.py check-start
+      cmd: true
+      c: text
+    - t: 'Ready: chat messages and taskflow/search.py.'
+      c: green
+    - t: ''
+    - t: '# 找不到 lab.py？先检查你站在哪一层文件夹'
+      c: yellow
+    - t: '# 本章只编辑：edualc/loop.py'
+      c: blue
+  handout: 进入第 4 章起点目录运行检查命令。找不到 `lab.py` 多半是文件夹进错了。本章只改 `edualc/loop.py`，其他模块已接好。
+  mode: script
+  checkpoint: '终端输出 `Ready: chat messages and taskflow/search.py.`'
+  terminal:
+    commands:
+    - cd ch04/start
+    - python lab.py check-start
+    expected_output: 'Ready: chat messages and taskflow/search.py.'
+  verify:
+    workdir: taskflow-source/ch04/start
+    python: import subprocess,sys;print(subprocess.run([sys.executable,"lab.py","check-start"],capture_output=True,text=True).stdout)
+    expect_contains:
+    - 'Ready: chat messages and taskflow/search.py.'
+- num: 4
+  title: 找到编号
+  narration: 打开 edualc 文件夹里的 probe.json，找到 tool_calls，把第一项的 id 抄在纸上。注意，如果你抄下来的是 read_line，那你抄到的是函数的名字，不是编号。编号的作用，是分清两次同名的读取：读了两次文件，就有两张回单，靠编号才能对上号，不会张冠李戴。
+  scene:
+    type: code
+    title: edualc/probe.json · 找到 tool_calls 的 id
+    fontSize: 38
+    lines:
+    - t: '"tool_calls": ['
+      c: muted
+    - t: '  {'
+      c: muted
+    - t: '    "id": "call_00_7V0cF8fXQhc1nyzK0nXh4029",'
+      c: yellow
+      highlight: true
+      note: ← 编号，抄这个
+    - t: '    "type": "function",'
+    - t: '    "function": {'
+    - t: '      "name": "read_line"'
+      c: green
+      note: ← 这是函数名，不是编号
+      noteColor: red
+    - t: '    }'
+      c: muted
+    - t: '  }'
+      c: muted
+    - t: ']'
+      c: muted
+    notes:
+    - 编号的作用：分清两次同名读取，两张回单靠编号对号
+  handout: 打开 `edualc/probe.json`，找到 `tool_calls` 第一项的 `id` 抄下来。抄到 `read_line` 说明抄成了函数名。编号用来分清两次同名读取。
+  checkpoint: 抄下的 id 不是 `read_line`，而是一串编号。
+  code_ref:
+    path: taskflow-source/ch04/start/edualc/probe.json
+    lines: null
+- num: 5
+  title: 图 4.1 两栏纸
+  narration: 看这张图，按时间从上往下读。第一次请求，带着两条消息：一条是系统说明，一条是你的问题。模型回答说，请读文件，这条助手消息排在第三。本地把文件读回来，写成一张回单，排在第四。现在用手盖住回单这一行，只看上面三条：你能推出文件里藏的那个短语吗？推不出来。这就是为什么，必须有第二次请求，把回单一起带过去。
+  scene:
+    type: diagram
+    title: 图 4.1 · 按时间从上往下读
+    subtitle: 第一次请求带两条消息 → 模型请求读文件 → 本地交回回单 → 第二次请求把回单带过去
+    rows:
+    - tag: system
+      label: 系统说明
+      detail: Use read_line to inspect the exercise file…
+      color: blue
+    - tag: user
+      label: 你的问题
+      detail: Read the marker in line
+      color: green
+    - tag: assistant
+      label: 模型请求
+      detail: '请读文件 · tool_calls: read_line（id: local-1）'
+      color: purple
+    - tag: tool
+      label: 本地回单
+      detail: '文件原文…… # marker: amber-kite-47'
+      color: orange
+      emphasis: true
+    coverLast: 盖住回单：推得出文件里的短语吗？推不出来
+    footer: 所以必须有第二次请求，把回单一起带过去
+  handout: 第一次请求带 system、user 两条消息；assistant 请求读文件排第三；本地回单排第四。盖住回单推不出文件里的短语，所以必须有第二次请求把回单带过去。
+- num: 6
+  title: 四行骨架
+  narration: 把整个过程写成代码，骨架只有四行。第一行，调用 reply，拿到模型的第一次回复。第二行，append，把这条回复加进消息列表。第三行，extend，把本地读回来的回单，一条一条追加进去。第四行，再调用一次
+    reply，这一次，模型手里就有文件内容了。注意，只有当第一次回复里确实有工具调用的时候，才走这条路；模型要是直接答完了，就不用绕这一圈。
+  scene:
+    type: code
+    title: 四行骨架 · 从第一轮走到第二轮
+    fontSize: 46
+    lines:
+    - t: first = reply(messages, TOOLS)
+    - t: messages.append(first)
+      c: purple
+    - t: messages.extend(dispatch(first["tool_calls"]))
+      c: orange
+    - t: second = reply(messages, TOOLS)
+    notes:
+    - 只有第一次回复确实含有工具调用时，才走这条路
+    - 模型直接答完，就不用绕这一圈
+  handout: 骨架四行：调用 reply 拿第一次回复 → append 进消息列表 → extend 逐条追加回单 → 再调用 reply。只有第一次回复含工具调用时才走这条路。
+- num: 7
+  title: append 和 extend 的区别
+  narration: 这里是最容易错的地方，慢慢讲。append 是把一个东西，整个放进列表尾部。extend 是把一个列表里的成员，逐条追加进去。假设模型一次要求读两个文件，那么正确的结果是：多一条助手消息，再多两条工具消息。如果用
+    append 去加回单，就会把两张回单装进一个内层列表，下一轮程序在该看到一条消息的位置，看到的却是一个列表，当场出错。检查的方法很简单：先数列表长度，再对编号，两个检查，各抓一种错误。
+  scene:
+    type: compare
+    left:
+      title: append · 加一条
+      subtitle: 把一个东西，整个放进列表尾部
+      steps:
+      - label: system + user
+        color: line
+      - label: assistant 请求
+        color: purple
+      midLabel: extend · 逐条追加两张回单：
+      moreSteps:
+      - label: tool 回单 ①
+        color: orange
+      - label: tool 回单 ②
+        color: orange
+      verdict: ✓ 正确：多 1 条助手消息 + 2 条工具消息
+    right:
+      title: ✗ 错误示范
+      subtitle: 用 append 加回单列表：
+      boxTitle: '[ 回单①, 回单② ] ← 内层列表'
+      boxText: 下一轮在该看到一条消息的位置，看到的却是一个列表 —— 当场出错
+      footer: '检查法：先数列表长度，再对编号
+
+        两个检查，各抓一种错误'
+  handout: append 把一个东西整个放进尾部；extend 把列表成员逐条追加。模型一次要求读两个文件，正确结果多 1 条助手消息 + 2 条工具消息。用 append 加回单会形成内层列表。检查法：先数长度，再对编号。
+  checkpoint: 能说清：读两个文件时列表多几条、分别是什么角色。
+- num: 8
+  title: 扮演模型 scripted
+  narration: 为了能离线练习，我们先自己扮演模型。这个函数叫 scripted，它和真模型用的是同一套调用约定：给它消息和工具，它还你一条回复。第一轮，它写一张编号为 local-1 的读取请求。第二轮，它检查最后一条消息的角色和编号：编号对上，才从回单里找标记；没有回单，就停下来报错。这样同一个程序，可以换两种答题者：练习时用脚本，实战时换真模型，循环本身一行不用改。
+  scene:
+    type: code
+    title: 清单 4.1 · scripted：自己扮演模型（离线脚本演示）
+    fontSize: 35
+    lines:
+    - t: 'def scripted(messages, tools):'
+      c: blue
+    - t: '    if len(messages) == 2 and messages[-1]["role"] == "user":'
+    - t: '        call = {"id": "local-1", "type": "function",'
+      c: yellow
+    - t: '                "function": {"name": "read_line",'
+      c: yellow
+    - t: '                             "arguments": ''{"key":"line"}''}}'
+      c: yellow
+    - t: '        return {"role": "assistant", "tool_calls": [call]}'
+    - t: '    receipt = messages[-1]'
+    - t: '    paired = receipt.get("tool_call_id") == "local-1"'
+    - t: '    if receipt.get("role") != "tool" or not paired:'
+      c: orange
+    - t: '        raise ValueError("Missing matching receipt.")'
+      c: red
+    - t: '    # 编号对上，才从回单里找标记（下一段细看）'
+      c: muted
+    notes:
+    - 同一套调用约定：练习用脚本，实战换真模型，循环一行不用改
+  handout: ⚠️ 跟做卡点：`ch04/start` 里的 scripted 是未实现空壳，照敲会报 NotImplementedError。先暂停，把下面完整 scripted（与 ch04/end
+    一致）抄进 `edualc/loop.py`，并确认在 `ch04/start` 目录里启动 Python。scripted 与真模型同一套调用约定：第一轮写编号 local-1 的读取请求；第二轮核对角色与编号，对上才找标记，没有回单就报错。
+  mode: script
+  checkpoint: loop.py 里 scripted 已是完整实现，不再是空壳。
+  code_ref:
+    path: taskflow-source/ch04/end/edualc/loop.py
+    lines:
+    - 60
+    - 84
+- num: 9
+  title: 亲手走一遍（上）
+  narration: 现在亲手走一遍。打开 Python，逐行输入讲义里的代码。注意看两个数字：模型看见几条消息，文件读了几次。第一次调用 scripted 之后，历史长度还是二。为什么？因为返回一个动作请求，本身不会改动列表，更不会去读文件。把回复
+    append 进去，长度变成三。执行 dispatch 之后，回单在 receipts 这个单独的变量里，原列表还是三条。直到 extend 之后，角色列表的末尾才多出 tool。这时候再叫 scripted，才能拿到那个短语。
+  scene:
+    type: terminal
+    sideNote: '离线脚本演示
+
+      （scripted 扮演模型）'
+    counters:
+    - label: 消息条数
+      color: blue
+      stages:
+      - - 0.42
+        - '2'
+      - - 0.72
+        - '3'
+      - - 1.01
+        - '4'
+    - label: 文件读取次数
+      color: orange
+      stages:
+      - - 0.58
+        - '0'
+      - - 1.01
+        - '1'
+    lines:
+    - t: '>>> from edualc.chat import build_messages'
+      cmd: true
+      c: text
+    - t: '>>> from edualc.tools import TOOLS, dispatch'
+      cmd: true
+      c: text
+    - t: '>>> from edualc.loop import scripted'
+      cmd: true
+      c: text
+    - t: '>>> messages = build_messages("Read the marker in line")'
+      cmd: true
+      c: text
+    - t: '>>> first = scripted(messages, TOOLS)'
+      cmd: true
+      c: text
+    - t: '>>> print(len(messages), first["tool_calls"][0]["id"])'
+      cmd: true
+      c: text
+    - t: 2 local-1
+      c: green
+    - t: '>>> messages.append(first)'
+      cmd: true
+      c: text
+    - t: '>>> receipts = dispatch(first["tool_calls"])'
+      cmd: true
+      c: text
+    - t: '>>> print(len(messages), receipts[0]["tool_call_id"])'
+      cmd: true
+      c: text
+    - t: 3 local-1
+      c: green
+    - t: '>>> messages.extend(receipts)'
+      cmd: true
+      c: text
+    - t: '>>> print([m[''role''] for m in messages])'
+      cmd: true
+      c: text
+    - t: '[''system'', ''user'', ''assistant'', ''tool'']'
+      c: green
+    - t: '>>> print(scripted(messages, TOOLS)["content"])'
+      cmd: true
+      c: text
+    - t: amber-kite-47
+      c: yellow
+  handout: 在 ch04/start 目录打开 Python 逐行输入。第一次调用 scripted 后历史长度仍是 2——返回请求不改列表、不读文件。append 后长度 3；dispatch
+    后回单在 receipts 里，原列表仍 3 条；extend 后角色列表末尾多出 tool；再叫 scripted 拿到短语。
+  mode: script
+  checkpoint: 依次输出 `2 local-1`、`3 local-1`、`['system', 'user', 'assistant', 'tool']`、`amber-kite-47`。
+  terminal:
+    commands:
+    - python3 (在 ch04/start 交互逐行输入，见画面)
+    expected_output: 2 local-1 / 3 local-1 / amber-kite-47
+  verify:
+    workdir: taskflow-source/ch04/end
+    python: 'from edualc.chat import build_messages
+
+      from edualc.tools import TOOLS, dispatch
+
+      from edualc.loop import scripted
+
+      messages=build_messages("Read the marker in line")
+
+      first=scripted(messages,TOOLS)
+
+      print(len(messages),first["tool_calls"][0]["id"])
+
+      messages.append(first)
+
+      receipts=dispatch(first["tool_calls"])
+
+      print(len(messages),receipts[0]["tool_call_id"])
+
+      messages.extend(receipts)
+
+      print([m["role"] for m in messages])
+
+      print(scripted(messages,TOOLS)["content"])'
+    expect_contains:
+    - 2 local-1
+    - 3 local-1
+    - '[''system'', ''user'', ''assistant'', ''tool'']'
+    - amber-kite-47
+- num: 10
+  title: 找标记的细节
+  narration: 再看它怎么找标记。先按换行把文件拆开，只留下从行首写着 marker 的行，再取冒号右边的部分，去掉两端空白。这里有两个坑：如果注释是空的，列表长度还是一，但提不出短语；如果旧注释没删、又加了一行，两个都符合，这时候随便选一个，都会掩盖文件写错的事实。所以这两种情况，程序都回答依据不足，而不是猜一个。
+  scene:
+    type: code
+    title: 怎么找标记 · scripted 后半段
+    fontSize: 38
+    lines:
+    - t: '    lines = receipt["content"].splitlines()'
+    - t: '    matches = [line.partition(":")[2].strip()'
+      c: yellow
+    - t: '               for line in lines'
+      c: yellow
+    - t: '               if line.startswith("# marker:")]'
+      c: yellow
+    - t: '    answer = "Insufficient evidence."'
+      c: orange
+    - t: '    if len(matches) == 1 and matches[0]:'
+      c: green
+    - t: '        answer = matches[0]'
+      c: green
+    notes:
+    - 坑① 注释是空的：列表长度是 1，但提不出短语
+    - 坑② 旧注释没删又加一行：两个都符合，随便选都会掩盖写错
+    - 两种情况都回答「依据不足」，不猜
+  handout: 按换行拆开，只留行首写着 `# marker:` 的行，取冒号右边并去空白。注释为空或出现两行时都回答依据不足，不猜。
+  mode: script
+  code_ref:
+    path: taskflow-source/ch04/end/edualc/loop.py
+    lines:
+    - 72
+    - 84
+- num: 11
+  title: 故意试一次缺件
+  narration: 趁解释器还开着，我们故意试一次出错。把最后一张回单切掉，再调用 scripted。读报错的最后一行，它明确点名：缺少匹配的回单。这一次必须停下来。想一想为什么：如果程序只看最后一条是不是工具消息，就决定要不要重新请求，那么这条残缺的历史会被当成初次提问，文件会被再打开一次，越错越远。停下来报错，看起来笨，其实是保护。
+  scene:
+    type: terminal
+    note: 停下来报错，看起来笨，其实是保护
+    lines:
+    - t: '>>> scripted(messages[:-1], TOOLS)'
+      cmd: true
+      c: text
+    - t: 'Traceback (most recent call last):'
+      c: red
+    - t: '  File "edualc/loop.py", line 71, in scripted'
+      c: muted
+    - t: '    raise ValueError("Missing matching receipt.")'
+      c: muted
+    - t: 'ValueError: Missing matching receipt.'
+      c: red
+    - t: ''
+    - t: '# 缺少匹配的回单 → 必须停下来'
+      c: yellow
+    - t: '# 否则残缺历史会被当成初问，文件再被打开一次'
+      c: yellow
+  handout: 切掉最后一张回单再调用 scripted，报错最后一行点名缺少匹配的回单。必须停：否则残缺历史会被当成初次提问，文件再被打开一次，越错越远。
+  mode: script
+  checkpoint: '报错最后一行是 `ValueError: Missing matching receipt.`'
+  terminal:
+    commands:
+    - scripted(messages[:-1], TOOLS)
+    expected_output: 'ValueError: Missing matching receipt.'
+  verify:
+    workdir: taskflow-source/ch04/end
+    python: "from edualc.chat import build_messages\nfrom edualc.tools import TOOLS, dispatch\nfrom edualc.loop\
+      \ import scripted\nmessages=build_messages(\"Read the marker in line\")\nfirst=scripted(messages,TOOLS);messages.append(first);messages.extend(dispatch(first[\"\
+      tool_calls\"]))\ntry:\n scripted(messages[:-1],TOOLS)\nexcept ValueError as e:\n print(\"ValueError:\"\
+      ,e)"
+    expect_contains:
+    - 'ValueError: Missing matching receipt.'
+- num: 12
+  title: 小结与留题
+  narration: 这一集小结三句话。第一，模型没看见文件，是因为它说话的时候文件还没打开，所以要有第二次请求。第二，append 加一条，extend 逐条加，数长度、对编号，两个检查抓两种错误。第三，回单缺失必须停，不能猜。留一道题给你：如果模型一次要求读三个文件，消息列表最后应该多出几条？答案写在讲义里，做完可以在评论区对一下。下一集，我们把写死的两次调用，变成真正的智能体循环：给每次请求记一轮。书的链接和配套代码都在简介里，我们下一集见。
+  scene:
+    type: summary
+    items:
+    - 模型没看见文件，因为它说话时文件还没打开 → 要有第二次请求
+    - append 加一条，extend 逐条加；数长度、对编号
+    - 回单缺失必须停，不能猜
+    exercise: 如果模型一次要求读三个文件，消息列表最后多出几条？
+    exerciseNote: 答案在讲义里 · 做完在评论区对一下
+    next: 下一集：把写死的两次调用，变成真正的智能体循环 —— 给每次请求记一轮
+  handout: 小结三句见画面。留题答案见集末。下一集 4.2 给每次请求记一轮。
+exercise:
+  question: 如果模型一次要求读三个文件，消息列表最后应该多出几条？
+  answer: 多出 4 条：1 条 assistant 请求 + 3 条 tool 回单（extend 逐条追加）。
+next_episode: 4.2 给每次请求记一轮
+continuity:
+  prev_hook: 试点集（非正式播出顺序）：第3章留下的工具回单要送回模型
+  new_concepts: [模型请求与本地执行的往返, append 与 extend 的区别, 缺件报错必须停下]
+  prereq: [第3章的工具调用与回单概念（试点跳章，正式生产时按台账补齐前置）]
+  next_hook: 4.2 给每次请求记一轮

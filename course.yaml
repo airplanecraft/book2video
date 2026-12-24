@@ -1,0 +1,56 @@
+# 课程唯一事实源（上册历史布局）：rsi.py 从这里读仓库/声音/发布等课程级配置，
+# spec 只写本集差异（chapter_dir、标题、段落等）。改仓库地址/锁定 commit 先改这里。
+course_id: edualc-vol1
+title: 从零构建编程智能体（上册）
+book: Building a Coding Agent from Scratch, Volume I
+language: zh
+audience: [基础用户, 小白, 学生]
+
+# 仓库：repo_path 为本机克隆路径（~ 展开；相对路径按 rsi/ 目录解析）。
+# repo_commit 锁定生产所依据的仓库版本；validate 与本地 HEAD 比对，不一致报错。
+# spec 可用 repo.commit 覆盖（仍须与本地 HEAD 一致）；旧 spec 无 commit 时用这里的值。
+repo_url: https://github.com/airplanecraft/education-edualc.git
+repo_commit: 38f3e3ccb46e8bd9a837f1f0fe5adbaecedc1174
+repo_path: ~/workspace/education-edualc
+source_root: taskflow/chapters      # 源稿根（仓库相对路径）
+code_root: taskflow-source          # 代码根（仓库相对路径，chNN/start|end 在其下）
+
+# 配色 A 浅色米白（定版）。渲染真值在 templates/src/scenes.tsx 颜色 token，
+# 对比度用 scripts/contrast_check.py 核；改色值两处同步。
+palette:
+  name: A 浅色米白
+  bg: '#f7f3ea'
+  panel: '#ffffff'
+  line: '#e3d9c6'
+  text: '#1f2937'
+  muted: '#5b6472'   # 2026-12-24 由 #6b7280 加深（对 BG 4.37→5.40，过 4.5 门槛）
+  green: '#15803d'
+  orange: '#b45309'
+  blue: '#1d4ed8'
+  yellow: '#975d06'
+  red: '#b91c1c'
+  purple: '#7e22ce'
+
+# 配音定版，勿改（spec.voice 与此不一致时 validate 警告）
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+
+publish:
+  platform: bilibili
+  category: 科技数码          # 正文集分区
+  category_intro: 知识        # 导读集分区
+  declaration: 含AI生成内容
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+
+# 同步讲义进仓库的通道目录（仓库相对路径）；讲义须两步可达
+handout_channel: docs/handouts
+
+# 预算熔断（框架论证 P0-3）：计量与熔断由协调者执行，rsi.py 只记录上限
+budget:
+  per_episode_regular: {max_tokens: 200000, max_agents: 4}
+  per_episode_high_risk: {max_tokens: 400000, max_agents: 8}
+  course_argument_max_tokens: 1200000
+  chapter_max_tokens: 350000
+  chapter_max_escalations: 2

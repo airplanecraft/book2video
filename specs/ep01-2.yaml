@@ -1,0 +1,489 @@
+episode:
+  id: ep01-2
+  book: 从零构建编程智能体（上册）
+  chapter: 第1章
+  section: '1.2'
+  title: 在自己的电脑上搜一次 login
+  header: 从零构建编程智能体 · 第1章 1.2 搜一次 login
+  source: taskflow/chapters/01-first/zh/chapter.md §1.2
+  mode: script
+  goals:
+  - 在自己的电脑上打开终端，确认 Python 是 3.12，并记住自己的命令前缀
+  - '进入 ch01/start，跑通 check-start 和 demo，亲手复现 Matches: T1 T2'
+  - 读懂每一行输出，并分清终端提示符和 Python 的三个大于号
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch01
+publish:
+  title: "《从零构建编程智能体》1.2 在自己的电脑上搜一次 login｜已完成的任务为什么还在待办里"
+  description: "亲手搜 login、跑 test，复现已完成任务混进待办。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 上一集我们用纸遮住状态列，最后只留下 T2。T1 已经完成，不该再交给今天处理登录问题的人。可是程序搜 login，却把 T1 又列了出来。今天不靠猜，也不问模型。我们在自己的电脑上亲手搜一次，看它到底读到了什么，又交出了哪几个编号。先说清：这一集完全离线，不调用真实模型，也不需要密钥。
+  scene:
+    type: title
+    kicker: 第 1 章 · 第一个谜题
+    headline: 亲手搜一次 login
+    subline: 纸上只留 T2 · 程序却交出 **T1 T2**
+    footer: 完全离线 · 不调用真实模型 · 不需要密钥（script 标注）
+  handout: '承接 1.1：三张卡里只有 T2（Login button，open）应交给处理登录问题的人，T1（Login timeout，done）已完成，T3（Export report，open）与
+    login 无关。本集在自己电脑上亲手运行搜索，复现程序交出 `Matches: T1 T2` 的现场。本集是离线演示（script 标注）：只运行本机程序，不调用真实模型、不联网、不需要密钥；连替身模型都还没出场，那是下一集
+    1.3 的事。'
+- num: 2
+  title: 本集目标
+  narration: 这一集办三件事。第一，打开终端，确认你的 Python 是三点一二，并记住你自己的命令前缀。第二，进入第一章的起点目录，跑通检查和演示，亲手看到那行错误的结果。第三，学会读输出，并分清现在到底是谁在听你敲命令。跟不上就暂停，讲义里每一步都有命令和检查点。
+  scene:
+    type: goals
+    items:
+    - title: 确认 Python 3.12
+      detail: 打开终端，记住自己的命令前缀
+    - title: 跑通 demo 复现现场
+      detail: '进入 ch01/start，亲眼看到 Matches: T1 T2'
+    - title: 读懂输出、分清提示符
+      detail: 谁在听你敲命令：终端还是 Python
+    footer: 跟不上随时暂停 · 讲义里每一步都有命令和检查点
+  handout: 三个目标见集首「本集目标」。本集不改任何代码，只运行、观察、记录。
+- num: 3
+  title: 打开终端查版本
+  narration: 先打开终端。Windows 在开始菜单搜 PowerShell，macOS 在聚焦搜索里输入终端，Linux 在应用菜单里找 Terminal。终端就是输入命令的窗口，每输完一行按一次回车，等提示符重新出现再继续。Windows
+    输入 py 空格横线三点一二 空格横线横线 version，macOS 或 Linux 输入 python3.12 空格横线横线 version。看到 Python 三点一二开头，就合格了。把你刚用的命令前缀记下来，后面所有
+    python，都换成你这个前缀。
+  scene:
+    type: terminal
+    fontSize: 42
+    note: 记住你的命令前缀：后面所有 python 都换成它
+    lines:
+    - t: '# Windows:      py -3.12 --version'
+      c: blue
+    - t: '# macOS/Linux:  python3.12 --version'
+      c: blue
+    - t: $ python --version
+      cmd: true
+      c: text
+    - t: Python 3.12.3
+      c: green
+    - t: ''
+    - t: '# ↑ 本机真实输出（隔离运行记录）；3.12.x 都合格'
+      c: yellow
+    - t: '# 找不到 / 版本不对？先记下，段11 集中排错'
+      c: blue
+    - t: '# 前缀三选一：py -3.12 / python3.12 / python'
+      c: blue
+  handout: '打开终端：Windows 开始菜单搜 PowerShell；macOS 聚焦搜索输入「终端」；Linux 应用菜单找 Terminal。每输完一行按回车，等提示符重新出现再继续。
+
+
+    查版本（按你的系统选一行）：
+
+
+    ```powershell
+
+    py -3.12 --version
+
+    ```
+
+
+    ```bash
+
+    python3.12 --version
+
+    ```
+
+
+    看到 `Python 3.12.x` 即合格。**记下你刚用的命令前缀**（`py -3.12` 或 `python3.12`，若 `python --version` 已显示 3.12.x 也可以用
+    `python`），后面所有 `python` 都换成这个前缀。画面输出 `Python 3.12.3` 为本机隔离真跑记录。找不到 Python 的处理见段11 与本段末尾补充。'
+  mode: script
+  checkpoint: 终端显示 `Python 3.12.x`，且你已记下自己的命令前缀。
+  terminal:
+    commands:
+    - 'py -3.12 --version   # Windows'
+    - 'python3.12 --version # macOS / Linux'
+    expected_output: Python 3.12.x（画面为本机真实输出 Python 3.12.3）
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import sys;print(f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")
+    expect_contains:
+    - Python 3.12
+- num: 4
+  title: 进入 ch01/start
+  narration: 第二步，拿到配套代码，进到第一章的起点目录。讲义里写了两种拿法，任选一种。进目录的命令是 cd 空格双引号，中间换成你自己的完整路径。路径里有空格时，整条路径必须放在同一对英文引号里。进去以后，Windows
+    输入 dir，macOS 或 Linux 输入 ls。看到 lab.py、taskflow 和 edualc 三样东西，说明你站对了层。旁边还有一个 end 目录，那是留作对照的，今天先不动它，start
+    是你今天的工作本。
+  scene:
+    type: terminal
+    fontSize: 42
+    note: 看到 lab.py / taskflow / edualc 三样，才算站对层
+    lines:
+    - t: $ cd "full/path/to/ch01/start"
+      cmd: true
+      c: text
+    - t: '$ ls        # Windows 用 dir'
+      cmd: true
+      c: text
+    - t: edualc   lab.py   taskflow
+      c: green
+    - t: ''
+    - t: '# 路径有空格 → 整条路径放进同一对英文引号'
+      c: yellow
+    - t: '# start 是今天的工作本，end 留作对照先不动'
+      c: blue
+    - t: '# 只看到一个同名文件夹？外面多套了一层，进去再找'
+      c: yellow
+  handout: '拿代码二选一：①按书中方法到配套仓库首页，分支菜单选 taskflow，再选 Code → Download ZIP，解压缩后展开 ch01 → start，直到能看见 lab.py
+    的那层；②用 git 克隆：`git clone https://github.com/airplanecraft/education-edualc.git`，克隆后对应目录是仓库里的 `taskflow-source/ch01/start`。两种拿法内容一致。
+
+
+    复制路径：Windows 在资源管理器地址栏复制；macOS 在 Finder 中按住 Option 右键点 start，选「复制为路径名称」；Linux 从文件管理器地址栏复制。回到终端，用自己的路径替换双引号内文字（已带引号只保留一对，路径有空格必须整条放进同一对英文半角引号）：
+
+
+    ```sh
+
+    cd "full/path/to/ch01/start"
+
+    ```
+
+
+    然后列目录确认站对层（Windows 用 `dir`，macOS/Linux 用 `ls`），应看到 `lab.py`、`taskflow`、`edualc`。若只看到一个与压缩包同名的文件夹，说明外面还套了一层，打开里面那层再找
+    ch01。`start` 是今天的工作本，旁边的 `end` 留作对照；本章 start 与 end 内容相同、都带着预置的 bug，本集不改代码。每次换章都要重新进入那一章的 start。'
+  mode: script
+  checkpoint: '`ls`（或 `dir`）能看到 `lab.py`、`taskflow`、`edualc` 三样。'
+  terminal:
+    commands:
+    - cd "full/path/to/ch01/start"
+    - 'ls   # Windows 用 dir'
+    expected_output: edualc  lab.py  taskflow
+- num: 5
+  title: 起点检查 check-start
+  narration: 站对层以后，先跑起点检查。输入 python 空格 lab.py 空格 check-start，回车。看到 Ready 开头这一行，说明任务数据和搜索程序都在。如果解释器说找不到
+    lab.py，先别重装任何东西，十有八九是文件夹进错了层，回到文件管理器，核对地址栏的最后一层是不是 start。Windows 用 py 前缀的同学，第一行可以直接写 py 空格横线三点一二 空格
+    lab.py 空格 check-start。
+  scene:
+    type: terminal
+    fontSize: 42
+    note: 找不到 lab.py？先查文件夹层级，别急着重装
+    lines:
+    - t: $ python lab.py check-start
+      cmd: true
+      c: text
+    - t: 'Ready: TaskFlow search and sample tasks.'
+      c: green
+    - t: ''
+    - t: '# Windows 前缀写法：py -3.12 lab.py check-start'
+      c: blue
+    - t: '# 找不到 lab.py → 核对最后一层是不是 start'
+      c: yellow
+    - t: '# Ready = 任务数据和搜索程序都在'
+      c: blue
+  handout: '在 ch01/start 里运行起点检查（`python` 换成你段03 记下的前缀）：
+
+
+    ```sh
+
+    python lab.py check-start
+
+    ```
+
+
+    Windows 用 py 前缀可直接写 `py -3.12 lab.py check-start`。若提示找不到 lab.py，不要重装，先回文件管理器核对地址栏最后一层是否为 start。画面输出为本机隔离真跑记录。'
+  mode: script
+  checkpoint: '终端输出 `Ready: TaskFlow search and sample tasks.`'
+  terminal:
+    commands:
+    - python lab.py check-start
+    expected_output: 'Ready: TaskFlow search and sample tasks.'
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import subprocess,sys;print(subprocess.run([sys.executable,"lab.py","check-start"],capture_output=True,text=True).stdout)
+    expect_contains:
+    - 'Ready: TaskFlow search and sample tasks.'
+- num: 6
+  title: 亲手搜一次 login
+  narration: 检查通过，正式搜一次。输入 python 空格 lab.py 空格 demo，回车。先别急着看最后一行，从上往下慢慢读。前三行是程序这次实际读到的三张任务卡，第四行是查询词 login，最后一行
+    Matches，是它准备交给同事的编号名单。画面上这五行，就是本机真实运行的输出，我们隔离跑过，逐字记录下来重演给你看。你的屏幕应该和它一模一样。
+  scene:
+    type: terminal
+    fontSize: 44
+    note: 离线本机运行，不调用模型；最后一行就是要查的名单
+    lines:
+    - t: $ python lab.py demo
+      cmd: true
+      c: text
+    - t: T1 done Login timeout
+      c: green
+    - t: T2 open Login button
+      c: green
+    - t: T3 open Export report
+      c: green
+    - t: 'Query: login'
+      c: blue
+    - t: 'Matches: T1 T2'
+      c: yellow
+    - t: ''
+    - t: '# T1 已 done，却还在名单里 ← 现场复现'
+      c: red
+  handout: '运行演示（`python` 换成你的前缀）：
+
+
+    ```sh
+
+    python lab.py demo
+
+    ```
+
+
+    预期五行输出与画面一致。前三行是本次实际读到的任务数据，第四行是查询词，最后一行 `Matches: T1 T2` 是交给同事的编号名单。画面输出为本机隔离真跑后逐字重演（replay 式呈现，但程序本身是离线本机运行，不调用模型）。本集三张任务卡的完整数据见下方代码块（仓库原文）。'
+  mode: script
+  checkpoint: '输出五行，最后一行是 `Matches: T1 T2`。'
+  terminal:
+    commands:
+    - python lab.py demo
+    expected_output: 'T1 done Login timeout / T2 open Login button / T3 open Export report / Query: login
+      / Matches: T1 T2'
+  code_ref:
+    path: taskflow-source/ch01/start/taskflow/tasks.json
+    lines: null
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: "import subprocess,sys\nfor q in ([\"lab.py\",\"demo\"],[\"lab.py\",\"demo\",\"export\"]):\n\
+      \ print(subprocess.run([sys.executable]+q,capture_output=True,text=True).stdout)"
+    expect_contains:
+    - T1 done Login timeout
+    - T2 open Login button
+    - T3 open Export report
+    - 'Query: login'
+    - 'Matches: T1 T2'
+    - 'Query: export'
+    - 'Matches: T3'
+- num: 7
+  title: 逐行读结果，对纸条
+  narration: 现在逐行读，慢一点。第一行，T1 后面明明写着 done。这一行很重要：它排除了一个猜测，说明这次运行读到的 T1，确实是已完成状态，不是数据没更新。第二行 T2 是 open，标题带
+    login，该留。第三行 T3 是导出报告，标题里没有 login，没混进来。最后一行，Matches 是 T1 T2。把上一集的纸条放在旁边对照：T2 留对了，T1 多了。注意，只说返回了两条，会丢掉最值得查的那个编号，要把编号一个一个说清。
+  scene:
+    type: diagram
+    title: 逐行读：证据就在输出里
+    subtitle: 把上一集的纸条放在旁边，一个编号一个编号对照
+    rows:
+    - tag: T1
+      label: done
+      detail: Login timeout · 读到的就是 done
+      color: red
+      emphasis: true
+    - tag: T2
+      label: open
+      detail: Login button · 该留，留对了
+      color: green
+    - tag: T3
+      label: open
+      detail: Export report · 没混进来
+      color: blue
+    - tag: Matches
+      label: T1 T2
+      detail: T2 对，T1 多了 ← 要查的编号
+      color: orange
+      emphasis: true
+    footer: 只说「返回两条」会丢掉最值得查的编号
+  handout: '逐行读：`T1 done Login timeout` 证明本次读到的 T1 确实是 done，排除「数据没更新」的猜测；`T2 open Login button` 该留且留对了；`T3
+    open Export report` 标题无 login、没混进来；`Matches: T1 T2` 里 T1 是多出来的。记录结论时要写清编号，不要只说「返回了两条」。'
+- num: 8
+  title: test：PASS 不是修好了
+  narration: 再跑一条命令，确认这个缺陷是故意留给我们查的。输入 python 空格 lab.py 空格 test。它会输出一行英文，PASS，复现了已知 bug，没有尝试修复。这可能是整章最容易读反的一行。就像你告诉维修员，按这个键会吐出两张票，他试完说复现了，你会把机器拿走吗？这条命令的工作，是确认教学材料还保留着预定的错误。它说办到了，办到的是复现，不是修好。想核对当前目录，可以输入
+    pwd，看末尾是不是 ch01/start。
+  scene:
+    type: terminal
+    fontSize: 42
+    note: PASS = 复现成功，不是修好了
+    lines:
+    - t: $ python lab.py test
+      cmd: true
+      c: text
+    - t: 'PASS: reproduced the known bug.'
+      c: yellow
+    - t: No repair attempted.
+      c: yellow
+    - t: ''
+    - t: '# 办到的是「复现」，不是「修好」'
+      c: red
+    - t: '$ pwd   # 核对末尾是 ch01/start'
+      cmd: true
+      c: text
+    - t: '# test 内部临时用了 T9，任务文件里没有它'
+      c: blue
+  handout: '运行 `python lab.py test`（前缀换成你的），预期输出一行：`PASS: reproduced the known bug. No repair attempted.`。这条测试专门要求旧行为能够重现，所以通过表示故障仍可观察、尚未修复，千万别读反。用终端的
+    `pwd` 可核对当前目录末尾是 ch01/start。画面输出为本机隔离真跑记录；lab.py 完整代码见下方代码块（仓库原文），注意 test 里临时用了任务文件里没有的 T9，那是程序内部写死的一对输入，下一集还会提到。'
+  mode: script
+  checkpoint: '输出 `PASS: reproduced the known bug. No repair attempted.`，且你能说清它不是「修好了」。'
+  terminal:
+    commands:
+    - python lab.py test
+    - pwd
+    expected_output: 'PASS: reproduced the known bug. No repair attempted.（pwd 末尾为 ch01/start）'
+  code_ref:
+    path: taskflow-source/ch01/start/lab.py
+    lines: null
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: import subprocess,sys;print(subprocess.run([sys.executable,"lab.py","test"],capture_output=True,text=True).stdout)
+    expect_contains:
+    - 'PASS: reproduced the known bug. No repair attempted.'
+- num: 9
+  title: 终端里究竟有谁在听
+  narration: 第一次照着书敲命令，容易碰到一种尴尬：书上叫你问它一个问题，你把问题敲进黑窗口，电脑却说找不到这个命令。我们用一分钟认清，这个窗口现在听谁的话。把终端想成一张办公桌，刚打开时，坐在桌后的是操作系统的命令解释程序。你请它启动
+    Python，它就暂时把桌子让给 Python。亲自试一下：单独输入 python，回车。出现三个朝右的尖括号，说明 Python 正在等你给一条语句。输入 print 括号双引号 TaskFlow
+    双引号，看到打印出来。再输入 exit 括号，把控制权交回去。记住判别法：想运行一个文件，回终端；想试一个表达式，才留在三个大于号后面。
+  scene:
+    type: terminal
+    fontSize: 42
+    note: 想运行文件回终端；想试表达式才留 >>> 后面
+    lines:
+    - t: $ python
+      cmd: true
+      c: text
+    - t: '>>> print("TaskFlow")'
+      cmd: true
+      c: text
+    - t: TaskFlow
+      c: green
+    - t: '>>> exit()'
+      cmd: true
+      c: text
+    - t: '$   # 原来的终端提示符回来了'
+      c: blue
+    - t: ''
+    - t: '# >>> 在场 = Python 在听；提示符回来 = 终端在听'
+      c: yellow
+    - t: '# >>> 还在时，别敲 python lab.py demo'
+      c: blue
+  handout: '把终端想成办公桌：刚打开时坐在桌后的是操作系统的命令解释程序；你启动 Python，它暂时把桌子让给 Python；Python 做完，终端提示符重新出现。亲自试（`python`
+    换成你的前缀，`py -3.12` 的同学只输入 `py -3.12`）：
+
+
+    ```sh
+
+    python
+
+    ```
+
+
+    出现 `>>>` 说明 Python 在等一条语句。试一句打印（不动练习文件）：
+
+
+    ```python
+
+    print("TaskFlow")
+
+    ```
+
+
+    看到 `TaskFlow` 且 `>>>` 还在，说明同一位接待者仍在等你，这时不要输入 `python lab.py demo`。输入 `exit()` 回车，把控制权交回终端。判别法：想运行一个文件就回终端，想单独试一个表达式才留在
+    `>>>` 后面。你的提示符可能带美元符号、盘符或长路径，不必和书里长得一样；书中命令框从命令本身开始，提示符归电脑打印。若粘贴后出现两个一模一样的提示符，先检查粘贴内容开头是不是把提示符也粘进去了。'
+  mode: script
+  checkpoint: 能进 `>>>` 打印出 `TaskFlow`，再用 `exit()` 回到终端提示符。
+  terminal:
+    commands:
+    - python
+    - 'print("TaskFlow")   # 在 >>> 后输入'
+    - 'exit()              # 在 >>> 后输入'
+    expected_output: TaskFlow，然后回到终端提示符
+  verify:
+    workdir: taskflow-source/ch01/start
+    python: print("TaskFlow")
+    expect_contains:
+    - TaskFlow
+- num: 10
+  title: 一条命令拆三部分
+  narration: 回到终端，再看我们敲过的命令，拆成三部分认一认。开头的 python，或者 py 横线三点一二，是选定用哪个解释器。中间的 lab.py，是交给它运行的文件。最后一个词，demo
+    或者 test，告诉程序这次做哪件事。把最后一个词从 demo 换成 test，你没有切换目录，也没有启动一个叫 test 的新程序。是同一个 lab.py，收到了另一种要求。以后看到一长串命令，先这样拆，心里就不慌了。
+  scene:
+    type: diagram
+    title: 一条命令拆三部分
+    subtitle: python lab.py demo —— 以后看到长命令先这样拆
+    rows:
+    - tag: python
+      label: 选解释器
+      detail: 或 py -3.12，你记下的前缀
+      color: blue
+    - tag: lab.py
+      label: 运行的文件
+      detail: 同一个文件，没换目录
+      color: green
+    - tag: demo/test
+      label: 做哪件事
+      detail: 换最后一个词 = 换一种要求
+      color: orange
+      emphasis: true
+    footer: demo 换 test，不是启动新程序，是同一文件收到另一种要求
+  handout: 命令三部分：开头 `python`（或 `py -3.12`）选定解释器；中间 `lab.py` 是交给它运行的文件；最后一个词 `demo`/`test`/`check-start`
+    告诉程序这次做哪件事。换最后一个词没有切换目录、也没有启动新程序，是同一个 lab.py 收到另一种要求。
+- num: 11
+  title: 卡住时：从报错回到那一步
+  narration: 最后集中排一次错，卡住先看这里。如果终端说找不到解释器，先单独重跑查版本的命令。版本能显示，说明终端能找到这个 Python。如果随后提示找不到 lab.py，保留这个解释器，不必重装，改查当前文件夹。如果
+    ls 只列出一个和压缩包同名的文件夹，说明外面还套着一层，进去再找 ch01。如果窗口里是三个大于号，你在 Python 交互环境里，先 exit 出来。如果刚装完仍找不到命令，关掉终端重开一个，先查版本，再进
+    start。能完成 check-start 并看见三条任务，就可以暂时放下安装问题。
+  scene:
+    type: diagram
+    title: 卡住先查这四处
+    subtitle: 从报错回到刚才那一步，不要一上来重装
+    rows:
+    - tag: 找不到解释器
+      label: 先查版本
+      detail: 单独重跑查版本命令确认
+      color: blue
+    - tag: lab.py 缺失
+      label: 查文件夹
+      detail: 保留解释器，核对目录层级
+      color: orange
+      emphasis: true
+    - tag: 看到 >>>
+      label: 先 exit()
+      detail: 你在 Python 里，不在终端
+      color: purple
+    - tag: 刚装完找不到
+      label: 重开终端
+      detail: 先查版本，再进 start
+      color: green
+    footer: 能跑通 check-start 看见三条任务，就可放下安装问题
+  handout: '排错顺序：①找不到解释器→单独重跑查版本命令；版本能显示说明终端能找到这个 Python。②随后找不到 lab.py→保留已验证的解释器、不必重装，改查当前文件夹；`dir`/`ls`
+    只列出一个与压缩包同名文件夹说明多套了一层，打开里面那层再找 ch01；路径有空格须整条放进同一对英文半角引号。③看到 `>>>`→你在 Python 交互环境，输入 `exit()` 回终端再敲命令。④刚装完仍找不到命令→关掉终端重开，先查版本再进
+    start（新窗口常从默认目录开始，旧窗口的 cd 不替它定位）。
+
+
+    没有 Python 3.12 时：Windows 可先试 `python --version`，已显示 3.12.x 就用它；需图形安装器时到 python.org 的 3.12 下载页 Files
+    中找对应系统的 installer（书中以 3.12.10 安装器为例，3.12.12 发布页只有源码包，下载源码得不到安装窗口），Windows 安装时勾选 Add Python to PATH。Ubuntu
+    24.04 可在软件中心找 Python 3.12，有管理权限可运行 `sudo apt install python3.12 python3.12-venv python3-pip`，其他发行版核对自己的软件包管理器。装好后重开终端、重查版本、再回本集段03。能完成
+    check-start 并看见三条初始任务，即可暂时放下安装问题。'
+- num: 12
+  title: 小结与留题
+  narration: 这一集小结三句话。第一，我们在自己的电脑上搜了一次 login，程序读到的 T1 明明是 done，名单里却有 T1，现场复现成功。第二，PASS 那一行是复现了 bug，不是修好了。第三，敲命令前先认提示符：三个大于号是
+    Python 在听，终端提示符是操作系统在听。留一道题：先预测，再运行 python 空格 lab.py 空格 demo 空格 export，Matches 后面会是哪个编号？这能不能证明 bug
+    修好了？答案在讲义里。下一集，我们让助手自己找出决定名单的那一行。我们下一集见。
+  scene:
+    type: summary
+    items:
+    - 亲手复现：T1 读到的就是 done，Matches 里却有 T1
+    - PASS 是复现了 bug，不是修好了
+    - 敲命令前认提示符：>>> 是 Python，终端提示符是操作系统
+    exercise: 预测并运行 python lab.py demo export，Matches 是哪个编号？能证明 bug 修好了吗？
+    exerciseNote: 先写下预测再运行 · 答案在讲义里
+    next: 下一集 1.3：让助手找出决定名单的那一行
+  handout: 小结三句见画面。留题答案见集末。下一集 1.3 让助手找出决定名单的那一行。
+exercise:
+  question: 先预测，再运行 `python lab.py demo export`（python 换成你的前缀）：Matches 后面是哪个编号？这个结果能证明 bug 修好了吗？
+  answer: 'Matches: T3（本机隔离真跑已验证，输出为 Query: export / Matches: T3）。不能证明修好了：T3 本来就是 open，标题含 export，该留且留对了，只是碰巧正确；bug
+    在于搜索没查状态，换回 login 时已完成的 T1 仍会被列出。判断修没修好，要看已完成任务会不会被排除，而不是看一次碰巧正确的结果。'
+next_episode: 1.3 让助手找出决定名单的那一行
+continuity:
+  prev_hook: 1.1 纸面推演该只剩 T2，本集上机验证程序实际给什么名单
+  new_concepts: [终端提示符与 Python 三个大于号, check-start/demo 入口, 读程序输出逐行对照]
+  prereq: [1.1 的搜索约定两条件, 导读装好的 Python 3.12 与仓库]
+  next_hook: 1.3 让助手找出决定名单的那一行

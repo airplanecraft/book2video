@@ -1,0 +1,512 @@
+episode:
+  id: ep02-3
+  book: 从零构建编程智能体（上册）
+  chapter: 第2章
+  section: '2.3'
+  title: 发出第一问，把返回的正文取出来
+  header: 从零构建编程智能体 · 第2章 2.3 发出第一问
+  source: taskflow/chapters/02-chat/zh/chapter.md §2.3
+  mode: replay
+  goals:
+  - 写 make_payload，把模型名和消息组装成请求字典
+  - 写 read_reply，三道校验后只取出答复正文
+  - 改 reply 走网关、dialogue 改一行，用回放发出第一问
+continuity:
+  prev_hook: '承接 2.2《把追问排在答复后面》：role 回答「谁说的」、content 回答「说了什么」，build_messages 已把 system 规则与首问排成两条，并预演首答、追问接在后面的四条顺序——但消息还躺在本机、从未送出。本集就把这两条真正发出第一问，再把返回正文取出来。'
+  new_concepts:
+  - API 调用约定：请求与返回的字段位置事先说定，你写请求字典、读答复，网关转交、模型生成
+  - make_payload 请求字典：model、messages、stream、thinking 四个键，组装不等于发送
+  - read_reply 三道校验：error、空 choices、空正文都抛 ValueError 停下，先检查再索引
+  - 正文位置 choices[0].message.content；工具请求本章不处理，下一章再说
+  - reply 改走网关：gateway.config() 取模型名、gateway.send() 发送（回放不走这条线）
+  - 离线回放逐项比对：改一字即 Recording mismatch；本集起裸跑离线报错是预期，只用 --replay
+  next_hook: '本集只问一轮、没有 Follow-up 提示符就结束：追问「其中哪一项还要做」时，模型没见过第一答，凭什么知道「其中」指谁？下一集 2.4 把第一答原文带去问第二次，并跑 lab.py test 验收这条线。'
+  prereq:
+  - 已按顺序跟做 2.1、2.2，在自己累积的 start 里补好固定版 reply、三行版 dialogue 与 build_messages（全新克隆是空壳，不要从零跳到本集）
+  - 站在能同时看到 lab.py 和 edualc/ 的那层运行；书中 ch02/start 即仓库 taskflow-source/ch02/start
+  - 能分清 role 与 content、说清四条消息顺序（2.2）；本集回放不需要密钥、不联网
+voice:
+  id: avocado_v2:MAI_03_zh_cn_033d776d
+  language: zh
+  speed: 80
+render:
+  fps: 30
+  gap: 0.4
+  width: 1920
+  height: 1080
+repo:
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch02
+publish:
+  title: "《从零构建编程智能体》2.3 发出第一问，把返回的正文取出来"
+  description: "本章最重一集：写 make_payload 组装请求字典、read_reply 三道校验取正文、reply 改走网关，离线回放发出第一问。代码仓库 education-edualc，本章 taskflow-source/ch02。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（起点）与 taskflow-source/ch02/end（对照）。"
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集回放首问必须逐字照讲义输入，改一字就会 Recording mismatch；本集起不要裸跑，只用 --replay（或自愿 --live）。"
+segments:
+- num: 1
+  title: 开场钩子
+  narration: 2.2 我们分清了 role 和 content，用 build_messages 把 system 规则和首问排成两条，还预演了首答、追问接在后面的四条顺序。可是消息还躺在本机，没送出去。这一集发出第一问，再把返回正文取出来——本章最重一集，补三个函数、改一行。演示用离线回放：读存档录制，不联网、不花钱、不用密钥；现场调用最后只讲规则，自愿再试。
+  scene:
+    type: title
+    kicker: 第 2 章 · 2.3 本章最重一集
+    headline: 发出第一问，取回正文
+    subline: 补三个函数 · 改一行 · **离线回放，不联网**
+    footer: 本集只问一轮；追问是下一集的事
+  handout: 承接 2.2：`role` 回答「谁说的」、`content` 回答「说了什么」，`build_messages` 已把 system 规则与首问排成两条，并预演首答、追问接在后面的四条顺序，但消息尚未送出。本集补 `make_payload`、`read_reply`，把 2.1 的固定版 `reply` 改走网关，再把 `dialogue` 改一行，用离线回放发出第一问并取回正文。回放读的是存档录制，不联网、不花钱、不需要密钥；现场调用只讲规则。路径映射：书中 `ch02/start` 就是 git 仓库的 `taskflow-source/ch02/start`，所有命令都在能看到 `lab.py` 和 `edualc/` 的那层运行。
+  mode: replay
+  checkpoint: 当前目录能看到 lab.py 和 edualc/，且上一集的 build_messages 已补好。
+- num: 2
+  title: 本集目标
+  narration: 本集三个目标。第一，写 make_payload：把模型名和消息组装成一个请求字典，这一步还没发送任何东西。第二，写 read_reply：三道校验后只取正文，拿不到就停下。第三，把 reply 改走网关、dialogue 改一行；回放不走 reply，只原样输入首问对照存档。本集只问一轮，没有追问提示符。
+  scene:
+    type: goals
+    items:
+    - title: 组装请求字典
+      detail: make_payload：模型名 + 消息 + 两个开关
+    - title: 三道校验取正文
+      detail: read_reply：错误、空 choices、空正文都停下
+    - title: 回放发出第一问
+      detail: reply 改走网关，dialogue 只改最后一行
+  handout: 三个目标见集首。本集结束时 `dialogue` 仍是三行版、只问一轮，与 end 的六行完整版不同；追问在 2.4 才补。`lab.py test` 是下一集的验收，本集跑它必然失败，不要提前布置、也不要拿它当检查点。
+  checkpoint: 能说清本集要补哪三个函数、改哪一行。
+- num: 3
+  title: 先看清这条路
+  narration: 动手前先看清这条路。两边先约定好：你把模型名和消息放在哪儿，我把答复和错误放在哪儿。这套调用约定叫 API。你负责两件事：写请求字典，读返回的答复。网关负责用凭据联系服务端，模型负责生成。提醒一句：本集回放时远端那一步没发生，只是拿存档对照组装。
+  scene:
+    type: diagram
+    title: 从本机出发 · 请求去、答复回
+    subtitle: 你写请求字典、读答复；网关转交，模型生成
+    rows:
+    - tag: 本机
+      label: 你写字典
+      detail: 模型名和消息放进请求字典，约定好字段
+      color: blue
+    - tag: 网关
+      label: 凭据转交
+      detail: 用密钥联系服务端，密钥不在请求正文里
+      color: orange
+    - tag: 服务商
+      label: 模型生成
+      detail: 答复和错误也按约定放回返回字典
+      color: purple
+    - tag: 回放
+      label: 远端未发生
+      detail: 本集读存档对照组装，不联网、不花钱
+      color: green
+      emphasis: true
+    footer: 模型名写错先查请求；拿不到正文沿原路查返回字典
+  handout: API 是两边的调用约定：模型名与消息放哪儿、答复与错误放哪儿，事先说定。你写请求字典、读答复；网关用凭据转交；模型生成。离线回放时远端一步并未发生，只是拿存档逐项对照本次组装。排查顺序也照这条路：模型名不对先查请求与本地网关约定的名字；发出的内容正确却拿不到正文，沿原路查看返回的字典。
+  mode: replay
+  checkpoint: 能说清你、网关、模型各负责什么，以及回放时哪一步没发生。
+- num: 4
+  title: 组装请求字典
+  narration: 暂停跟敲。先写清单 2.3，make_payload，在 chat.py 里替换掉它的空壳。函数只做一件事：返回一个字典。model 是模型名，messages 是上一集排好的消息列表，原样放进去。两个开关照抄：stream 是 False，等一份完整答复；thinking 关思考模式，专心看正文。这一步还没发送，只是写好信封。
+  scene:
+    type: code
+    title: 清单 2.3 · make_payload 完整原文
+    fontSize: 40
+    lines:
+    - t: 'def make_payload(model, messages):'
+      c: blue
+    - t: '    return {"model": model, "messages": messages, "stream": False,'
+      highlight: true
+      note: ← 等完整答复
+    - t: '            "thinking": {"type": "disabled"}}'
+      highlight: true
+      note: ← 关思考模式
+    notes:
+    - 替换 start 里 make_payload 的空壳，两个开关照抄不改
+    - 这一步还没发送，只是把请求字典组装好
+  handout: 暂停跟敲：在自己 `start/edualc/chat.py` 里，用下方仓库原文替换 `make_payload` 空壳（start 第 14–15 行）。`model` 是模型名，`messages` 是 `build_messages` 排好的消息列表；`stream` 为 `False` 表示等一份完整答复，`thinking` 关闭思考模式。两个开关写错，回放比对就会对不上，务必照抄。这一步不发送任何东西。
+  mode: script
+  checkpoint: make_payload 返回的字典有 model、messages、stream、thinking 四个键，两个开关与画面一致。
+  code_ref:
+    path: taskflow-source/ch02/end/edualc/chat.py
+    lines: [20, 24]
+- num: 5
+  title: 返回先过两道
+  narration: 再写清单 2.4，read_reply，替换它的空壳。返回的字典和出站那份长得不同，先把它想成两个抽屉。第一道：有 error 就打开错误抽屉，用 ValueError 把说明交回入口停下，不把错误当首答。第二道：choices 缺失或为空，拿不出第一项，报 No choices returned。先检查，再索引。
+  scene:
+    type: code
+    title: 清单 2.4 · read_reply 前半原文
+    fontSize: 38
+    lines:
+    - t: 'def read_reply(response):'
+      c: blue
+    - t: '    if "error" in response:'
+      c: yellow
+      highlight: true
+      note: ← 第一道：错误抽屉
+    - t: '        raise ValueError(response["error"]["message"])'
+    - t: '    choices = response.get("choices", [])'
+    - t: '    if not choices:'
+      c: yellow
+      highlight: true
+      note: ← 第二道：先查再索引
+    - t: '        raise ValueError("No choices returned.")'
+    notes:
+    - 有 error 就停下显示说明，不把错误当首答
+    - choices 缺失或为空都报 No choices returned.
+  handout: 用仓库原文替换 `read_reply` 空壳（start 第 18–19 行），完整函数见下一段讲义。前两道校验：有 `error` 就 `raise ValueError` 把错误说明交回入口停下；`choices` 缺失或为空报 `No choices returned.`。先检查再索引，避免空列表取第零项直接崩掉。
+  mode: script
+  checkpoint: 能说清 error 和空 choices 分别报什么、为什么先检查再索引。
+  code_ref:
+    path: taskflow-source/ch02/end/edualc/chat.py
+    lines: [27, 33]
+- num: 6
+  title: 只取正文出来
+  narration: 读最后几行。choices 的第一项里有一条消息，消息的 content 才是要印出来的正文。列表位置从 0 起，所以写 choices 中括号 0。第三道：正文不是字符串或只有空白，也停下，报 No reply text returned。都过了才 return 正文。工具请求下一章才处理。暂停对照讲义完整函数。
+  scene:
+    type: code
+    title: 清单 2.4 · read_reply 后半原文
+    fontSize: 38
+    lines:
+    - t: '    content = choices[0]["message"].get("content")'
+      c: yellow
+      highlight: true
+      note: ← 正文在这里
+    - t: '    if not isinstance(content, str) or not content.strip():'
+    - t: '        raise ValueError("No reply text returned.")'
+    - t: '    return content'
+      c: green
+    notes:
+    - choices[0] 是第一项，content 才是正文
+    - 正文空白也停下；工具请求下一章才处理
+  handout: |-
+    第三道校验：正文非字符串或只有空白，报 `No reply text returned.`；都过了才返回 `choices[0]` 消息里的 `content`。正文为空但带工具请求的情形本章不处理，下一章再说。完整函数原文如下，暂停逐行对照。
+  mode: script
+  checkpoint: 能指出正文在 choices[0] 的 message.content 里，并说清三道校验的报错文案。
+  code_ref:
+    path: taskflow-source/ch02/end/edualc/chat.py
+    lines: [27, 38]
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s3"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      sys.path.insert(0,str(tmp))
+      from edualc.chat import read_reply
+      for case in [{"error":{"message":"Denied"}},{"choices":[]},{"choices":[{"message":{"content":"  "}}]}]:
+          try:
+              print(read_reply(case))
+          except ValueError as e:
+              print("ValueError:",e)
+      print(read_reply({"choices":[{"message":{"content":"ok"}}]}))
+    expect_contains:
+    - 'ValueError: Denied'
+    - 'No choices returned.'
+    - 'No reply text returned.'
+    - 'ok'
+- num: 7
+  title: reply 改走网关
+  narration: 暂停跟敲。接着清单 2.5，把 2.1 返回固定文字的 reply 整个换掉，注意这次替换的不是空壳。新 reply 两行：用网关配置的模型名组装 payload，交给网关发送，返回交给 read_reply 取正文。gateway 导入文件头已有。提醒：本集回放不走这条线，真验证在下一集和现场调用。
+  scene:
+    type: code
+    title: 清单 2.5 · reply 完整原文
+    fontSize: 40
+    lines:
+    - t: 'def reply(messages):'
+      c: blue
+    - t: '    payload = make_payload(gateway.config()["model"], messages)'
+      highlight: true
+      note: ← 模型名从配置来
+    - t: '    return read_reply(gateway.send(payload, feature="chat"))'
+      highlight: true
+      note: ← 发送后只取正文
+    notes:
+    - 替换的是 2.1 固定版 reply，不是空壳；gateway 导入文件头已有
+    - 本集回放不走 reply/网关，真验证在下一集 test 与现场调用
+  handout: 暂停跟敲：用仓库原文替换 2.1 的固定版 `reply`（不是空壳）。`gateway.config()` 给出配置的模型名，`gateway.send(payload, feature="chat")` 发送并把功能标签随用量记录写下，返回字典由 `read_reply` 取正文。文件头 `from . import gateway` 已有，不用加。重要：`--replay` 入口自己组装比对，只用 `make_payload` 与 `read_reply`，并不经过新写的 `reply` 和网关；回放通过不能说成「reply 已接通网关」，那条线的验证在 2.4 的 `lab.py test` 和可选现场调用。
+  mode: script
+  checkpoint: reply 已是两行网关版，固定答复那句已删掉。
+  code_ref:
+    path: taskflow-source/ch02/end/edualc/chat.py
+    lines: [41, 45]
+- num: 8
+  title: dialogue 改一行
+  narration: 暂停跟敲。最后回到 dialogue，只改最后一行。原来传给 ask 的，是只装一句裸字符串的列表；现在换成 build_messages(question)，第一问就带上了 system 规则和角色。其他两行不动，仍只问一轮。讲义那句首问必须逐字原样输入，大小写、问号都算。
+  scene:
+    type: code
+    title: dialogue 三行版 · 只改最后一行
+    fontSize: 38
+    lines:
+    - t: 'def dialogue(ask):'
+      c: blue
+    - t: '    question = input("First question: ")'
+    - t: '    print(ask([question]))'
+      c: red
+      note: ← 旧行：删掉，别保留
+    - t: '    print(ask(build_messages(question)))'
+      c: green
+      highlight: true
+      note: ← 新：带规则和角色
+    notes:
+    - 旧行删掉、只留新行，不要两行 print 都留；其余不动，仍只问一轮
+    - 首问逐字照讲义输入，大小写和问号都算
+  handout: |-
+    暂停跟敲：`dialogue` 只改最后一行：`print(ask([question]))` 改为 `print(ask(build_messages(question)))`。改完它仍是三行版、只问一轮，没有追问。回放首问必须逐字原样输入这一句（大小写、问号都算）：
+
+    ```text
+    T1 Login timeout is done. T2 Login button is open. Both match login. Why?
+    ```
+  mode: script
+  checkpoint: dialogue 最后一行已是 build_messages(question)，且首问原句已抄在手边。
+- num: 9
+  title: 回放发出第一问
+  narration: 现在运行 python -m edualc.chat --replay，把首问原样送进去。入口逐项比较组装与存档，对上才交回录制答复。先打印录制请求，再是用量：输入 34、输出 42、合计 76。首答说：都匹配 login，因为搜索看共享关键词，不看状态。没有追问提示符，是本集的中间状态。
+  scene:
+    type: terminal
+    fontSize: 30
+    note: 回放存档对照组装；没有追问提示符是正常的
+    lines:
+    - t: $ python -m edualc.chat --replay
+      cmd: true
+      c: text
+    - t: 'First question: T1 Login timeout is done. T2 Login button is open.'
+      c: blue
+    - t: 'Both match login. Why?'
+      c: blue
+    - t: 'Recorded request: {"model": "deepseek-flash", "messages": ['
+      c: muted
+    - t: '{"role": "system", "content": "Explain TaskFlow search'
+      c: muted
+    - t: 'in one short sentence."}, {"role": "user", "content": "T1 ... Why?"}],'
+      c: muted
+    - t: '"stream": false, "thinking": {"type": "disabled"}}'
+      c: muted
+    - t: 'Model: deepseek-flash'
+      c: text
+    - t: 'Input: 34  Output: 42  Total: 76'
+      c: yellow
+    - t: 'Both tasks match "login" because the search matches on shared'
+      c: green
+    - t: 'keywords/tags, not on task status — so T1 (timeout) and T2'
+      c: green
+    - t: '(button) both surface despite being different work items.'
+      c: green
+  handout: |-
+    在 start 目录运行 `python -m edualc.chat --replay`，逐字输入首问原句：
+
+    ```text
+    T1 Login timeout is done. T2 Login button is open. Both match login. Why?
+    ```
+
+    入口逐项比较本次组装与存档请求，匹配才交回录制答复。预期依次看到录制请求（模型 `deepseek-flash`、system 与 user 两条消息、`stream` 为 false、`thinking` 关闭）、`Model: deepseek-flash`、用量 `Input: 34  Output: 42  Total: 76`，以及首答全文。录制请求里没有 `max_tokens`，那是网关现场发送前才补的。到此结束、没有 `Follow-up` 提示符，是本集中间状态的正常样子。画面输出为隔离真跑记录（请求行折行展示）。
+  mode: replay
+  checkpoint: '看到 Input: 34  Output: 42  Total: 76 和首答，且没有 Follow-up 提示符。'
+  terminal:
+    commands:
+    - python -m edualc.chat --replay
+    - T1 Login timeout is done. T2 Login button is open. Both match login. Why?
+    expected_output: 'Input: 34  Output: 42  Total: 76'
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s3"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      r=subprocess.run([sys.executable,"-m","edualc.chat","--replay"],cwd=tmp,
+          input="T1 Login timeout is done. T2 Login button is open. Both match login. Why?\n",
+          capture_output=True,text=True)
+      print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'Recorded request:'
+    - 'Input: 34  Output: 42  Total: 76'
+    - 'shared keywords/tags'
+- num: 10
+  title: 改一字就对不上
+  narration: 再试一次，故意把 T2 改成 T3，其余一个字不动。结果只有一句：Recording mismatch，No request sent。旧记录答不了新问题。它只说对不上，不说错在哪。排查顺序：先逐字对首问，再对 system 句，最后对两个开关。
+  scene:
+    type: terminal
+    fontSize: 32
+    note: 排查顺序：首问逐字 → system 句 → 两个开关
+    lines:
+    - t: $ python -m edualc.chat --replay
+      cmd: true
+      c: text
+    - t: 'First question: T1 Login timeout is done. T3 Login button is open.'
+      c: blue
+    - t: 'Both match login. Why?'
+      c: blue
+    - t: 'Recording mismatch. No request sent.'
+      c: red
+    - t: '# 只改了 T2→T3：旧记录答不了新问题'
+      c: yellow
+    - t: '# 对不上时依次查：首问、system 句、stream/thinking'
+      c: yellow
+  handout: |-
+    对照实验：再跑一次 `--replay`，输入把 T2 改成 T3 的这一句，其余不变：
+
+    ```text
+    T1 Login timeout is done. T3 Login button is open. Both match login. Why?
+    ```
+
+    预期只有 `Recording mismatch. No request sent.`。回放比对的是整个请求字典，首问改一字、system 句抄错、两个开关写错，都是同一句报错，不指明错处。排查顺序：先对首问逐字，再对 system 句 `Explain TaskFlow search in one short sentence.`，再对 `stream` 与 `thinking`。
+  mode: replay
+  checkpoint: T3 对照句得到 Recording mismatch，且能背出排查顺序。
+  terminal:
+    commands:
+    - python -m edualc.chat --replay
+    - T1 Login timeout is done. T3 Login button is open. Both match login. Why?
+    expected_output: Recording mismatch. No request sent.
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s3"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      r=subprocess.run([sys.executable,"-m","edualc.chat","--replay"],cwd=tmp,
+          input="T1 Login timeout is done. T3 Login button is open. Both match login. Why?\n",
+          capture_output=True,text=True)
+      print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'Recording mismatch. No request sent.'
+- num: 11
+  title: 裸跑会报错
+  narration: 这一段专门收回一个旧习惯。2.1 裸跑能通，是因为 reply 是固定答复。从本集起不要裸跑：不带参数等于离线，你会看到 Offline or previous cost unknown，这是预期、不是写坏。本集只用 --replay。lab.py test 本集也必然失败，下一集才是它的验收。
+  scene:
+    type: terminal
+    fontSize: 32
+    note: 本集只用 --replay；test 是下一集的验收
+    lines:
+    - t: $ python -m edualc.chat
+      cmd: true
+      c: text
+    - t: 'First question: T1 Login timeout is done. T2 Login button is open.'
+      c: blue
+    - t: 'Both match login. Why?'
+      c: blue
+    - t: 'Offline or previous cost unknown. No request sent.'
+      c: red
+    - t: '# 裸跑=离线，报错是预期，不是写坏了'
+      c: yellow
+    - t: '# 本集只用 --replay（或自愿 --live）；lab.py test 下一集再跑'
+      c: yellow
+  handout: '从本集起不要裸跑 `python -m edualc.chat`：无参数即离线，网关返回 error 字典，`read_reply` 抛出 `Offline or previous cost unknown. No request sent.`，这是预期、不是写坏。本集只用 `--replay`，自愿现场调用才用 `--live`。`lab.py test` 在补完 2.4 追问前必然失败，不要提前跑、不要当检查点。'
+  mode: script
+  checkpoint: 知道裸跑报错是预期，本集命令只带 --replay。
+  terminal:
+    commands:
+    - python -m edualc.chat
+    expected_output: Offline or previous cost unknown. No request sent.
+  verify:
+    workdir: taskflow-source/ch02
+    python: |
+      import os,pathlib,re,shutil,subprocess,sys,tempfile
+      STAGE="s3"
+      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+      fr,fd=region(steps,"fixed").split("\n\n\n")
+      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+      if STAGE>="s3":
+          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
+              chat=repl(chat,name,region(endchat,reg))
+          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
+      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
+      (tmp/"edualc/chat.py").write_text(chat)
+      r=subprocess.run([sys.executable,"-m","edualc.chat"],cwd=tmp,
+          input="T1 Login timeout is done. T2 Login button is open. Both match login. Why?\n",
+          capture_output=True,text=True)
+      print(r.stdout); print(r.stderr)
+    expect_contains:
+    - 'Offline or previous cost unknown. No request sent.'
+- num: 12
+  title: 现场调用规则
+  narration: 最后讲现场调用的规则，本集不真发。只练回放的可以直接跳过。有密钥和预算时，把配置模板复制成 .env，密钥只填这里，不贴到问题、代码或截图。check-config 只查本地三字段和模型名，不验证密钥。真发先看预览，确认无误才输入 yes。
+  scene:
+    type: diagram
+    title: 现场调用 · 先配置、再预览、才确认
+    subtitle: 本集不真发；只练回放可跳过这一段
+    rows:
+    - tag: 配置
+      label: 密钥只进.env
+      detail: 复制 .env.example 为 .env，密钥不贴问题/代码/截图
+      color: orange
+    - tag: 检查
+      label: 只查本地字段
+      detail: check-config 查三字段与模型名，不验证密钥
+      color: blue
+    - tag: 预览
+      label: 先看再确认
+      detail: 目的地、模型、预算、正文无误才输入 yes
+      color: purple
+    - tag: 费用
+      label: 上限只管本进程
+      detail: 本地预算不足网关发送前停下，与远端拒绝不是一回事
+      color: red
+    footer: 实发预览多出 max_tokens=512，是网关发送前补的
+  handout: |-
+    只练回放可跳过。现场调用才做：在当前 `start` 目录复制模板（已有 `.env` 就打开核对、跳过复制），macOS/Linux 用 `cp .env.example .env`，Windows PowerShell 用 `Copy-Item .env.example .env`。`DEEPSEEK_API_KEY` 只填在 `.env` 里，不要贴到问题、源代码或截图；`EDUALC_MODEL` 填 `deepseek-flash`；`EDUALC_MAX_COST_USD` 填你为本次运行定的美元正数（例如 `0.10`），本地上限只管这一个进程。原样复制不填密钥，`python lab.py check-config` 仍会提示检查三个字段；它只在本机查字段齐全与模型名配套，没有把密钥送出去验证，通过不等于密钥有效。若提示检查三字段，先确认文件真叫 `.env`（没被另存为 `.env.txt`）且运行目录与文件同层。准备好才运行 `python -m edualc.chat --live`：先看预览的目的地、模型、预算上限与待发正文（预览比录制请求多出网关补的 `max_tokens=512`，密钥走授权头、不在正文），确认无误才输入 `yes`。返回后用量记在 `.edualc/usage.jsonl`；本地预算不足会在发送前停下，远端拒绝则显示返回错误，两者不是同一种故障。
+  checkpoint: 能说清 check-config 通过为什么不等于密钥已验证。
+  terminal:
+    commands:
+    - cp .env.example .env
+    - python lab.py check-config
+    expected_output: '填好三字段后通过；未填密钥时提示 Check .env: 三个字段'
+  verify:
+    workdir: taskflow-source/ch02/start
+    python: import subprocess,sys;r=subprocess.run([sys.executable,"lab.py","check-config"],capture_output=True,text=True);print(r.stdout);print(r.stderr)
+    expect_contains:
+    - 'Check .env: DEEPSEEK_API_KEY, EDUALC_MODEL, EDUALC_MAX_COST_USD.'
+- num: 13
+  title: 小结与留题
+  narration: 小结这一集。make_payload 把模型名、消息和两个开关组装成请求字典；read_reply 三道校验后只取正文，拿不到就停下；reply 改走网关，dialogue 改一行带上规则和角色。回放改一字就对不上，正是它在把关。留题在讲义。可程序只问一轮就结束：追问「其中哪一项还要做」，模型没见过第一答，凭什么知道「其中」指谁？下一集 2.4，把第一答带去问第二次。
+  scene:
+    type: summary
+    items:
+    - make_payload 组装请求；read_reply 三道校验只取正文
+    - reply 改走网关，dialogue 改一行；本集只问一轮
+    - 回放改一字就 mismatch；裸跑报错是预期，只用 --replay
+    exercise: 正文空白但带工具请求，read_reply 会怎样？
+    exerciseNote: 下一集 2.4 把第一答带去问第二次
+  handout: 小结三句见画面。留题先自己想，再看讲义答案。本集只问一轮、没有 `Follow-up` 提示符：追问「其中哪一项还要做」时模型没见过第一答，无从知道「其中」指谁。下一集 2.4 把第一答原文带去问第二次，并跑 `lab.py test` 验收。
+  mode: replay
+  checkpoint: 能默写三道校验与回放排查顺序。
+exercise:
+  question: read_reply 收到一条正文为空白、但消息里另有工具请求的返回，会发生什么？为什么本章先这样处理？
+  answer: '会停下报错 No reply text returned.：第三道校验只看 content 是否为非空字符串，不看工具请求。本章只处理文字答复，先停下避免把空正文误当首答继续追问；正文为空、另有工具请求的情形下一章才处理。'
+next_episode: 2.4 把第一答带去问第二次

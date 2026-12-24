@@ -1,0 +1,81 @@
+# 课程规格 schema（spec）
+
+格式选 **YAML**：旁白、讲义是长中文文本，YAML 多行/引号负担小，人和 agent 都好写好审；
+脚本用 PyYAML 解析。实例：`specs/ep04-1.yaml`（由试点集口播稿+data.json 反推，已端到端验证）。
+
+## 顶层字段
+
+```yaml
+episode:
+  id: ep04-1              # 集号，与 episodes.md 一致
+  book: 从零构建编程智能体（上册）
+  chapter: 第4章
+  section: '4.1'
+  title: 把第 3 章留下的回单送回去
+  header: 从零构建编程智能体 · 第4章 4.1 把回单送回去   # 画面顶栏
+  source: taskflow/chapters/04-loop/zh/chapter.md §4.1  # 源稿位置
+  mode: script            # script 离线脚本 / replay 回放 / live 真实调用
+  goals: [目标1, 目标2, 目标3]
+voice: {id: avocado_v2:MAI_03_zh_cn_033d776d, language: zh, speed: 80}  # 定版勿改
+render: {fps: 30, gap: 0.4, width: 1920, height: 1080}   # gap=段间停顿秒
+segments: [ ... ]         # 见下
+exercise: {question: 留题, answer: 答案}   # 答案只进讲义，不进画面
+next_episode: 4.2 给每次请求记一轮
+continuity:               # 必填，承前启后（照 episodes/continuity.md 台账填，validate 查四字段非空）
+  prev_hook: 承接上一集哪个问题/留题开场（导读/首集写开场钩子）
+  new_concepts: [本集首次引入的概念，逐个列]   # 非空列表
+  prereq: [看本集前必须已会什么，须在前面集数出现过]  # 非空列表
+  next_hook: 本集结尾抛给下一集的问题（须与下一集 prev_hook 对上）
+repo:                     # 必填，仓库五处硬规则的数据源
+  url: https://github.com/airplanecraft/education-edualc.git
+  chapter_dir: taskflow-source/ch04   # 本章目录（start/end 在其下）
+publish:                  # 必填，投稿文案进 spec，不再流程外另写
+  title: 《从零构建编程智能体》4.1 ...
+  description: ...        # 必须含完整 clone 地址 repo.url 与 chapter_dir
+  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]  # 恰好8个
+  pinned_comment: ...     # 必须含完整 repo.url 与 chapter_dir
+```
+
+## 段落字段（segments[]）
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `num` | ✓ | 段号，从 1 连续 |
+| `title` | ✓ | 段名（画面顶栏+讲义标题） |
+| `narration` | ✓ | 旁白原文，逐字合成与烧录字幕；按 。？！； 分句对齐。建议 ≤420 字/段 |
+| `scene` | ✓ | 画面，`type` + 该类型参数（见下） |
+| `handout` | ✓ | 讲义本段正文（Markdown），与旁白同义、可更详 |
+| `mode` | | 本段 script/replay/live，显示在顶栏 |
+| `checkpoint` | | 跟做检查点，进讲义 ✅ 行 |
+| `code_ref` | | `{path: 仓库相对路径, lines: [起,止]\|null}`；讲义自动嵌入仓库原文，qc 做 diff |
+| `terminal` | | `{commands: [...], expected_output: ...}`，进讲义命令块 |
+| `verify` | | `{workdir: 仓库相对目录, python: 代码, expect_contains: [...]}`；qc 隔离真跑并比对输出 |
+
+## 场景类型（scene.type，组件在 templates/src/scenes.tsx）
+
+| type | 用途 | 关键参数 |
+|---|---|---|
+| `title` | 标题钩子 | kicker, headline, subline（`**强调**` 红字）, footer |
+| `goals` | 本集目标卡 | items[{title,detail}], footer |
+| `terminal` | 终端重演+计数器/报错页 | lines[{t,c,cmd}]（cmd=打字动画）, note, counters[{label,color,stages:[[进度,值]]}], sideNote, fontSize |
+| `code` | 代码页逐行高亮 | title, lines[{t,c,note,noteColor,highlight}], notes[], fontSize |
+| `diagram` | 图解两栏/消息流 | title, subtitle, rows[{tag,label,detail,color,emphasis}], coverLast（盖住末行提示）, footer |
+| `compare` | 对比动画（对 vs 错） | left{title,subtitle,steps,midLabel,moreSteps,verdict}, right{title,subtitle,boxTitle,boxText,footer} |
+| `summary` | 小结+留题卡 | items[], exercise, exerciseNote, next |
+
+颜色名：green/orange/blue/yellow/red/purple/muted/text/line（或直接写 hex）。
+新画面需求先看能否用现有类型参数化；确需新类型时往 scenes.tsx 加组件并在本表登记，
+不要为单集在 spec 里塞 HTML。
+
+## 写作约定
+
+- 一集 10–14 段、旁白总长约 1500–2200 字（80% 语速 ≈ 7–11 分钟），讲慢讲细。
+- 结构模板：标题钩子 → 本集目标 → 演示/讲解交替 → 小结留题。
+- 每段画面必须跟旁白同步推进；终端输出写真实运行结果，并配 `verify` 让 qc 复跑证明。
+- 跟做卡点（start 空壳、目录要求等）写进对应段 handout 的醒目提示——见 lessons.md。
+- 仓库五处自动生成/校验：讲义头部 clone 地址（write_handout）、视频底部常驻 footer（build 注入 repoFooter，字幕上方细条）、summary 尾卡大字仓库行
+  （build 注入 scene.repoLine，模板渲染）、publish.description、publish.pinned_comment；
+  validate 与 qc 均查，缺一不过。必须有 summary 尾卡场景。
+- 音频哈希：tts 写 audio/segNN.hash（旁白+voice+speed），哈希未变跳过合成；
+  build 校验哈希，改旁白未重跑 tts 直接报错。旧集迁移：`tts --hash-only` 回填
+  （信任现有音频与旁白一致），或 `build --allow-legacy` 临时放行（打印警告）。
