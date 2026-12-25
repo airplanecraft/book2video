@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 第1章 1.4 搜到关键词为什么还列错
   source: taskflow/chapters/01-first/zh/chapter.md §1.4 及章末练习/自测
   mode: script
-  goals:
+  goals: &id001
   - 用三个表达式亲手算清：标题匹配和状态待办是两道判断，缺一不可
   - 换五个查询词，把一句「搜索又坏了」缩小成别人能复查的故障记录
   - 识破「去掉第一项」的错误修法，并想清半个单词算不算匹配要先约定
@@ -404,3 +404,12 @@ continuity:
     subject: TaskFlow
     scene: 待办名单/关键词
     question: 搜到关键词为什么还列错
+    where_we_are: Edualc 还不存在：第1章收尾算清标题匹配+状态待办两道判断，下一章开始亲手写它
+    this_episode: *id001
+    new_terms:
+    - term: 标题匹配与状态待办是两道独立判断
+      explain: 标题匹配与状态待办是两道独立判断
+    - term: 换查询词缩小故障记录
+      explain: 换查询词缩小故障记录
+    - term: 识破去掉第一项的错误修法
+      explain: 识破去掉第一项的错误修法

@@ -5,16 +5,16 @@
 
 | 集号 | 小节 | 标题 | 源稿位置 | 状态 |
 |---|---|---|---|---|
-| ep00 | 导读 | 这套课讲什么、怎么跟做、装环境 | 无源稿，agent 按全书结构写稿，用户审 | 📤 已发布 AgentCoding BV131SYzsEP6（2026-12-25 11:17:25，合集《从零构建编程智能体》ID 9893082 第1/10，置顶已确认；旧BV1FMSezzEaJ/BV1jiSYzhEt9作废）；⚠️需重做加项目全景段（2026-12-25用户指出导读没讲贯穿项目Edualc+TaskFlow，按四问骨架重做中，不投稿等确认替换） |
-| ep01-1 | 1.1 | 为什么已经关闭的 Login timeout 还在待办里？ | `taskflow/chapters/01-first/zh/chapter.md` 第1行起 | 📤 已发布 AgentCoding BV1t3SYzmEum（2026-12-25 11:21:50，合集第2/10，置顶已确认；旧BV1UNSbzKELK已删除作废） | ⚠️需改开场（标题已补TaskFlow主语，旁白开场须点名场景后重渲）
+| ep00 | 导读 | 这套课讲什么、怎么跟做、装环境 | 无源稿，agent 按全书结构写稿，用户审 | 📤 已发布 AgentCoding BV131SYzsEP6（2026-12-25 11:17:25，合集《从零构建编程智能体》ID 9893082 第1/10，置顶已确认；旧BV1FMSezzEaJ/BV1jiSYzhEt9作废）；⚠️需重做加项目全景段（2026-12-25用户指出导读没讲贯穿项目Edualc+TaskFlow，按四问骨架重做中，不投稿等确认替换） | ⏸导读重做暂停（先做1.1试点）
+| ep01-1 | 1.1 | 为什么已经关闭的 Login timeout 还在待办里？ | `taskflow/chapters/01-first/zh/chapter.md` 第1行起 | 📤 已发布 AgentCoding BV1t3SYzmEum（2026-12-25 11:21:50，合集第2/10，置顶已确认；旧BV1UNSbzKELK已删除作废） | 🔄开场三段式试点重做中（2026-12-25，用户决定删10集先只做1.1，等审不投稿）
 | ep01-2 | 1.2 | 在自己的电脑上搜一次 login | `taskflow/chapters/01-first/zh/chapter.md` 第29行起 | 📤 已发布 AgentCoding BV1U3SYzmEn8（2026-12-25 11:24:57，合集第3/10，置顶已确认；旧BV1C5SbzFEJr已删除作废） |
 | ep01-3 | 1.3 | 让助手找出决定名单的那一行 | `taskflow/chapters/01-first/zh/chapter.md` 第123行起 | 📤 已发布 AgentCoding BV11jSYz5ESo（2026-12-25 11:29:31，合集第4/10，置顶已确认；旧BV1WGSbzhEEP已删除作废） |
 | ep01-4 | 1.4 | 为什么搜到了关键词，仍然列错了任务？ | `taskflow/chapters/01-first/zh/chapter.md` 第173行起 | 📤 已发布 AgentCoding BV1x5SYz1Et5（2026-12-25 11:32:20，合集第5/10，置顶已确认；旧BV1kjSbzZE5j已删除作废） |
 | ep02-1 | 2.1 | 为什么搜 login 会找到已完成的任务？ | `taskflow/chapters/02-chat/zh/chapter.md` 第1行起 | 📤 已发布 AgentCoding BV18TSYznEET（2026-12-25 11:35:22，合集第6/10，置顶待发） |
-| ep02-2 | 2.2 | 把追问排在答复后面 | `taskflow/chapters/02-chat/zh/chapter.md` 第34行起 | 📤 已发布 AgentCoding（2026-12-25 11:38:44，合集第7/10，BV待取回，置顶待发） |
-| ep02-3 | 2.3 | 发出第一问，把返回的正文取出来 | `taskflow/chapters/02-chat/zh/chapter.md` 第61行起 | 📤 已发布 AgentCoding BV1DNSYzQE7U（2026-12-25 11:43:53，合集第8/10，置顶已确认） |
-| ep02-4 | 2.4 | 把第一答带去问第二次 | `taskflow/chapters/02-chat/zh/chapter.md` 第128行起 | 📤 已发布 AgentCoding（2026-12-25 11:45:11，合集第9/10，BV待取回，置顶待发） |
-| ep02-5 | 2.5 | 模型能说出本机文件名吗？ | `taskflow/chapters/02-chat/zh/chapter.md` 第226行起 | 📤 已发布 AgentCoding BV1hMSYzSETw（2026-12-25 11:46:35，合集第10/10，置顶已确认） |
+| ep02-2 | 2.2 | 把追问排在答复后面 | `taskflow/chapters/02-chat/zh/chapter.md` 第34行起 | 🗑 已删除 AgentCoding（2026-12-25，保留合集） |
+| ep02-3 | 2.3 | 发出第一问，把返回的正文取出来 | `taskflow/chapters/02-chat/zh/chapter.md` 第61行起 | 🗑 已删除 AgentCoding BV1DNSYzQE7U作废（2026-12-25，用户滑块验证后删除，保留合集） |
+| ep02-4 | 2.4 | 把第一答带去问第二次 | `taskflow/chapters/02-chat/zh/chapter.md` 第128行起 | 🗑 已删除 AgentCoding（2026-12-25，用户要求删10集保留合集） |
+| ep02-5 | 2.5 | 模型能说出本机文件名吗？ | `taskflow/chapters/02-chat/zh/chapter.md` 第226行起 | 🗑 已删除 AgentCoding BV1hMSYzSETw作废（2026-12-25） |
 | ep03-1 | 3.1 | 让一个固定名字读到桌上的文件 | `taskflow/chapters/03-tools/zh/chapter.md` 第1行起 | 待做 |
 | ep03-2 | 3.2 | 给模型一份可以请求的工具说明 | `taskflow/chapters/03-tools/zh/chapter.md` 第48行起 | 待做 |
 | ep03-3 | 3.3 | 校验请求，在本机生成同号回单 | `taskflow/chapters/03-tools/zh/chapter.md` 第121行起 | 待做（含 3.4 小结与速查） |

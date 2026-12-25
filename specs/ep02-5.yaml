@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 第2章 2.5 模型能说出文件名吗
   source: taskflow/chapters/02-chat/zh/chapter.md §2.5 及章末练习/自测
   mode: script
-  goals:
+  goals: &id001
   - 做一次对照观察：本机两个目录文件名不同，两份待发请求却逐项相同且无文件名
   - 作出有限而可靠的判断：路径没经这两份请求送出，不等于模型永远读不到文件
   - 用速查卡分清 inspect、回放、现场发送，并完成章末练习与自测
@@ -28,6 +28,17 @@ continuity:
     subject: Edualc
     scene: 本机文件/文件名
     question: 模型能说出本机文件名吗
+    where_we_are: Edualc 能对话但读不到本机文件：第2章收尾证明没送进请求的本机信息模型说不出，下一章给它工具
+    this_episode: *id001
+    new_terms:
+    - term: 对照观察
+      explain: 对照观察（两遍之间什么都不动）：对照的是「本机存在两个不同文件名（tasks.txt 与 backlog.txt）」这一事实，与「两份待发列表逐项相同且无文件名」这一观察，结论止于路径没经请求送出
+    - term: 有限而可靠的判断
+      explain: 有限而可靠的判断：路径没经这两份请求送出，不等于模型永远读不到文件；猜中常见名字、先把文件名写进问题，都不算打开过文件的证据
+    - term: 请求的边界
+      explain: 请求的边界：没写进这两份请求的东西，模型那边就没有——2.1 首答的 tags 说法因此只能算猜测
+    - term: 速查卡三条路线
+      explain: 速查卡三条路线：inspect 查拼装、回放验交接、现场发送才产生新答复
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh

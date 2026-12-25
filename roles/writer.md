@@ -13,6 +13,7 @@ specs/<id>.yaml（validate 通过）+ 一段自述：本集重点/跟做坑处�
 - [ ] script/replay/live 标注与实际演示一致
 - [ ] continuity.project_state 已填且开场旁白回收项目进度（本集项目长到哪一步）
 - [ ] 开场标题自带主语+场景（continuity.opening subject/scene/question 已填，段1标题/副题出现主语与系统名）、不截断溢出；旁白前30秒先交代项目场景再抛问题
+- [ ] 开场三段式齐全：where 我们在哪（项目进度+本集位置）→ todo 这集做什么列表 → terms 新词先解释（开场用到的新词逐个一句话解释后再使用），三段标 opening 字段
 - [ ] 导读集四件事齐全：intro_briefing（代码在哪里/讲义在哪里/项目是什么/如何讲）
   + project_panorama 三段落到标 panorama/briefing 的实际段落，成品演示段配 verify/expected_output 真实输出
 ## 严重度

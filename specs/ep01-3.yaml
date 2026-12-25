@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 第1章 1.3 找出决定名单的那一行
   source: taskflow/chapters/01-first/zh/chapter.md §1.3
   mode: script
-  goals:
+  goals: &id001
   - 运行离线替身的调查入口，分清读请求、本机返回的原文和脚本诊断
   - 在 search.py 里找到决定名单的 if，确认它只查标题、不查状态
   - 只改变 T2 一个状态做对照实验，证明名单不随状态变化，并恢复现场
@@ -392,3 +392,12 @@ continuity:
     subject: TaskFlow
     scene: TaskFlow/名单
     question: 名单由哪一行决定
+    where_we_are: Edualc 还不存在：定位 search.py 只查标题不查状态的那一行，故障根源找到
+    this_episode: *id001
+    new_terms:
+    - term: 离线替身调查入口
+      explain: 离线替身调查入口
+    - term: search.py 决定名单的 if 只查标题不查状态
+      explain: search.py 决定名单的 if 只查标题不查状态
+    - term: 只改一个变量的对照实验
+      explain: 只改一个变量的对照实验

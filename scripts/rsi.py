@@ -365,6 +365,32 @@ def validate(spec):
     for k in ('subject', 'scene', 'question'):
         if not str(opening.get(k) or '').strip():
             errs.append(f'continuity.opening.{k} 缺失（开场必填主语/场景/问题：谁/什么系统/发生了什么）')
+    # 开场三段式硬规则（2026-12-25）：我们在哪 / 这集做什么列表 / 新词先解释，
+    # 三段须落在前4段并标 opening: where|todo|terms，缺一报错（待逐集重做集如实变红）。
+    if not str(opening.get('where_we_are') or '').strip():
+        errs.append('continuity.opening.where_we_are 缺失（开场三段式①我们在哪：项目进度+本集位置）')
+    todo = opening.get('this_episode')
+    if not isinstance(todo, list) or not [x for x in todo if str(x).strip()]:
+        errs.append('continuity.opening.this_episode 必须是非空列表（开场三段式②这集做什么列表）')
+    terms = opening.get('new_terms')
+    if not isinstance(terms, list) or not terms:
+        errs.append('continuity.opening.new_terms 必须是非空列表（开场三段式③新词先解释）')
+        terms = []
+    for t in terms:
+        if not isinstance(t, dict) or not str(t.get('term') or '').strip() or not str(t.get('explain') or '').strip():
+            errs.append(f'continuity.opening.new_terms 每项须含 term+explain: {t!r}')
+    otagged = {}
+    for s in segs[:4]:
+        if s.get('opening'):
+            otagged[s['opening']] = s
+    for tag, label in (('where', '我们在哪'), ('todo', '这集做什么'), ('terms', '新词先解释')):
+        if tag not in otagged:
+            errs.append(f'开场三段式缺 opening: {tag} 段（{label}，须在前4段）')
+    if 'terms' in otagged:
+        ttxt = str(otagged['terms'].get('narration') or '') + str(otagged['terms'].get('handout') or '')
+        for t in terms:
+            if isinstance(t, dict) and t.get('term') and str(t['term']) not in ttxt:
+                errs.append(f"新词「{t['term']}」未在开场 terms 段先解释（新词先解释再使用）")
     if segs:
         first = segs[0]
         sc1 = first.get('scene') or {}

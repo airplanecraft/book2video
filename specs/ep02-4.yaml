@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 2.4 带首答问第二次
   source: taskflow/chapters/02-chat/zh/chapter.md §2.4（含「把两次请求并排放在桌上」「只发第二问，费用会少掉多少」）
   mode: replay
-  goals:
+  goals: &id001
   - 补完 dialogue 完整版，把首答原文按顺序追加进消息列表再发追问
   - 回放跑通两轮并跑 lab.py test，核对第二份请求的四条消息与首答实际值
   - 分清列表别名、浅拷贝与逐条新建字典，并算清 55 是差、123 是和
@@ -29,6 +29,17 @@ continuity:
     subject: Edualc
     scene: 追问/首答
     question: 追问「其中」指谁
+    where_we_are: Edualc 能带历史追问：dialogue 完整版把首答原文追加回消息列表，第二问指代成立
+    this_episode: *id001
+    new_terms:
+    - term: 多轮对话历史
+      explain: 多轮对话历史：第二份请求 = system 规则 + user 首问 + assistant 首答原文 + user 追问，按说话先后 append
+    - term: assistant 角色消息与变量交接
+      explain: assistant 角色消息与变量交接：首答存进 first 再原样追加，写死示例文字是形状对、交接错
+    - term: 指代靠历史、证据在请求本身
+      explain: 指代靠历史、证据在请求本身：答对不能证明历史被带过去，划掉首问首答后 those 落空
+    - term: 列表别名、list
+      explain: 列表别名、list() 浅拷贝（新列表、旧字典）与逐条新建字典留底的区别
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh

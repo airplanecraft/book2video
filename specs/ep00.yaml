@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 导读 四问讲清
   source: 全书结构（taskflow/chapters 章节 + taskflow-source/README.md + course.yaml project）
   mode: script
-  goals:
+  goals: &id001
   - 说清贯穿项目是什么：成品 Edualc、实验台 TaskFlow、14章成长路线
   - 知道代码在哪里、讲义在哪里，克隆后能找到 start/end 与 docs/handouts
   - 知道我们如何讲这个项目，并把 Python 3.12 环境准备好
@@ -374,6 +374,17 @@ continuity:
     subject: Edualc
     scene: 导读/编程智能体
     question: 项目是什么、代码讲义在哪、如何讲
+    where_we_are: 项目尚未开工：本集讲清成品 Edualc、实验台 TaskFlow 与14章成长路线，观众知道要造什么再进第1章故障现场
+    this_episode: *id001
+    new_terms:
+    - term: 贯穿项目 Edualc 与实验台 TaskFlow
+      explain: 贯穿项目 Edualc 与实验台 TaskFlow
+    - term: coding agent
+      explain: coding agent
+    - term: script
+      explain: script/replay/live 三种标注
+    - term: start 跟做起点与 end 对照答案
+      explain: start 跟做起点与 end 对照答案
 project_panorama:
   final_demo:
     description: 第4章完成版 Edualc 请求读文件、拿回单后回答标记 amber-kite-47（真实运行输出）

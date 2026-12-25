@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 第1章 1.2 搜一次 login
   source: taskflow/chapters/01-first/zh/chapter.md §1.2
   mode: script
-  goals:
+  goals: &id001
   - 在自己的电脑上打开终端，确认 Python 是 3.12，并记住自己的命令前缀
   - '进入 ch01/start，跑通 check-start 和 demo，亲手复现 Matches: T1 T2'
   - 读懂每一行输出，并分清终端提示符和 Python 的三个大于号
@@ -477,3 +477,12 @@ continuity:
     subject: TaskFlow
     scene: 待办清单/login
     question: 亲手搜 login 名单对不对
+    where_we_are: 'Edualc 还不存在：上机在 TaskFlow 复现 Matches: T1 T2，确认名单确实列错'
+    this_episode: *id001
+    new_terms:
+    - term: 终端提示符与 Python 三个大于号
+      explain: 终端提示符与 Python 三个大于号
+    - term: check-start
+      explain: check-start/demo 入口
+    - term: 读程序输出逐行对照
+      explain: 读程序输出逐行对照

@@ -11,7 +11,7 @@ episode:
   - 说清三张任务卡按约定该挑哪张，并写下自己的答案和程序对照
   - 分清「只问症状」和「拿本机证据」的区别，知道大语言模型答复的边界
   - 搞懂编程助手、工具、替身模型三个词，知道本章为什么不用账号和密钥
-  redo_opening: 需改开场（2026-12-25用户截图：大标题截断且没主语；标题已改带TaskFlow主语，旁白开场须先交代TaskFlow待办场景再抛问题，重渲前改旁白）
+  redo: 开场三段式试点重做（2026-12-25），等用户审，不投稿
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -45,30 +45,61 @@ cover:
   focus: T1 done
 segments:
 - num: 1
-  title: 开场钩子
-  narration: 昨天，你亲手关闭了一个登录超时的任务。今天打开待办清单，搜了一下 login，它居然又出现了。先别急着怪电脑，也别急着问人工智能。这一集我们先当一次值班同事，把三张任务卡摆在桌上，亲手挑一遍：到底哪几张，才该交给今天处理登录问题的人？挑完之后，再看程序挑的结果对不对。这个小小的对不上，就是我们整套课的起点。
+  title: 我们在哪
+  opening: where
+  narration: 先说我们在哪。这是全课第1章第1集，我们站在实验台 TaskFlow 的故障现场。TaskFlow 是一个小任务系统；我们要从零做的编程助手 Edualc 还不存在，这一章先学会拿证据。昨天，你在 TaskFlow 里亲手关闭了一个登录超时任务，英文叫 Login timeout；今天打开待办清单，也就是还没做完的任务名单，搜 login，也就是登录，它居然又出现了。这一集就把这件事查清楚。
   scene:
     type: title
-    kicker: 第 1 章 · 第一次相遇
-    headline: TaskFlow 已关闭任务为何还在待办？
+    kicker: 第1章 · 实验台 TaskFlow 故障现场
+    headline: TaskFlow：已关闭为何还在待办？
     subline: 昨天关掉的 Login timeout · 今天搜 login 又出现了
-    footer: 先亲手挑一遍，再和程序的选择对照
-  handout: 昨天关闭的登录超时任务，今天搜 `login` 又出现在待办里。本集先当值班同事亲手挑卡，再与程序的选择对照。这个「对不上」是全课起点。
+    footer: Edualc 还不存在 · 先学会拿证据
+  handout: 我们在哪：第1章第1集，实验台 **TaskFlow**（小任务系统）故障现场；要从零做的编程助手 **Edualc** 还不存在。昨天关闭的登录超时（Login timeout）任务，今天搜 `login`（登录）又出现在待办清单（还没做完的任务名单）里。
 - num: 2
-  title: 本集目标
-  narration: 先说这一集的目标，一共三个。第一，看清三张任务卡，按约定亲手挑出该留下的那张，并把编号写下来。第二，分清一件事：只把症状告诉聊天窗口，和拿着这台电脑上的证据去查，是完全不同的两回事。第三，认识三个词：编程助手、工具、替身模型。这一集不敲新代码，主要是把问题看清楚。下一集，我们才在自己的电脑上亲手搜一次。
+  title: 这集做什么
+  opening: todo
+  narration: 这集做三件事，列在画面上。第一，亲手挑三张任务卡，按约定该留哪张，把编号写下来，再和程序的选择对照。第二，分清只问症状和拿本机证据，是完全不同的两回事。第三，认识编程助手、工具、替身模型三个词，知道本章为什么不用账号和密钥。这一集不敲新代码，先把问题看清楚，下一集才在自己电脑上亲手搜一次。
   scene:
     type: goals
     items:
-    - title: 亲手挑一次卡
+    - title: 亲手挑三张任务卡
       detail: 按约定该留哪张，编号先写下来
-    - title: 症状不等于证据
+    - title: 分清症状与证据
       detail: 只问症状，模型只能猜
     - title: 认识三个词
       detail: 编程助手 · 工具 · 替身模型
     footer: 本集不敲新代码 · 下一集在自己电脑上亲手搜
-  handout: 三个目标见集首。本集不敲新代码，先把问题看清楚；下一集 1.2 在自己电脑上亲手搜一次 login。
+  handout: 这集做什么：①亲手挑三张任务卡写编号；②分清只问症状与拿本机证据；③认识编程助手、工具、替身模型。本集不敲新代码。
 - num: 3
+  title: 新词先解释
+  opening: terms
+  narration: 动手前先解释五个新词，后面一直用。TaskFlow，就是刚才说的实验台，一个小任务系统。待办清单，是还没做完、要交给人处理的任务名单。任务卡上有个状态：done 是已完成，open 是还待办。再加一个词，login 是登录，搜 login 就是找标题里带这个词的任务。记住 done 和 open 的区别，马上挑卡就要用。
+  scene:
+    type: diagram
+    title: 新词先解释
+    subtitle: 四个词讲清再动手
+    rows:
+    - tag: 实验台
+      label: TaskFlow
+      detail: 贯穿全课的小任务系统
+      color: blue
+    - tag: 名单
+      label: 待办清单
+      detail: 还没做完、要交给人处理的任务
+      color: green
+    - tag: 状态
+      label: done / open
+      detail: done 已完成 · open 还待办
+      color: orange
+      emphasis: true
+    - tag: 搜索
+      label: login
+      detail: 登录；搜 login = 找标题带这个词的任务
+      color: purple
+    footer: 记住 done 和 open 的区别，挑卡马上用
+  handout: 新词：**TaskFlow** 实验台小任务系统；**待办清单** 还没做完要交给人处理的名单；**done** 已完成；**open** 还待办；**login** 登录。
+  checkpoint: 能说清 TaskFlow、待办清单、done、open 各是什么意思。
+- num: 4
   title: 三张任务卡
   narration: 先看三张任务卡，慢慢看。第一张，编号 T1，标题 Login timeout，意思是登录超时，状态 done，就是已完成。第二张，T2，Login button，登录按钮，状态 open，还待办。第三张，T3，Export report，导出报告，状态也是 open，待办。注意看：T1 和 T2 的标题里都有 login 这个词，T3 没有。而状态上，只有 T1 是已完成。记住这两个区别，马上就要用。
   scene:
@@ -101,9 +132,9 @@ segments:
   code_ref:
     path: taskflow-source/ch01/start/taskflow/tasks.json
     lines: null
-- num: 4
+- num: 5
   title: 遮住状态列，亲手挑
-  narration: 现在请你真的动手。拿一张纸，遮住状态那一列，只看标题搜 login，你会挑中 T1 和 T2 两张。把纸移开，再决定：T1 已经完成了，还该交给同事吗？不该。最后只留下 T2。把你选定的编号写在纸上，待会儿和程序对照。这次搜索的约定说清四条：标题包含关键词就算文字匹配，英文不分大小写；只有仍待办的才能交出去；按原来的顺序列编号；一张也没有，就让名单空着。
+  narration: 现在请你真的动手。拿一张纸，遮住状态那一列，只看标题搜 login。先暂停视频，写下你挑中的编号，再继续。好，揭晓：只看标题会挑中 T1 和 T2 两张。把纸移开，再决定：T1 已经完成了，还该交给同事吗？不该。最后只留下 T2。把你选定的编号写在纸上，待会儿和程序对照。这次搜索的约定说清四条：标题包含关键词就算文字匹配，英文不分大小写；只有仍待办的才能交出去；按原来的顺序列编号；一张也没有，就让名单空着。
   scene:
     type: diagram
     title: 先遮住状态，再移开纸
@@ -129,7 +160,7 @@ segments:
     footer: 把你选定的编号写在纸上，待会儿和程序对照
   handout: 遮住状态列只看标题，会挑中 T1、T2；移开纸，T1 已完成应排除，只留 T2。把选定编号写下来。搜索约定：①标题包含关键词算文字匹配，英文不分大小写；②只有仍待办（open）的匹配项才能交给同事；③按原顺序列编号；④一张也没有就让名单空着。
   checkpoint: 纸上写下的编号是 T2，且能说出四条约定。
-- num: 5
+- num: 6
   title: 先看程序现场
   narration: 先看一眼程序实际给的结果，下一集你再亲手运行。画面是我们在隔离环境里真实运行后重演的，离线演示，没有联网。程序先把三张卡原样打印出来：T1 明明写着 done。最后一行 Matches，是它交给同事的名单，写着 T1 T2。把你的纸条放在旁边对一对：T2 应当保留，T3 没混进来，可是 T1 多了。问题就缩小成一句话：程序为什么把已完成的 T1 也放了进来？
   scene:
@@ -137,7 +168,7 @@ segments:
     fontSize: 42
     note: 离线重演真实运行结果 · 下一集你亲手敲这条命令
     lines:
-    - t: $ cd ch01/start
+    - t: $ cd taskflow-source/ch01/start
       cmd: true
       c: text
     - t: $ python lab.py demo
@@ -159,7 +190,7 @@ segments:
   checkpoint: 能指出多出来的是 T1，并说清它多在哪。
   terminal:
     commands:
-    - cd ch01/start
+    - cd taskflow-source/ch01/start
     - python lab.py demo
     expected_output: 'T1 done Login timeout / T2 open Login button / T3 open Export report / Query: login / Matches: T1 T2'
   verify:
@@ -169,7 +200,7 @@ segments:
     - T1 done Login timeout
     - T2 open Login button
     - 'Matches: T1 T2'
-- num: 6
+- num: 7
   title: 只问症状，为什么不够
   narration: 这时候你可能会想：把标题和状态发给聊天窗口，让它帮我挑，不就行了？照约定挑卡，它确实可以。可是换个问法：只问它，昨天关掉的任务怎么又出现了？它能分清吗？是昨天根本没保存成功，还是今天筛选的时候出错？它分不清。因为大语言模型是根据收到的文字生成答复，也可以提出下一步想做的事。提问里只有症状，答复里就算猜中了原因，也缺少这台电脑上的证据。
   scene:
@@ -197,9 +228,9 @@ segments:
         没给它的材料，它看不见'
   handout: 把标题、状态、约定给全，聊天窗口能照约定挑卡。但只问「昨天关掉的任务怎么又出现了」，它分不清是昨天保存失败还是今天筛选出错。大语言模型（Large language model）根据收到的文字生成答复，也可以提出下一步想做的事；提问里只有症状，答复就算猜中原因，也缺这台电脑上的证据。
   checkpoint: 能说清两种问法的区别：给全材料 vs 只有症状。
-- num: 7
+- num: 8
   title: 现场对话卡
-  narration: 书里有一张现场对话卡，是二零二六年十二月二十二日一次真实调用的记录，这里回放给你看，不花钱。我们把两张卡的情况发给模型，问它为什么。它的回复说：搜索匹配的是共同的关键词和标签，而不是任务状态。方向值得查，但请注意它说的标签：三张卡里根本没有标签这一栏。模型提出了一个方向，接下来要靠本机代码，确定它究竟查了哪些字段。顺便说，token 是服务计量文本的单位，这次输入三十四，输出四十二。
+  narration: 书里有一张现场对话卡，是二零二六年十二月二十二日一次真实调用的记录，这里回放给你看，不花钱。我们把两张卡的情况发给模型，问它为什么。它的回复说：搜索匹配的是共同的关键词和标签，而不是任务状态。方向值得查，但请注意它说的标签：三张卡里根本没有标签这一栏。模型提出了一个方向，接下来要靠本机代码，确定它究竟查了哪些字段，也就是卡上的哪几栏信息。顺便说，token 是服务计量文本的单位，这次输入三十四，输出四十二。
   scene:
     type: code
     title: 现场对话卡 · 真实调用回放（2026-12-22）
@@ -226,7 +257,7 @@ segments:
   handout: 现场对话卡（replay 回放，2026-12-22 一次真实调用的去敏记录，只发去任务描述）：向 deepseek-flash 提问 “T1 Login timeout is done. T2 Login button is open. Both match login. Why?”，回复写道 “the search matches on shared keywords/tags, not on task status”。注意 tags（标签）：三张卡里根本没有标签栏。模型提出值得查的方向，接下来靠本机代码确定究竟查了哪些字段。输入 34 token、输出 42 token；token 是服务用来计量文本的单位。
   mode: replay
   checkpoint: 能指出回复里哪个词在三张卡上根本不存在（tags 标签）。
-- num: 8
+- num: 9
   title: 编程助手与工具
   narration: 那怎么让模型拿到证据？靠编程助手。编程助手让模型可以请程序代它做事。工具，就是程序提供的一种具体操作。举个例子：模型给出文件名，本机读取工具打开文件，把文字送回去，模型才有材料继续判断。看书里图一点一，沿着箭头找三步：谁发问，谁查文件，谁拿到原文回答。把手指停在需要碰磁盘的那一步。记住：碰你电脑上文件的，是本机程序，不是远处的模型。
   scene:
@@ -250,7 +281,7 @@ segments:
     footer: 碰你电脑上文件的，是本机程序，不是远处的模型
   handout: 编程助手（Coding agent）让模型可以请程序代它做事；工具（Tool）是程序提供的一种具体操作，如模型给出文件名、本机读取工具打开文件把文字送回去，模型才有材料继续判断。图 1.1 三步：谁发问、谁查文件（碰磁盘）、谁拿到原文回答。碰本机文件的是本机程序，不是远处的模型。
   checkpoint: 能用手指指出三步里哪一步碰磁盘、由谁执行。
-- num: 9
+- num: 10
   title: 为什么选 DeepSeek
   narration: 书里选的模型服务是 DeepSeek，原因很实际：前四章要从文字问答，一步步走到工具请求，用同一个服务，可以沿用账号和对话格式，不用中途换工具。等准备第二章时，再根据你自己的情况作决定：这个服务你能不能用，模型能不能调用工具，还有当时的价格。接入说明的链接放在讲义里，现在不用点开。这一集你什么账号都不用注册，什么密钥都不用准备。
   scene:
@@ -273,7 +304,7 @@ segments:
       emphasis: true
     footer: 选服务是第二章的事，这一集先看清问题
   handout: 选 DeepSeek 是因为前四章要从文字问答走到工具请求，同一服务可沿用账号和对话格式。准备第二章时再根据自己的服务可用性、模型能否调用工具和当时价格作决定。参考链接：[接入说明](https://api-docs.deepseek.com/) · [工具调用](https://api-docs.deepseek.com/guides/tool_calls/) · [模型与价格](https://api-docs.deepseek.com/quick_start/pricing)。本集不用注册账号、不用准备密钥。
-- num: 10
+- num: 11
   title: 替身模型
   narration: 今天我们在电脑上排练，用的是替身模型。它像照着台词排演的演员：读请求的台词，预先写在脚本里。但注意，本机读取文件这一步，仍然真的发生，读到的是真文件。演员和真模型有个区别：演员可以临场换一句台词，脚本却只认识预设的情形。想问作者没预料的问题，要到第二章亲自接模型。而这次复现错误，不需要账号，不需要密钥，也不需要付费调用。离线，就能把现场看清。
   scene:
@@ -302,7 +333,7 @@ segments:
   handout: 替身模型（Stand-in model）像照台词排演的演员，读请求预先写在脚本里；本机读取文件这一步仍然真的发生。演员可临场换台词，脚本只认识预设情形；想问作者没预料的问题，要到第二章亲自接模型。本次复现错误无需账号、密钥或付费调用（script 离线脚本演示）。
   mode: script
   checkpoint: 能说清替身排练里哪一步是真的（本机读文件）、哪一步是预设的（读请求台词）。
-- num: 11
+- num: 12
   title: 小结与留题
   narration: 这一集小结三句话。第一，按约定搜 login 只该留 T2，程序却给了 T1 和 T2，多出的 T1 就是要查的现场。第二，只问症状，模型只能猜；要定原因，得拿这台电脑上的证据。第三，编程助手让模型请本机程序用工具查文件，而我们先用替身模型离线排练，不花钱。留一道题：如果改搜 export，按约定该留哪张？答案在讲义里。下一集，我们在自己的电脑上亲手搜一次 login。
   scene:
@@ -333,4 +364,18 @@ continuity:
   opening:
     subject: TaskFlow/任务
     scene: 待办清单/待办
-    question: 已关闭的任务为什么还在待办里
+    question: 已关闭的 Login timeout 任务为什么还在待办清单里
+    where_we_are: 全课第1章第1集，实验台 TaskFlow 故障现场，Edualc 还不存在，先学会拿证据
+    this_episode:
+    - 亲手挑三张任务卡并写下编号
+    - 分清只问症状与拿本机证据
+    - 认识编程助手、工具、替身模型三个词
+    new_terms:
+    - term: TaskFlow
+      explain: 贯穿全课的实验台，一个小任务/待办系统
+    - term: 待办清单
+      explain: 还没做完、要交给人处理的任务名单
+    - term: done
+      explain: 任务状态：已完成
+    - term: open
+      explain: 任务状态：还待办

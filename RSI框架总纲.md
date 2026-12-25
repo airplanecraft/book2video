@@ -127,7 +127,7 @@
 | 讲义 | 与视频同步的 Markdown：完整可复制代码（仓库原文）+ 检查点 + 留题答案（答案只进讲义不进画面） |
 | 仓库五处必带 | 讲义头部（clone 地址+本章 start/end 路径）/ 视频底部常驻 footer / summary 尾卡大字（仓库+`docs/handouts/<ep>.md`）/ 简介完整 clone 地址+本章目录+讲义直达链接 / 置顶评论完整地址+本章目录+讲义直达链接；validate/qc 自动查，缺一不过 |
 | 衔接五字段 | spec 必填 continuity：prev_hook / new_concepts / prereq / next_hook / project_state（本集贯穿项目长到哪一步），照台账填，validate 查非空；开场回收上集钩子与项目进度，结尾抛下集问题 |
-| 开场标题 | 每集段1大标题自带主语+场景（谁/什么系统/发生了什么，continuity.opening 必填 subject/scene/question），显示宽≤20单位、模板自适应字号禁止截断溢出（qc 数值门）；开场30秒先交代项目场景再抛问题；学生验收查开场能否复述本集问题（不能=P0） |
+| 开场标题+三段式 | 每集段1大标题自带主语+场景（谁/什么系统/发生了什么，continuity.opening 必填 subject/scene/question），显示宽≤20单位、模板自适应字号禁止截断溢出（qc 数值门）；开场三段式：①我们在哪（项目进度+本集位置）②这集做什么列表 ③新词先解释（逐个一句话后再使用），前4段标 opening: where/todo/terms，validate 缺一报错；学生验收查开场能否复述本集问题与三段（不能=P0）。2026-12-25 起逐集重做试点，先 ep01-1，其余集待重做如实变红 |
 | 导读四件事+项目全景 | 导读集必填 intro_briefing 四件事（①代码在哪里：仓库地址+start/end 目录 ②讲义在哪里：docs/handouts 路径+怎么用 ③项目是什么 ④我们如何讲：一节一集/先真实运行再重演/讲重点不逐行/script·replay·live/检查点留题/承前启后）+ project_panorama 三段（成品演示真实输出/实验台/章节成长路线，照 course.yaml project）；validate 四项缺一报错，学生验收查四问能答（答不出 P0） |
 | 演示标注 | script / replay / live 写进 spec 并显示在画面与讲义；离线明示，不冒充真实调用；用工具外壳+后端时如实标注后端 |
 | 代码讲解 | 讲重点、解释重点：决定行为的关键行讲透为什么，支撑代码讲作用；不逐文件逐行讲，完整代码放讲义并标仓库路径 |
@@ -194,7 +194,7 @@
 ## 六、多课程并行规则
 
 - **分类与队列**：全部课程按 `课程目录-全书分类.md` 五类（从零构建/框架实战/工具实战/工程化/职业）排优先级队列（P0→P6）；新仓库先归类再入队，插队须用户确认。全量约 850–950 集（估计），分批推进，不齐头并进。
-- **每课独立目录与台账**：一门课一个工作目录（specs/episodes/台账互不混用）；课程地图、continuity 台账、episodes 清单、scout-report 均按课落盘。当前上册在 `rsi/` 根下（历史布局），新课开 `rsi/courses/<课slug>/`，共享 templates/scripts/lessons/roles。
+- **每课独立目录与台账**：一门课一个工作目录（specs/episodes/台账互不混用）；课程地图、continuity 台账、episodes 清单、scout-report 均按课落盘。当前上册在 `~/workspace/rsi/` 根下（历史布局），新课开 `~/workspace/rsi/courses/<课slug>/`，共享 templates/scripts/lessons/roles。
 - **跨课前置钩子**：后课 prereq 可引用前课集数（如 Vol II 承接 Vol I、MCP 承接工具线）；跨课钩子写进后课 continuity 台账并在导读集明示「没看过前课的补看路径」，论证组学员路径按「只看过前置课」走查。
 - **渲染串行锁**：templates 装配区（data.json/public/audio）全局共享，build/stills/render/qc 持文件锁串行；多课并行只并行在勘察/论证/编剧/验收等不碰装配区的阶段，渲染排队。render 前校验集号防串集，跨课同名集号用课 slug 前缀区分。
 - **经验共享**：lessons.md 全课程共享（画面/跟做/流程坑跨课复发）；课内特有坑标注课名。qc/validate 规则全课程生效，新规则回归已有集不误杀。

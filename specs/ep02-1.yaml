@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体·2.1 为什么找到已完成
   source: taskflow/chapters/02-chat/zh/chapter.md §2.1
   mode: replay
-  goals:
+  goals: &id001
   - 读懂随书录制的第一轮请求与答复，分清哪些是事实、哪些是模型猜测
   - 说清聊天模型和网关各负责什么，为什么追问里的「其中」不会自己补齐
   - 把清单 2.1 两个函数搬进自己的 chat.py，用 T1、T9 两次同答验证输入输出接通
@@ -34,6 +34,17 @@ continuity:
     subject: Edualc
     scene: TaskFlow/login
     question: 搜 login 为什么找到已完成任务
+    where_we_are: Edualc 第一行代码：固定答复版 reply/dialogue，能问能答但对谁都回同一句、还没看问题
+    this_episode: *id001
+    new_terms:
+    - term: 录制回放
+      explain: 录制回放（replay，段3）：demo 读本机存档 recording.json 的两次交换，不联网、非实时调用
+    - term: 请求 request
+      explain: 请求 request / 答复 response（段3-4）：寄出去的信与模型交回的结果，demo 先后打印两个 JSON 对象
+    - term: model 栏
+      explain: model 栏（段4）：指定交给哪个模型，本集录制为 deepseek-flash
+    - term: messages
+      explain: messages（段4）：消息列表，本集第一轮含 system 规则与 user 首问两条
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh

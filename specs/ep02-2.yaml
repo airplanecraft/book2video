@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 2.2 追问排在答复后
   source: taskflow/chapters/02-chat/zh/chapter.md §2.2
   mode: script
-  goals:
+  goals: &id001
   - 说清一条消息里 role 回答「谁说的」、content 回答「说了什么」
   - 亲手补完 build_messages，组出 system 加 user 两条消息
   - 用 inspect 看清四条顺序，并验证重开进程后旧列表消失
@@ -55,6 +55,17 @@ continuity:
     subject: Edualc
     scene: 追问/消息列表
     question: 追问「其中」指哪几项
+    where_we_are: Edualc 会排消息了：build_messages 把 system 规则与首问排成消息列表，但消息还没送出去
+    this_episode: *id001
+    new_terms:
+    - term: 消息
+      explain: 消息（message）是一个字典：role 回答「谁说的」、content 回答「说了什么」
+    - term: 三种角色
+      explain: 三种角色：system 定规则、user 提问、assistant 是助手先前的发言；署名由本地程序填，不等于认证
+    - term: build_messages 只组装前两条
+      explain: build_messages 只组装前两条（system 规则 + user 首问），user 的 content 写变量 question、不加引号
+    - term: append 与四条顺序
+      explain: append 与四条顺序：inspect 把示例首答、追问依次接到末尾，顺序为规则、首问、首答、追问，追问必须排在答复后面
 cover:
   series: 从零构建编程智能体
   episodeLabel: 第2章 2.2

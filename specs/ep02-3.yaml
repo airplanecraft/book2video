@@ -7,7 +7,7 @@ episode:
   header: 从零构建编程智能体 · 第2章 2.3 发出第一问
   source: taskflow/chapters/02-chat/zh/chapter.md §2.3
   mode: replay
-  goals:
+  goals: &id001
   - 写 make_payload，把模型名和消息组装成请求字典
   - 写 read_reply，三道校验后只取出答复正文
   - 改 reply 走网关、dialogue 改一行，用回放发出第一问
@@ -30,6 +30,17 @@ continuity:
     subject: Edualc
     scene: 第一问/模型
     question: 发出第一问取回正文
+    where_we_are: Edualc 发出第一问：make_payload/read_reply/reply 走 gateway，拿到并校验模型返回正文
+    this_episode: *id001
+    new_terms:
+    - term: API 调用约定
+      explain: API 调用约定：请求与返回的字段位置事先说定，你写请求字典、读答复，网关转交、模型生成
+    - term: make_payload 请求字典
+      explain: make_payload 请求字典：model、messages、stream、thinking 四个键，组装不等于发送
+    - term: read_reply 三道校验
+      explain: read_reply 三道校验：error、空 choices、空正文都抛 ValueError 停下，先检查再索引
+    - term: 正文位置 choices[0].message.content；工具请求本章不处理，下一章再说
+      explain: 正文位置 choices[0].message.content；工具请求本章不处理，下一章再说
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
