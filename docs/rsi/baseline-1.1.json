@@ -1,0 +1,46 @@
+{
+  "inputs": {
+    "course": "edualc-vol1",
+    "id": "ep01-1",
+    "kind": "episode",
+    "config": "562379f6575a2e8be2d0ff60f39186f51fb9d2470e632339d15d0c5ab99cd3de",
+    "map": null,
+    "spec": "sha256:6a420ab4d40f3aa9a63b08ddc84ffeb0ab7c6175d74aa2aa8e2728f21b6f3d9d",
+    "source": "sha256:a658f1109f6040790cc0be3346af524e7aaa3e6b0e3305026cc84e3338e37bd7",
+    "repo": "38f3e3ccb46e8bd9a837f1f0fe5adbaecedc1174",
+    "project": "0ebae112cf802da3e4ca41a4b693448b461a4419",
+    "template": "de5b5f3cd14a4069f92f787800b5cb48a828e8d21d03f4890d6a16104ffa53dc",
+    "upstream": "sha256:4b93bbd2de7e617f32fa606e2f6097adcc499191fa3e2c29aa4ba13f824280c2",
+    "content": "67f564b791bbcd8b41b98be2ce924393682e30f032508a96019f7cb1ce83f899",
+    "media": "1489a0df46163a77bc10d7ccfcaef13246a1fa900009fddc6a01442d3814fe99"
+  },
+  "input_hash": "9cec5d28a7bb249e980e22b01eae3eadb5f6399dfb2ded722d4ba4bcce68d9c8",
+  "repo_ok": true,
+  "chapter": {
+    "start": true,
+    "end": true
+  },
+  "tools": {
+    "muse": "<muse-cli>",
+    "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+    "ffprobe": "/opt/homebrew/bin/ffprobe",
+    "node": "/opt/homebrew/bin/node",
+    "npm": "/opt/homebrew/bin/npm",
+    "tts": null,
+    "run-sandboxed": null
+  },
+  "templates": true,
+  "artifacts": {
+    "ep01-1.mp4": null,
+    "ep01-1.srt": null,
+    "ep01-1-同步讲义.md": null,
+    "cover.png": null,
+    "acceptance.md": null
+  },
+  "isolation": null,
+  "tokens": null,
+  "errors": [],
+  "warnings": [
+    "第3段术语待人工复核（画面 4 行）：口播 5，画面 5，讲义 5，new_terms 4 缺 login，checkpoint 4 缺 login，口播声明 5，副标题声明 4"
+  ]
+}

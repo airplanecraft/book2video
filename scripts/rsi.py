@@ -7,6 +7,7 @@
 仓库代码一律经 <sandbox-runner> 隔离运行（只读输入、无网络）。
 所有子进程带 timeout，超时杀进程组；仓库内路径拒绝逃逸。
 """
+import shlex
 import argparse, contextlib, fcntl, hashlib, json, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
@@ -147,7 +148,12 @@ def load_spec(path):
         return yaml.safe_load(f)
 
 
+ACTIVE_OUTPUT = None
+
+
 def ep_dir(spec):
+    if ACTIVE_OUTPUT is not None:
+        return ACTIVE_OUTPUT
     return RSI / 'episodes' / spec['episode']['id']
 
 
@@ -162,6 +168,47 @@ def code_ref_text(ref):
 
 
 # ---------- 校验 ----------
+def term_warnings(seg, terms, num):
+    """按明确列出的词做字面比对，别名和自然语言交人工复核。"""
+    scene = seg.get('scene') or {}
+    rows = scene.get('rows') or []
+    labels = [part.strip() for row in rows if isinstance(row, dict)
+              for part in re.split(r'[/／、]', str(row.get('label') or '')) if part.strip()]
+    listed = [str(t['term']).strip() for t in terms if isinstance(t, dict) and t.get('term')]
+    handout = str(seg.get('handout') or '')
+    bold = re.findall(r'\*\*([^*]+)\*\*', handout)
+    vocabulary = {}
+    for word in listed + labels + bold:
+        if word.strip():
+            vocabulary.setdefault(word.strip().casefold(), word.strip())
+
+    def matches(text):
+        return {key for key in vocabulary if re.search(
+            r'(?<![a-z0-9_])' + re.escape(key) + r'(?![a-z0-9_])', text.casefold())}
+
+    narration = str(seg.get('narration') or '')
+    sources = {'口播': matches(narration), '画面': {x.casefold() for x in labels},
+               '讲义': matches(handout), 'new_terms': {x.casefold() for x in listed}}
+    if seg.get('checkpoint'):
+        sources['checkpoint'] = matches(str(seg['checkpoint']))
+    parts, mismatch = [], False
+    for name, found in sources.items():
+        missing = [word for key, word in vocabulary.items() if key not in found]
+        mismatch |= bool(missing)
+        parts.append(f'{name} {len(found)}' + (' 缺 ' + '、'.join(missing) if missing else ''))
+    digits = '零一二三四五六七八九十'
+    for name, text in [('口播', narration), ('副标题', str(scene.get('subtitle') or ''))]:
+        match = re.search(r'(\d+|[零一二三四五六七八九十])\s*个(?:新|术语)?词', text)
+        if match:
+            token = match[1]
+            count = int(token) if token.isdecimal() else digits.index(token)
+            parts.append(f'{name}声明 {count}')
+            mismatch |= count != len(vocabulary)
+    if mismatch:
+        return [f'第{num}段术语待人工复核（画面 {len(rows)} 行）：' + '，'.join(parts)]
+    return []
+
+
 def validate(spec):
     errs, warns = [], []
     if not COURSE:
@@ -376,9 +423,13 @@ def validate(spec):
     if not isinstance(terms, list) or not terms:
         errs.append('continuity.opening.new_terms 必须是非空列表（开场三段式③新词先解释）')
         terms = []
-    for t in terms:
+    terms_num = next((i for i, seg in enumerate(segs[:4], 1)
+                      if seg.get('opening') == 'terms'), '未标注')
+    for item_num, t in enumerate(terms, 1):
         if not isinstance(t, dict) or not str(t.get('term') or '').strip() or not str(t.get('explain') or '').strip():
-            errs.append(f'continuity.opening.new_terms 每项须含 term+explain: {t!r}')
+            errs.append(f'continuity.opening.new_terms 第{item_num}项（第{terms_num}段）须含 term+explain: {t!r}')
+        elif ''.join(str(t['term']).split()).casefold() == ''.join(str(t['explain']).split()).casefold():
+            errs.append(f"第{terms_num}段 new_terms 第{item_num}项占位解释与术语相同：{t['term']}")
     otagged = {}
     for s in segs[:4]:
         if s.get('opening'):
@@ -387,6 +438,7 @@ def validate(spec):
         if tag not in otagged:
             errs.append(f'开场三段式缺 opening: {tag} 段（{label}，须在前4段）')
     if 'terms' in otagged:
+        warns.extend(term_warnings(otagged['terms'], terms, terms_num))
         ttxt = str(otagged['terms'].get('narration') or '') + str(otagged['terms'].get('handout') or '')
         for t in terms:
             if isinstance(t, dict) and t.get('term') and str(t['term']) not in ttxt:
@@ -676,6 +728,45 @@ def cmd_build(spec, allow_legacy=False):
 
 
 # ---------- 渲染 / 抽帧 ----------
+def tail_offset(n):
+    if type(n) is not int or n <= 0:
+        raise ValueError(f'帧数必须为正整数，收到 {n!r}')
+    low, high = (92*n + 99)//100, 96*n//100
+    if low > high:
+        raise ValueError(f'无合规尾帧 n={n} L={low} U={high}')
+    return max(low, min(high, (94*n + 49)//100))
+
+
+def frame_plan(data):
+    plan, start = [], 0
+    for seg in data['segs']:
+        num, n = seg['num'], seg['frames']
+        try:
+            tail = tail_offset(n)
+        except ValueError as error:
+            raise ValueError(f'第{num}段 {error}') from error
+        for kind, offset in [('mid', n//2), ('tail', tail)]:
+            frame = start + offset
+            plan.append(dict(segment=num, kind=kind, frame=frame,
+                             time_ms=round(frame * 1000 / data['fps']),
+                             file=f'seg{num:02d}-{frame:05d}.png'))
+        start += n
+    if not plan:
+        raise ValueError('没有可抽帧的段落')
+    return plan
+
+
+def frame_index(data, root):
+    items = frame_plan(data)
+    for item in items:
+        path = root / item['file']
+        if path.is_symlink() or not path.stat().st_size:
+            raise ValueError(f'抽帧无效 {path.name}')
+        item['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+    version = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+    return dict(data_hash=version, frames=items)
+
+
 def cmd_render(spec, stills_only=False):
     out = ep_dir(spec)
     tpl_data_p = TEMPLATES / 'src' / 'data.json'
@@ -686,16 +777,19 @@ def cmd_render(spec, stills_only=False):
         raise SystemExit(f"templates 装配的是 {tpl_id}，与 spec {spec['episode']['id']} 不一致，拒绝渲染防串集；先对本集跑 build")
     if stills_only:
         data = json.loads((out / 'data.json').read_text(encoding='utf-8'))
+        try:
+            plan = frame_plan(data)
+        except ValueError as error:
+            raise SystemExit(str(error))
         frames_dir = out / 'frames'
         frames_dir.mkdir(exist_ok=True)
         for old_frame in frames_dir.glob('*.png'):
             old_frame.unlink()  # 清旧帧，防新旧混放误判验收
-        # 每段中点抽一帧
-        acc = 0
-        for s in data['segs']:
-            frame = acc + s['frames'] // 2
-            acc += s['frames']
-            dst = frames_dir / f"seg{s['num']:02d}-{frame:05d}.png"
+        index_path = frames_dir / 'index.json'
+        index_path.unlink(missing_ok=True)
+        for item in plan:
+            frame = item['frame']
+            dst = frames_dir / item['file']
             try:
                 r = run_timed(['npx', 'remotion', 'still', 'src/index.ts', 'Episode', str(dst),
                                f'--frame={frame}'], TIMEOUTS['stills'], cwd=TEMPLATES)
@@ -704,6 +798,7 @@ def cmd_render(spec, stills_only=False):
             if r.returncode != 0:
                 raise SystemExit(f'抽帧失败（exit {r.returncode}）: {dst.name}')
             print('抽帧', dst.name)
+        index_path.write_text(json.dumps(frame_index(data, frames_dir), indent=2), encoding='utf-8')
         if spec.get('cover'):
             cover_png = out / 'cover.png'
             r = run_timed(['npx', 'remotion', 'still', 'src/index.ts', 'Cover', str(cover_png),
@@ -778,7 +873,7 @@ def sandboxed_verify(seg):
         work = repo_join(v['workdir'], 'verify.workdir')
     except ValueError as e:
         return False, str(e), list(v.get('expect_contains', []))
-    tmp = ep_dir_cache / f"verify-seg{seg['num']:02d}"
+    tmp = (ACTIVE_OUTPUT or ep_dir_cache) / f"verify-seg{seg['num']:02d}"
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir(parents=True)
@@ -792,10 +887,12 @@ def sandboxed_verify(seg):
     cmd = [os.environ.get("RSI_SANDBOX","run-sandboxed"),
            '--input', str(work), '--input', str(driver),
            '--output', str(result), '--',
-           'bash', '-c', f'python3 {driver} > {result} 2>&1; true']
+           'bash', '-c', f'python3 {shlex.quote(str(driver))} > {shlex.quote(str(result))} 2>&1']
     try:
-        run_timed(cmd, TIMEOUTS['verify'], capture=True)
-    except TimeoutError as e:
+        run = run_timed(cmd, TIMEOUTS['verify'], capture=True)
+        if run.returncode != 0 or not result.is_file():
+            return False, '隔离执行失败或缺少输出', list(v.get('expect_contains', []))
+    except (OSError, TimeoutError) as e:
         return False, str(e), list(v.get('expect_contains', []))
     raw = b''
     if result.exists():
@@ -805,7 +902,7 @@ def sandboxed_verify(seg):
     out = raw[:VERIFY_OUTPUT_CAP].decode('utf-8', errors='replace')
     missing = [e for e in v.get('expect_contains', []) if e not in out]
     tail = out.strip()[-500:] + (f'\n[输出超过 {VERIFY_OUTPUT_CAP} 字节，已截断]' if truncated else '')
-    return (not missing), tail, missing
+    return (not missing and not truncated), tail, missing
 
 
 ep_dir_cache = RSI / 'episodes' / '_verify'
@@ -869,15 +966,37 @@ def loudness_check(mp4):
     return ok, f'综合响度 {integ:.2f} LUFS（门槛 -15±1）、真峰值 {peak:.2f} dBTP（门槛 ≤-1）'
 
 
-def cmd_qc(spec, realrun=True, spec_path=None):
+def cmd_qc(spec, realrun=True, spec_path=None, *, voice_reviews=None):
     checks = []  # (名称, 通过 True/False/跳过 None, 详情)
     errs, warns = validate(spec)
-    checks.append(('spec 校验', not errs, '; '.join(errs + warns) or '通过'))
+    checks.append(('spec 校验', not errs, '; '.join(errs) or '通过'))
     out = ep_dir(spec)
+    voice = spec.get('voice') or COURSE.get('voice')
+    exception = voice != COURSE.get('voice') and bool(COURSE.get('voice'))
+    if exception or (out/'voice.json').exists():
+        try:
+            declared = json.loads((out/'voice.json').read_text())
+            matches = declared == voice and spec_path and load_spec(spec_path) == spec
+            matches = matches and all(
+                (out/'audio'/f"seg{s['num']:02d}.hash").read_text().strip() == narration_hash(spec,s)
+                for s in spec['segments'])
+            checks.append(('音色与单集规格及逐段旁白哈希一致', bool(matches), str(declared)))
+        except (OSError, ValueError) as err:
+            checks.append(('音色核对', False, str(err)))
+    if exception:
+        # 由协调器审阅裁决后传入批准记录的摘要，绑定实际文件和本版规格。
+        digest = hashlib.sha256(Path(spec_path).read_bytes()).hexdigest() if spec_path else ''
+        reviews = voice_reviews or {}
+        approved = bool(digest) and set(reviews) == {'beginner', 'tech'} and all(
+            path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha
+            and digest in path.read_text() for path, sha in reviews.values())
+        detail = ('仅本集，规格 ' + digest + '，依据 ' +
+                  '、'.join(path.name for path, _ in reviews.values())) if approved else '缺少同版双评审批准记录'
+        checks.append(('课程默认音色例外审批', approved, detail))
     data_p = out / 'data.json'
     if not data_p.exists():
         checks.append(('build 产物', False, '缺 data.json，先跑 build'))
-        return report_qc(spec, checks)
+        return report_qc(spec, checks, warns)
     data = json.loads(data_p.read_text(encoding='utf-8'))
     repo, pub = effective_repo(spec), spec.get('publish') or {}
     handout_p = out / f"{spec['episode']['id']}-同步讲义.md"
@@ -944,6 +1063,14 @@ def cmd_qc(spec, realrun=True, spec_path=None):
         starts = {s['num']: ts_mmss(s['start_sec']) for s in data['segs']}
         missing_ts = [f"段{s['num']}" for s in spec['segments'] if starts[s['num']] not in handout_txt]
         checks.append(('讲义时间戳与成片对齐（同源生成，仅防产物漂移）', not missing_ts, '缺: ' + ','.join(missing_ts) if missing_ts else '逐段对齐'))
+        for seg in spec['segments']:
+            if seg.get('opening') == 'terms':
+                num = seg['num']
+                block = f"## {starts[num]} 段{num:02d} · {seg['title']}\n\n{seg['handout']}"
+                if seg.get('checkpoint'):
+                    block += f"\n\n✅ 检查点：{seg['checkpoint']}"
+                checks.append(('术语段标题、正文及检查点', block in handout_txt.split('\n## 留题')[0],
+                               f'段{num:02d} 逐字比对单集规格'))
     else:
         checks.append(('同步讲义', False, '缺失'))
     # 画面代码来源覆盖 100%（真检查：编剧手抄 scene.lines 可能抄错）：
@@ -1017,14 +1144,22 @@ def cmd_qc(spec, realrun=True, spec_path=None):
     else:
         checks.append(('成片规格 ffprobe', False, '无 mp4（未渲染或只抽帧验证）'))
         checks.append(('响度 -15±1 LUFS / 真峰值≤-1dBTP', None, '跳过：无 mp4，未测响度'))
-    frames = list((out / 'frames').glob('*.png')) if (out / 'frames').exists() else []
-    checks.append(('抽帧检查图', len(frames) >= len(spec['segments']),
-                   f'{len(frames)} 张（需人工/agent 看图查遮挡溢出）'))
-    return report_qc(spec, checks)
+    try:
+        root = out / 'frames'
+        index = json.loads((root / 'index.json').read_text(encoding='utf-8'))
+        built = json.loads((out / 'data.json').read_text(encoding='utf-8'))
+        valid = (len(built['segs']) == len(spec['segments']) and index == frame_index(built, root))
+        detail = '中点和尾帧索引匹配，仍需人工复核成片' if valid else '抽帧索引或图片与装配不匹配'
+    except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as error:
+        valid, detail = False, str(error)
+    checks.append(('抽帧检查图', valid, detail))
+    return report_qc(spec, checks, warns)
 
 
-def report_qc(spec, checks):
+def report_qc(spec, checks, warnings=()):
     lines = [f"# 质检报告 · {spec['episode']['id']}", '']
+    if warnings:
+        lines += ['## 配置提示（单列，不计入通过项）', ''] + ['- '+w for w in warnings] + ['', '## 检查项', '']
     for name, ok, detail in checks:
         mark = '✅' if ok else ('⏭' if ok is None else '❌')
         lines.append(f'- {mark} {name}：{detail}')
@@ -1039,7 +1174,7 @@ def report_qc(spec, checks):
     p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print('\n'.join(lines))
     print('报告:', p)
-    return 1 if failed else 0
+    return 1 if failed or skipped else 0
 
 
 def main():
@@ -1060,19 +1195,14 @@ def main():
             print('⚠', w)
         print('校验通过' if not errs else f'{len(errs)} 个错误')
         return 1 if errs else 0
-    if args.cmd == 'tts':
-        cmd_tts(spec, dry=args.dry_run, hash_only=args.hash_only)
-    elif args.cmd in ('build', 'render', 'stills', 'qc'):
-        with pipeline_lock():
-            if args.cmd == 'build':
-                cmd_build(spec, allow_legacy=args.allow_legacy)
-            elif args.cmd == 'render':
-                cmd_render(spec)
-            elif args.cmd == 'stills':
-                cmd_render(spec, stills_only=True)
-            else:
-                return cmd_qc(spec, realrun=not args.no_realrun, spec_path=args.spec)
-    return 0
+    if __package__:
+        from . import production
+    else:
+        import production
+    try:
+        return production.execute(sys.modules[__name__], args, spec)
+    except (OSError, KeyError, ValueError) as error:
+        ap.error(str(error))
 
 
 if __name__ == '__main__':

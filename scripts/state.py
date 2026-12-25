@@ -1,33 +1,14 @@
-#!/usr/bin/env python3
-"""RSI 状态机（P0-2）：课程13态 / 单集19态白名单迁移 + hash 绑定 + 审批失效矩阵。
-
-每集状态落 episodes/<id>/state.json（原子写 tmp+rename），迁移追加
-episodes/<id>/events.jsonl（只追加，不改写）。episodes.md 应由 state 生成，
-本工具不改 episodes.md。
-
-用法:
-  python3 state.py init --ep ep02-1 --state PRE_RENDER_REVIEW --inferred --basis "有spec无mp4"
-  python3 state.py init --ep ep01-1 --state PUBLISHED --bv BV1UNSbzKELK --published-at 2026-12-24
-  python3 state.py init --kind course --id my-course --state DEBATING
-  python3 state.py show --ep ep02-1        # 或 show --all
-  python3 state.py transition --ep ep02-1 --to READY_RENDER --actor coordinator --reason "渲染前验收通过"
-  python3 state.py transition --ep ep02-1 --to PUBLISHED --bv BVxxxx --actor publisher
-  python3 state.py invalidate --ep ep02-1 --change narration --actor writer --reason "改了段3旁白"
-  python3 state.py hash --ep ep02-1        # 只算当前 hash，不落盘
-
-失效矩阵（invalidate --change）:
-  narration|handout|code|demo|content  改内容 → SPEC_DRAFT，清渲染前/后/发布审批
-  publish|cover                        改发布文案/封面 → 只清发布审批，回到 AWAITING_PUBLISH_APPROVAL
-  template|voice|render                改模板/语音/渲染参数 → READY_RENDER，清渲染后/发布审批
-  commit|source                        改仓库 commit/源稿 → PRECHECKING，清全部审批
-已 PUBLISHED/RETRO_DONE 的集不允许 invalidate 回退（须新开版本集），直接报错。
-发布幂等：已 PUBLISHED 且 BV 相同再 transition PUBLISHED 为 no-op 成功；BV 不同报错。
-"""
-import argparse, datetime, hashlib, json, os, sys, tempfile
+"""RSI 状态机。迁移不签署审批，正式授权由 Muse 登记外部原始回执。"""
+import argparse, datetime, hashlib, json, sys, subprocess, uuid, copy
+import yaml
+if __package__:
+    from .ledger import Ledger, digest, identifier, inside, locked, manifest, require
+else:
+    from ledger import Ledger, digest, identifier, inside, locked, manifest, require
 from pathlib import Path
 
 RSI = Path(__file__).resolve().parent.parent
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 EPISODE_STATES = [
     'PLANNED', 'PRECHECKING', 'SPEC_DRAFT', 'SPEC_VALID', 'PRE_RENDER_REVIEW',
@@ -101,6 +82,11 @@ INVALIDATION = {
     'commit': ('PRECHECKING', ['pre_render', 'post_render', 'publish'], '改仓库 commit：全部审批失效，须重新预检'),
     'source': ('PRECHECKING', ['pre_render', 'post_render', 'publish'], '改源稿：全部审批失效，须重新预检'),
 }
+INVALIDATION['terms'] = INVALIDATION['content']
+INVALIDATION['upstream'] = INVALIDATION['source']
+for _key in ('publish','cover','template','voice','render'):
+    INVALIDATION[_key] = ('POST_REVIEW' if _key in ('publish','cover') else 'PRE_RENDER_REVIEW',
+                          ['pre_render','post_render','publish'], '新修订重新审批')
 # 失效回退只在已越过目标阶段时生效；未越过则保持当前状态（仍清审批）。
 _STAGE_ORDER = {s: i for i, s in enumerate(EPISODE_STATES[:16])}
 
@@ -117,47 +103,6 @@ def state_path(kind, ident, override=None):
     return RSI / 'episodes' / ident / 'state.json'
 
 
-def events_path(kind, ident, override=None):
-    p = state_path(kind, ident, override)
-    return p.parent / 'events.jsonl'
-
-
-def atomic_write_json(path, obj):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name + '.', suffix='.tmp')
-    try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            json.dump(obj, f, ensure_ascii=False, indent=2)
-            f.write('\n')
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, path)  # 同目录 rename，原子
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
-
-
-def append_event(kind, ident, event, override=None):
-    p = events_path(kind, ident, override)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps(event, ensure_ascii=False) + '\n')
-        f.flush()
-        os.fsync(f.fileno())
-    return p
-
-
-def load_state(kind, ident, override=None):
-    p = state_path(kind, ident, override)
-    if not p.exists():
-        raise SystemExit(f'❌ 无 state.json: {p}（先 init）')
-    return json.loads(p.read_text(encoding='utf-8')), p
-
-
-# ---------- hash 绑定 ----------
 def sha256_bytes(b):
     return 'sha256:' + hashlib.sha256(b).hexdigest()
 
@@ -263,30 +208,7 @@ def _ident(args):
     ident = args.ep if kind == 'episode' else args.id
     if not ident:
         raise SystemExit('❌ episode 须 --ep，course 须 --id')
-    return kind, ident
-
-
-def cmd_init(args):
-    kind, ident = _ident(args)
-    if args.state not in STATES[kind]:
-        raise SystemExit(f'❌ 非法{kind}状态 {args.state}，可选: {", ".join(STATES[kind])}')
-    if args.state == 'PUBLISHED' and not args.bv:
-        raise SystemExit('❌ init 到 PUBLISHED 必须 --bv')
-    p = state_path(kind, ident, args.state_file)
-    if p.exists() and not args.force:
-        raise SystemExit(f'❌ state.json 已存在: {p}（覆盖须 --force）')
-    st = _new_state(kind, ident, args.state, args)
-    atomic_write_json(p, st)
-    append_event(kind, ident, {'ts': now_iso(), 'event': 'init', 'kind': kind, 'id': ident,
-                               'from': None, 'to': args.state, 'actor': args.actor,
-                               'reason': args.reason or args.basis,
-                               'inferred': st['inference']['inferred'],
-                               'hashes': st['hashes'], 'bv': st['publish']['bv']},
-                 args.state_file)
-    print(f'✅ init {kind} {ident} = {args.state}'
-          f'{"（推断）" if st["inference"]["inferred"] else ""} → {p}')
-    print(json.dumps(st, ensure_ascii=False, indent=2))
-    return 0
+    return kind, identifier(ident)
 
 
 def cmd_show(args):
@@ -301,75 +223,180 @@ def cmd_show(args):
         print(f'共 {len(rows)} 集')
         return 0
     kind, ident = _ident(args)
-    st, _ = load_state(kind, ident, args.state_file)
+    st = journal(kind, ident, args.state_file).value
     print(json.dumps(st, ensure_ascii=False, indent=2))
     return 0
 
 
-def cmd_transition(args):
-    kind, ident = _ident(args)
-    st, p = load_state(kind, ident, args.state_file)
-    cur = st['state']
-    if args.to not in STATES[kind]:
-        raise SystemExit(f'❌ 非法{kind}状态 {args.to}，可选: {", ".join(STATES[kind])}')
-    # 发布幂等：同 BV 重复 PUBLISHED = no-op
-    if kind == 'episode' and cur == 'PUBLISHED' and args.to == 'PUBLISHED':
-        if args.bv and st['publish'].get('bv') and args.bv != st['publish']['bv']:
-            raise SystemExit(f"❌ {ident} 已发布 {st['publish']['bv']}，拒绝改 BV 为 {args.bv}（防重复投稿）")
-        print(f'✅ {ident} 已 PUBLISHED（{st["publish"].get("bv")}），幂等 no-op')
-        return 0
-    allowed = TRANSITIONS[kind].get(cur, [])
-    if args.to not in allowed:
-        raise SystemExit(f'❌ 非法迁移 {ident}: {cur} → {args.to}；{cur} 只允许 → '
-                         f'{", ".join(allowed) or "（终态，无出边）"}')
-    if args.to == 'PUBLISHED':
-        bv = args.bv or st['publish'].get('bv')
-        if not bv:
-            raise SystemExit('❌ 迁移到 PUBLISHED 必须 --bv')
-        st['publish']['bv'] = bv
-        st['publish']['published_at'] = args.published_at or st['publish'].get('published_at') or now_iso()
-        st['publish']['idempotency_key'] = f'{ident}:{bv}'
-    if kind == 'episode':
-        st['hashes'] = compute_hashes(ident)  # 迁移时绑定当前产物 hash
-    # 审批落点：进 READY_RENDER 记 pre_render，进 QC_PASS 记 post_render，进 PUBLISHING 记 publish
-    appr = {'READY_RENDER': 'pre_render', 'QC_PASS': 'post_render',
-            'PUBLISHING': 'publish'}.get(args.to)
-    if appr:
-        st['approvals'][appr] = {'at': now_iso(), 'by': args.actor,
-                                 'hashes': dict(st['hashes'])}
-    st['prev_state'], st['state'], st['updated_at'] = cur, args.to, now_iso()
-    st['inference'] = {'inferred': False, 'basis': None}  # 真实迁移后不再是推断
-    atomic_write_json(p, st)
-    append_event(kind, ident, {'ts': now_iso(), 'event': 'transition', 'kind': kind,
-                               'id': ident, 'from': cur, 'to': args.to,
-                               'actor': args.actor, 'reason': args.reason,
-                               'hashes': st['hashes'], 'bv': st['publish'].get('bv')},
-                 args.state_file)
-    print(f'✅ {ident}: {cur} → {args.to}')
-    return 0
+def inputs(kind, ident):
+    course = yaml.safe_load((RSI / 'course.yaml').read_text())
+    cid = identifier(course['course_id'])
+    if kind == 'course':
+        require(ident == cid, '课程不符')
+    base = {'course': cid, 'id': ident, 'kind': kind, 'config': digest(course),
+            'map': sha256_file(RSI / 'courses' / cid / 'map.json')}
+    if kind == 'course':
+        return base
+    spec, path = _load_spec(ident)
+    require(spec and spec['episode']['id'] == ident, '缺少对应脚本')
+    repo = (RSI / Path(course['repo_path']).expanduser()).resolve()
+    source = spec['episode']['source'].split(' §')[0]
+    template = RSI / 'templates'
+    files = [p.relative_to(template) for p in (template / 'src').rglob('*')
+             if p.is_file() and p.name != 'data.json']
+    files += ['package-lock.json', 'package.json', 'remotion.config.ts', 'tsconfig.json']
+    base.update(spec=sha256_file(path), source=sha256_file(inside(repo, source)),
+                repo=git_head(repo), project=git_head(RSI),
+                template=digest(manifest(template, files)),
+                upstream=sha256_file(RSI / 'episodes/continuity.md'),
+                content=digest({k:v for k,v in spec.items() if k not in ('publish','cover','voice','render')}),
+                media=digest([spec.get(k) for k in ('voice','render','cover')]))
+    return base
 
 
-def cmd_invalidate(args):
+def git_head(root):
+    if not (root / '.git').exists():
+        return None
+    return subprocess.check_output(['git', '-C', root, 'rev-parse', 'HEAD'], text=True).strip()
+
+
+def journal(kind, ident, override=None):
+    path = state_path(kind, identifier(ident), override)
+    if override:
+        path = inside(RSI, path.resolve().relative_to(RSI))
+        require(path.is_relative_to(RSI / '.rsi-tests') and path.suffix == '.json',
+                '测试状态限 .rsi-tests 下 JSON 文件')
+    else:
+        path = inside(RSI, path.relative_to(RSI))
+    return Ledger(path)
+
+
+def guard(st, kind, ident):
+    require(st and (st['kind'], st['id']) == (kind, ident), '未初始化或作用域不符')
+    if not st['test']:
+        require(st['path'] == str(state_path(kind,ident)), '非权威状态来源')
+    current = inputs(kind, ident)
+    require(st['baseline'] == current, '输入已变更，先 invalidate')
+    if kind == 'episode' and not st['test']:
+        cid = current['course']
+        parent = journal('course', cid).value
+        require(parent and parent['state'] == 'PRODUCING' and not parent['test'], '课程未授权或已冻结')
+        guard(parent, 'course', cid)
+        require(st['generation'] == parent['revision'], '课程代次已失效，请重新预检')
+        require(ident in permission(parent, 'map')['episodes'], '集号不在用户授权内')
+
+
+def binding(st, stage):
+    return dict(kind=st['kind'], id=st['id'], revision=st['revision'], stage=stage,
+                input_hash=digest(st['baseline']), generation=st['generation'])
+
+
+def permission(st, stage):
+    record = st['approvals'].get(stage)
+    require(record and all(record.get(k) == v for k,v in binding(st, stage).items())
+            and record.get('source') and record.get('actor') and not record.get('revoked'),
+            f'缺少同版 {stage} 审批')
+    return record
+
+
+def register(st, receipt):
+    stage = receipt['stage']
+    expected = {'map':'DEBATING', 'production':'SPEC_VALID', 'pre_render':'PRE_RENDER_REVIEW'}
+    require(expected.get(stage) == st['state'], '审批阶段错误')
+    require(all(receipt.get(k) == v for k,v in binding(st, stage).items()), '审批版本不符')
+    require(all(str(receipt.get(k) or '').strip() for k in ('actor','source','at','instance_id','executor','backend'))
+            and receipt.get('decision') == 'approve', '审批证据不全')
+    if stage == 'map':
+        require(st['baseline']['map'] and receipt['actor'] == 'user' and receipt['episodes'], '缺用户地图批准')
+    elif stage == 'production':
+        require(receipt['actor'] == 'user' and receipt['runtime'] == 'Muse', '单集生产须用户批准')
+    else:
+        require('stills' in st['steps'] and receipt['steps_hash'] == digest(st['steps']), '预审材料不符')
+        require(receipt['actor'] == 'reviewer', '须预审回执')
+    require(not st['approvals'].get(stage), '已审批，变更先撤销')
+    st['approvals'][stage] = receipt
+
+
+def advance(st, target):
+    cur, kind = st['state'], st['kind']
+    require(target in TRANSITIONS[kind][cur], f'非法迁移 {cur} → {target}')
+    require(target not in ('PUBLISHING','PUBLISHED','RENDERING','RENDERED','QC_PASS',
+                           'AWAITING_PUBLISH_APPROVAL'), '禁止手动迁移至受控状态')
+    if target in ('DESIGN_APPROVED','PRODUCING'):
+        permission(st, 'map')
+    if target == 'READY_RENDER':
+        permission(st, 'production')
+        permission(st, 'pre_render')
+    if target == 'PRE_RENDER_REVIEW':
+        permission(st, 'production')
+    st['prev_state'], st['state'] = cur, target
+
+
+def change_version(st, change):
+    kind, ident = st['kind'], st['id']
+    fresh, old = inputs(kind, ident), st['baseline']
+    if kind == 'course':
+        require(change == 'map' and st['state'] not in ('COMPLETED','RETRO_DONE','CANCELLED'), '课程仅支持 map 失效')
+        target = 'DESIGN_DRAFT' if st['state'] in ('PRODUCING','DESIGN_APPROVED') else st['state']
+    else:
+        target, _, _ = invalidation_for(change, st['state'])
+        changed = {k for k in fresh if old.get(k) != fresh[k]}
+        if changed & {'map','config','source','repo','project','upstream'}:
+            require(change in ('upstream','source','commit'), '须重新预检')
+        if 'content' in changed:
+            require(change not in ('publish','cover','template','voice','render'), '内容变更不可降级')
+        if changed & {'media','template'}:
+            require(change != 'publish', '媒体变更不可降级')
+        if not st['test']:
+            parent = journal('course', fresh['course']).value
+            require(parent and parent['state']=='PRODUCING', '请先重审课程地图')
+            if parent['revision'] != st['generation']:
+                target = 'PRECHECKING'
+            st['generation'] = parent['revision']
+        # 新修订无权自动沿用旧签字，先重新取得生产许可。
+        if target in ('PRE_RENDER_REVIEW','POST_REVIEW'):
+            target = 'SPEC_VALID'
+        st['hashes'] = compute_hashes(ident)
+    st.pop('frozen', None)
+    st.pop('review_requests', None)
+    st.update(revision=st['revision']+1, prev_state=st['state'], state=target,
+              baseline=fresh, approvals={}, steps={})
+
+
+def mutate(args):
     kind, ident = _ident(args)
-    if kind != 'episode':
-        raise SystemExit('❌ invalidate 只适用于单集')
-    st, p = load_state(kind, ident, args.state_file)
-    cur = st['state']
-    target, cleared, note = invalidation_for(args.change, cur)
-    for k in cleared:
-        st['approvals'][k] = None
-    st['hashes'] = compute_hashes(ident)
-    if args.change in ('narration', 'handout', 'code', 'demo', 'content', 'template', 'voice', 'render'):
-        st['hashes']['render'] = None  # 旧成片与新内容/模板不再绑定
-    st['prev_state'], st['state'], st['updated_at'] = cur, target, now_iso()
-    atomic_write_json(p, st)
-    append_event(kind, ident, {'ts': now_iso(), 'event': 'invalidate', 'kind': kind,
-                               'id': ident, 'from': cur, 'to': target,
-                               'change': args.change, 'cleared_approvals': cleared,
-                               'actor': args.actor, 'reason': args.reason or note,
-                               'hashes': st['hashes']}, args.state_file)
-    print(f'✅ {ident}: 改 {args.change} → {cur} → {target}；清审批 {cleared}；{note}')
-    return 0
+    log = journal(kind, ident, args.state_file)
+    action = vars(args).copy()
+    if args.cmd == 'approve':
+        action['receipt'] = json.loads(Path(args.receipt).read_text())
+    key = args.event_key or uuid.uuid4().hex
+    if key in log.events:
+        require(log.events[key]['action'] == action, '事件键冲突')
+        return log.events[key]['snapshot']
+    if args.cmd == 'init':
+        require(args.budget_used >= 0, '预算不可为负')
+        require(not log.value and not args.force and args.state == 'PLANNED', '只能首次初始化 PLANNED')
+        st = _new_state(kind, ident, args.state, args)
+        base = inputs(kind, ident)
+        generation = 1
+        if kind == 'episode' and not args.state_file:
+            parent = journal('course', base['course']).value
+            require(parent, '先初始化课程')
+            generation = parent['revision']
+        st.update(path=str(log.path), run_id=uuid.uuid4().hex, revision=1, generation=generation, baseline=base, steps={}, test=bool(args.state_file))
+    else:
+        st = copy.deepcopy(log.value)
+        require(st and (st['kind'],st['id']) == (kind,ident), '作用域不符')
+        if args.cmd == 'invalidate':
+            change_version(st, args.change)
+        else:
+            guard(st, kind, ident)
+            if args.cmd == 'approve':
+                register(st, action['receipt'])
+            else:
+                advance(st, args.to)
+    st['updated_at'] = now_iso()
+    return log.commit(key, action, st)
 
 
 def cmd_hash(args):
@@ -391,6 +418,7 @@ def main():
         sp.add_argument('--state-file', help='state.json 路径覆盖（测试用）')
         sp.add_argument('--actor', default='coordinator')
         sp.add_argument('--reason')
+        sp.add_argument('--event-key')
 
     i = sub.add_parser('init'); common(i)
     i.add_argument('--state', required=True)
@@ -412,9 +440,17 @@ def main():
 
     h = sub.add_parser('hash'); common(h)
 
+    a = sub.add_parser('approve')
+    common(a)
+    a.add_argument('--receipt', required=True)
     args = ap.parse_args()
-    return {'init': cmd_init, 'show': cmd_show, 'transition': cmd_transition,
-            'invalidate': cmd_invalidate, 'hash': cmd_hash}[args.cmd](args)
+    try:
+        with locked(RSI, 'rsi-state'):
+            if args.cmd in ('show','hash'):
+                return cmd_show(args) if args.cmd == 'show' else cmd_hash(args)
+            print(json.dumps(mutate(args), ensure_ascii=False, indent=2))
+    except (ValueError, OSError, KeyError) as exc:
+        ap.error(str(exc))
 
 
 if __name__ == '__main__':

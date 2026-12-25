@@ -1,0 +1,103 @@
+{
+  "ep00.yaml": {
+    "errors": [
+      "第未标注段 new_terms 第1项占位解释与术语相同：贯穿项目 Edualc 与实验台 TaskFlow",
+      "第未标注段 new_terms 第2项占位解释与术语相同：coding agent",
+      "第未标注段 new_terms 第4项占位解释与术语相同：start 跟做起点与 end 对照答案",
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep01-1.yaml": {
+    "errors": [],
+    "warnings": [
+      "第3段术语待人工复核（画面 4 行）：口播 5，画面 5，讲义 5，new_terms 4 缺 login，checkpoint 4 缺 login，口播声明 5，副标题声明 4"
+    ]
+  },
+  "ep01-2.yaml": {
+    "errors": [
+      "第未标注段 new_terms 第1项占位解释与术语相同：终端提示符与 Python 三个大于号",
+      "第未标注段 new_terms 第3项占位解释与术语相同：读程序输出逐行对照",
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep01-3.yaml": {
+    "errors": [
+      "第未标注段 new_terms 第1项占位解释与术语相同：离线替身调查入口",
+      "第未标注段 new_terms 第2项占位解释与术语相同：search.py 决定名单的 if 只查标题不查状态",
+      "第未标注段 new_terms 第3项占位解释与术语相同：只改一个变量的对照实验",
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep01-4.yaml": {
+    "errors": [
+      "第未标注段 new_terms 第1项占位解释与术语相同：标题匹配与状态待办是两道独立判断",
+      "第未标注段 new_terms 第2项占位解释与术语相同：换查询词缩小故障记录",
+      "第未标注段 new_terms 第3项占位解释与术语相同：识破去掉第一项的错误修法",
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep02-1.yaml": {
+    "errors": [
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep02-2.yaml": {
+    "errors": [
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep02-3.yaml": {
+    "errors": [
+      "第未标注段 new_terms 第4项占位解释与术语相同：正文位置 choices[0].message.content；工具请求本章不处理，下一章再说",
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep02-4.yaml": {
+    "errors": [
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep02-5.yaml": {
+    "errors": [
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  },
+  "ep04-1.yaml": {
+    "errors": [
+      "第未标注段 new_terms 第1项占位解释与术语相同：模型请求与本地执行的往返",
+      "第未标注段 new_terms 第2项占位解释与术语相同：append 与 extend 的区别",
+      "第未标注段 new_terms 第3项占位解释与术语相同：缺件报错必须停下",
+      "开场三段式缺 opening: where 段（我们在哪，须在前4段）",
+      "开场三段式缺 opening: todo 段（这集做什么，须在前4段）",
+      "开场三段式缺 opening: terms 段（新词先解释，须在前4段）"
+    ],
+    "warnings": []
+  }
+}

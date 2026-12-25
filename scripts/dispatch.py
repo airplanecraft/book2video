@@ -1,26 +1,12 @@
-#!/usr/bin/env python3
-"""独立性强制工具：按 roles/ 白名单生成 brief + 写 dispatch-log.md。
-
-协调者派活前必须先跑本工具生成 brief 文件，再把 brief 原文作为 subagent 任务；
-brief 只含固定模板字段（角色/集号/阶段/轮次/白名单输入路径/输出/约束），
-无自由文本入口，结构上禁止夹带编剧意图/重点提示/预期结论。
-
-用法:
-  python3 dispatch.py brief --role accept-student --ep ep02-1 --stage 渲染前 --round 1
-  python3 dispatch.py brief --role writer --ep ep02-1 --stage 生产 --round 1 --source <源稿路径>
-  python3 dispatch.py brief --role writer --ep ep02-1 --stage 生产 --risk high --budget-used 150k
-  python3 dispatch.py brief --role course-critic --ep ep02-1 --stage 论证 --round 2 --debate-scope chapter --budget-used 100k
-  python3 dispatch.py check --ep ep02-1   # 查 dispatch-log 四角度齐全性
-输出: episodes/<id>/briefs/<role>-r<轮次>.md + 追加 episodes/<id>/dispatch-log.md
-
-预算熔断（P0-3，超限拒绝生成 brief、exit 非 0）:
-  单集常规 routine 硬上限 200k token / 4 agent；高风险 high 400k / 8 agent。
-  论证角色 course-critic/course-architect 按轮次递减份额：整课 1.2M、章级 350k，
-  第1-5轮占 45/25/15/10/5%，>5 轮拒绝。--budget-used 为该集（论证为该论证）已用 token，
-  可写 150000 / 150k / 1.2M；--budget-estimate 为本 brief 预估，used+estimate 超限亦拒绝。
-  实际消耗完成后登记 episodes/token-ledger.csv。
-"""
-import argparse, datetime, sys
+"""Muse 派发准备、预算预占和回执登记。生成材料不启动会话。"""
+import argparse, shutil, copy, hashlib, json, re, sys, tempfile
+import yaml
+if __package__:
+    from . import state, acceptance
+    from .ledger import Ledger, digest, identifier, inside, locked, manifest, require
+else:
+    import state, acceptance
+    from ledger import Ledger, digest, identifier, inside, locked, manifest, require
 from pathlib import Path
 
 RSI = Path(__file__).resolve().parent.parent
@@ -62,6 +48,9 @@ WHITELIST = {
         ['episodes/{ep}/acceptance.md', 'episodes/{ep}/qc-report.md', 'lessons.md'],
         'lessons 增补（标状态去重）+ qc/validate 新规则与回归证据', '不改已发布内容；lessons 不重复编号'),
 }
+WHITELIST['tech-critic'] = WHITELIST['accept-tech']
+WHITELIST['beginner-critic'] = WHITELIST['accept-student']
+WHITELIST['final-acceptor'] = ('final-acceptor', [], '独立回执', '仅冻结包')
 ACCEPT_ROLES = ['accept-student', 'accept-lecturer', 'accept-tech', 'accept-video']
 
 # 预算熔断（P0-3）
@@ -133,48 +122,162 @@ def ep_dir(ep):
     return RSI / 'episodes' / ep
 
 
-def cmd_brief(args):
-    if args.role not in WHITELIST:
-        raise SystemExit(f'未知角色 {args.role}，可选: {", ".join(WHITELIST)}')
-    limit, round_cap, used, remaining, agent_cap = budget_for(args)  # 超限在此拒绝，不写任何文件
-    role_file, inputs, output, constraint = WHITELIST[args.role]
-    resolved = []
-    for x in inputs:
-        if '{source}' in x:
-            if not args.source:
-                raise SystemExit(f'{args.role} 白名单含源稿，必须 --source 指定路径')
-            x = x.replace('{source}', args.source)
-        resolved.append(x.replace('{ep}', args.ep))
-    brief = '\n'.join([
-        f'角色: {role_file}  集号: {args.ep}  阶段: {args.stage}  轮次: {args.round}',
-        '输入（白名单，清单外文件禁止查看）:',
-        *[f'- {x}' for x in resolved],
-        f'输出: {output.replace("{ep}", args.ep)}',
-        f'约束: {constraint}',
-        (f'预算: risk={args.risk} 上限={limit} 已用={used} 本轮上限={round_cap} 剩余={remaining}'
-         + (f' agent上限={agent_cap}' if agent_cap else
-            f' debate-scope={args.debate_scope or "course"} 份额={DEBATE_SHARES[args.round - 1]:.0%}')),
-        '计量: 完成后把实际 token 登记 episodes/token-ledger.csv（集/角色/轮次/token/时间）。',
-        '独立性: 你是全新独立 subagent；不继承生产者上下文；报告原文落盘，协调者只引用不改写。',
-        '',
-    ])
-    d = ep_dir(args.ep) / 'briefs'
-    d.mkdir(parents=True, exist_ok=True)
-    p = d / f'{args.role}-r{args.round}.md'
-    p.write_text(brief, encoding='utf-8')
-    log = ep_dir(args.ep) / 'dispatch-log.md'
-    now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
-    entry = (f'| {now} | {args.role} | {args.stage} | {args.round} | '
-             f'briefs/{p.name} | {"; ".join(resolved)} | '
-             f'{output.replace("{ep}", args.ep)} | {args.risk} | {limit} | {used} | '
-             f'{round_cap} | {remaining} |\n')
-    if not log.exists():
-        log.write_text(f'# 派发记录 · {args.ep}\n\n| 时间 | 角色 | 阶段 | 轮次 | brief | 输入清单 | 报告路径 | 风险 | 预算上限 | 已用 | 本轮上限 | 剩余 |\n'
-                       '|---|---|---|---|---|---|---|---|---|---|---|---|\n', encoding='utf-8')
-    with open(log, 'a', encoding='utf-8') as f:
-        f.write(entry)
-    print(brief)
-    print(f'brief 已生成: {p}\n派发已登记: {log}')
+def student_handout(spec):
+    """按字段重建，排除预期输出、代码引用、解答和完整脚本。"""
+    lines = [spec['episode']['title'], *spec['episode']['goals']]
+    for seg in spec['segments']:
+        lines.extend([seg['title'], seg['handout'], *(seg.get('terminal') or {}).get('commands', [])])
+    exercise = spec.get('exercise') or {}
+    lines.append(exercise.get('question',''))
+    text = '\n\n'.join(lines)
+    answer = exercise.get('answer')
+    require(not (answer and answer in text) and not re.search(r'/end\b|答案\s*[:：]|预期输出', text),
+            '学员材料疑似泄题，停止派发')
+    return text
+
+
+def reserve(log, request, risk, used=0):
+    key = identifier(request['request_id'])
+    records = copy.deepcopy((log.value or {}).get('requests', {}))
+    if key in records:
+        require(records[key]['request'] == request, 'request_id 不可覆盖')
+        return records[key]
+    cap, count = EPISODE_BUDGET[risk]
+    estimate = request['estimate']
+    require(type(estimate) is int and estimate > 0 and used >= 0, '须预占正整数额度')
+    require(len(records) < count, '派发次数超限')
+    for record in records.values():
+        result = record.get('result')
+        if result is not None:
+            require(result['tokens'] is not None, '实际用量缺测，保留预占并暂停派发')
+            require(result['tokens'] <= record['request']['estimate'], '实际超预占，暂停核账')
+            used += result['tokens']
+        else:
+            used += record['request']['estimate']
+        require(record['request']['instance_id'] != request['instance_id'], '须使用全新实例')
+    require(used + estimate <= cap, '预算超限')
+    records[key] = dict(request=request, reserved=estimate, at=state.now_iso(),
+                        forecast_remaining=cap-used-estimate)
+    log.commit('reserve:'+key, 'reserve', dict(requests=records))
+    return records[key]
+
+
+def settle(log, receipt):
+    records = copy.deepcopy(log.value['requests'])
+    key = identifier(receipt['request_id'])
+    entry = records[key]
+    request = entry['request']
+    for field in ('candidate_hash','material_hash','instance_id','role'):
+        require(request[field] == receipt[field], '回执不匹配 '+field)
+    require(all(receipt.get(k) for k in ('executor','backend','session_id','output_hash','log_path')),
+            '缺少实际执行信息')
+    tokens = receipt['tokens']
+    require(tokens is None or type(tokens) is int and tokens >= 0, '无效用量')
+    require(type(receipt.get('exit_code')) is int, '缺少退出码')
+    if entry.get('result'):
+        if entry['result'] == receipt:
+            return entry
+        require(entry['result']['tokens'] is None and tokens is not None and
+                dict(receipt, tokens=None) == entry['result'], '禁止覆盖回执')
+    entry.update(result=receipt, reserved=request['estimate'] if tokens is None else 0)
+    log.commit(('missing:' if tokens is None else 'settled:')+key, 'settle', dict(requests=records))
+    return entry
+
+
+def request_dir(st, key):
+    return inside(RSI, f'runs/{st["baseline"]["course"]}/{st["id"]}/{st["revision"]}/{st["run_id"]}/requests/{identifier(key)}')
+
+
+def dispatch(args):
+    ep = identifier(args.ep)
+    st = state.journal('episode', ep).value
+    log = Ledger(inside(RSI, f'episodes/{ep}/requests.json'))
+    if args.cmd == 'settle':
+        result = json.loads(Path(args.receipt).read_text())
+        req = log.value['requests'][identifier(result['request_id'])]['request']
+        require(req['revision'] == st['revision'], '历史修订须单独核账')
+        root = request_dir(st,req['request_id'])
+        require(set(p.name for p in root.iterdir()) == set(req['files']) and
+                digest(manifest(root,req['files'])) == req['material_hash'], '回签材料漂移')
+        return settle(log, result)
+    if args.cmd == 'query':
+        require(log.value, '无请求记录')
+        return log.value['requests'][identifier(args.request_id)]
+    state.guard(st, 'episode', ep)
+    require(not st['test'], '测试状态不得派发')
+    role = args.role
+    require(role in WHITELIST and role != 'publisher', '无权派发该角色')
+    spec, path = state._load_spec(ep)
+    if args.source:
+        course = yaml.safe_load((RSI/'course.yaml').read_text())
+        root = (RSI / Path(course['repo_path']).expanduser()).resolve()
+        source = inside(root, args.source)
+        require(args.source == spec['episode']['source'].split(' §')[0] and source.is_file(), '源稿不在清单')
+    if role in DEBATE_ROLES:
+        limit, cap, used, remaining, _ = budget_for(args)
+        return dict(status='预算试算，未派发',limit=limit,round_cap=cap,used=used,remaining=remaining)
+    require(parse_tokens(args.budget_used) == 0, '单集已用额度从权威事件读取')
+    require(args.risk == st['budget']['risk'], '风险级别与权威状态不一致')
+    require(args.round > 0, '轮次无效')
+    key = identifier(args.request_id)
+    instance = identifier(args.instance_id)
+    require(args.stage in ('P1','P2','P3','P4','P5','P6'), '阶段无效')
+    candidate = digest([state.binding(st, args.stage), st['steps']])
+    attachments = {}
+    if args.stage in ('P5','P6'):
+        require((args.stage=='P6') == (role=='final-acceptor'), '终审阶段与角色不匹配')
+        package = acceptance.frozen_root(st)
+        candidate = st['frozen']['candidate_hash']
+        if role == 'final-acceptor':
+            acceptance.reviews(st, (log.value or {}).get('requests',{}))
+            attachments = {name:package/name for name in st['frozen']['files']}
+        elif role in ('beginner-critic','tech-critic'):
+            attachments = {name:package/name for name in (ep+'.srt',ep+'.mp4','cover.png')}
+        else:
+            raise ValueError('冻结包角色不符')
+    if role in ('beginner-critic','accept-student'):
+        files = {'student.md':student_handout(spec),
+                 'narration.txt':'\n'.join(s['narration'] for s in spec['segments'])}
+        answer = (spec.get('exercise') or {}).get('answer')
+        require(not answer or answer not in files['narration.txt'], '口播含答案')
+    elif role == 'final-acceptor':
+        require(args.stage == 'P6' and 'frozen' in st, '无冻结包')
+        candidate = st['frozen']['candidate_hash']
+        files = {'manifest.json':json.dumps(st['frozen'], ensure_ascii=False)}
+    else:
+        _, inputs, _, _ = WHITELIST[role]
+        files = {}
+        for item in inputs:
+            if item == '{source}':
+                require(args.source, '缺少锁定源稿')
+                files['source.md'] = source.read_text()
+            elif item.startswith('specs/'):
+                files['spec.yaml'] = path.read_text()
+            elif item in ('lessons.md','SPEC.md','episodes/continuity.md'):
+                files[Path(item).name] = inside(RSI, item).read_text()
+        require(files, '角色材料尚未就绪')
+    material = {name:[len(text.encode()),hashlib.sha256(text.encode()).hexdigest()]
+                for name,text in files.items()}
+    if attachments:
+        material.update(manifest(package,attachments))
+    request = dict(request_id=key, role=role, instance_id=instance, stage=args.stage,
+                   round=args.round, candidate_hash=candidate, material_hash=digest(material),
+                   estimate=parse_tokens(args.budget_estimate), files=material, revision=st['revision'])
+    entry = reserve(log, request, args.risk, st['budget']['used_tokens'])
+    dest = request_dir(st,key)
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            bundle = Path(tmp)/'bundle'
+            bundle.mkdir()
+            for name, text in files.items():
+                (bundle/name).write_text(text)
+            for name, source_path in attachments.items():
+                shutil.copyfile(source_path,bundle/name)
+            bundle.rename(dest)
+    require({p.name for p in dest.iterdir()} == set(material) and manifest(dest, material) == material,
+            '派发包发生变化')
+    return dict(entry, path=str(dest), status='prepared', isolation='待 Muse 验证，禁止直接启动')
 
 
 def cmd_check(args):
@@ -211,8 +314,21 @@ def main():
                    help='论证角色专用：course=整课1.2M，chapter=章级350k（默认 course）')
     c = sub.add_parser('check')
     c.add_argument('--ep', required=True)
+    b.add_argument('--request-id', required=True)
+    b.add_argument('--instance-id', required=True)
+    for name in ('settle','query'):
+        command = sub.add_parser(name)
+        command.add_argument('--ep', required=True)
+        command.add_argument('--receipt' if name=='settle' else '--request-id', required=True)
     args = ap.parse_args()
-    return cmd_brief(args) if args.cmd == 'brief' else cmd_check(args)
+    try:
+        identifier(args.ep)
+        if args.cmd == 'check':
+            return cmd_check(args)
+        with locked(RSI, 'rsi-state'):
+            print(json.dumps(dispatch(args), ensure_ascii=False, indent=2))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        ap.error(str(error))
 
 
 if __name__ == '__main__':

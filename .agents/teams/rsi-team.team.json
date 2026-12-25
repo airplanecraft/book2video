@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "rsi-team",
+  "goal": "讨论RSI框架下一步优化：把书+代码仓库做成B站视频课程的系统。只讨论出优先级排序的行动清单，不改代码、不投稿。",
+  "mode": "team",
+  "lead": {
+    "agent": "codex"
+  },
+  "roles": [
+    {
+      "name": "beginner-critic",
+      "agent": "antigravity",
+      "folders": [],
+      "instructions": "初学者critic。画像：初学者+刚毕业大学生，会一点Python、没做过agent。站在小白观众角度挑毛病：开场是否先人话讲场景、新词是否即时解释、步骤能否跟做、哪里会卡住或想关视频。只讨论，不改代码、不投稿。"
+    },
+    {
+      "name": "scriptwriter",
+      "agent": "dsh",
+      "folders": [],
+      "instructions": "编剧。负责视频叙事与口播结构：开场先人话讲场景再报章节、新词即时解释、这集做什么列表、承前启后不跳跃、时长控制。评估导读重做与1.3/1.4的脚本工时。只讨论，不改代码、不投稿。",
+      "surface": "chat"
+    },
+    {
+      "name": "tech-critic",
+      "agent": "claude",
+      "folders": [],
+      "instructions": "技术critic（Claude走GLM后端）。从技术正确性、RSI框架与流水线风险角度挑毛病：仓库五处必带、讲重点不逐行、验收与工时估计是否靠谱、投稿与重做的技术风险。只讨论，不改代码、不投稿。"
+    }
+  ],
+  "candidates": [],
+  "language": "zh"
+}
