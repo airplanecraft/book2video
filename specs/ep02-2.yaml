@@ -24,11 +24,20 @@ repo:
   url: https://github.com/airplanecraft/education-edualc.git
   chapter_dir: taskflow-source/ch02
 publish:
-  title: "《从零构建编程智能体》2.2 把追问排在答复后面"
-  description: "role 是谁说的、content 是说了什么。亲手补 build_messages，用 inspect 看清 system、首问、示例答复、追问四条顺序。代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（跟做起点）与 taskflow-source/ch02/end（对照答案）。"
-  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集只补 build_messages，检查时别只数四条角色，还要看第二条 content 是不是你刚输入的首问原文。"
+  title: 《从零构建编程智能体》2.2 把追问排在答复后面
+  description: role 是谁说的、content 是说了什么。亲手补 build_messages，用 inspect 看清 system、首问、示例答复、追问四条顺序。代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（跟做起点）与 taskflow-source/ch02/end（对照答案）。
+  tags:
+  - 编程智能体
+  - coding agent
+  - AI Agent
+  - Python
+  - Claude Code
+  - DeepSeek
+  - 编程入门
+  - 人工智能
+  pinned_comment: 【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集只补 build_messages，检查时别只数四条角色，还要看第二条 content 是不是你刚输入的首问原文。
 continuity:
+  project_state: Edualc 会排消息了：build_messages 把 system 规则与首问排成消息列表，但消息还没送出去
   prev_hook: 2.1 结尾留的问题——终端能问能答，但传下去的只是一句裸字符串，模型收到的却是带 role 的消息列表；且 reply 对不同问题都回同一句、还没看问题。2.1 预告本集补 build_messages，把追问排在答复后面，看「其中」靠什么成立。本集开场即回收此钩子。
   prereq:
   - 已跟完 2.1：start/edualc/chat.py 中 reply、dialogue 已补好并保存，本集在其上累积、不回改
@@ -42,6 +51,12 @@ continuity:
   - 静默错误：question 加引号不报错但问题没进列表，检查要看第二条 content 原文、不只数条数
   - 重开就忘：列表随 Python 进程结束而消失，程序不会自己记对话，历史每次都要重新排进列表交出去
   next_hook: 本集列表组好了却还没寄出去，聊天程序仍回固定答复。2.3《发出第一问，把返回的正文取出来》——怎么把这份列表装进请求字典、发出第一问，再把返回的正文取出来？
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 第2章 2.2
+  headline: 把追问排在答复后
+  subtitle: 四条消息的顺序
+  focus: messages
 segments:
 - num: 1
   title: 开场钩子
@@ -66,7 +81,7 @@ segments:
     - title: inspect 看四条顺序
       detail: 再重开一次，旧列表消失
     footer: 站在能看到 lab.py 和 edualc/ 的那一层再敲
-  handout: '路径映射：书中 `ch02/start` = 仓库 `taskflow-source/ch02/start`（克隆地址见讲义头部）。所有命令都在能同时看到 `lab.py` 和 `edualc/` 的那层运行，进子目录会找不到 `lab.py`。上一集补的 `reply`、`dialogue` 保留；其实 `inspect` 只依赖本集的 `build_messages`，但代码按集累积，请按顺序跟做，不要跳集。'
+  handout: 路径映射：书中 `ch02/start` = 仓库 `taskflow-source/ch02/start`（克隆地址见讲义头部）。所有命令都在能同时看到 `lab.py` 和 `edualc/` 的那层运行，进子目录会找不到 `lab.py`。上一集补的 `reply`、`dialogue` 保留；其实 `inspect` 只依赖本集的 `build_messages`，但代码按集累积，请按顺序跟做，不要跳集。
   checkpoint: 当前目录能同时看到 lab.py 和 edualc 文件夹。
 - num: 3
   title: 角色与正文
@@ -78,15 +93,15 @@ segments:
     rows:
     - tag: system
       label: 定规则
-      detail: 'role=system · content=这次对话的规则'
+      detail: role=system · content=这次对话的规则
       color: purple
     - tag: user
       label: 提问题
-      detail: 'role=user · content=你问的那句话'
+      detail: role=user · content=你问的那句话
       color: blue
     - tag: assistant
       label: 先前发言
-      detail: 'role=assistant · content=助手之前的答复'
+      detail: role=assistant · content=助手之前的答复
       color: green
     - tag: 注意
       label: 署名≠认证
@@ -119,12 +134,14 @@ segments:
     notes:
     - 中括号装多条消息（有顺序）· 大括号装一条消息
     - 只替换 build_messages 空壳，导入、入口、其他空壳不动
-  handout: '暂停跟敲：打开自己 `start/edualc/chat.py`，用下方清单 2.2 替换 `build_messages` 的空壳（原第 10–11 行）。文件头 import、底部入口、其余空壳（make_payload/read_reply 及上一集已补的函数）都不要动。system 英文句 `Explain TaskFlow search in one short sentence.` 必须逐字照抄，改一字后面几集回放就会对不上。完整代码见下方仓库原文，敲完保存。'
+  handout: 暂停跟敲：打开自己 `start/edualc/chat.py`，用下方清单 2.2 替换 `build_messages` 的空壳（原第 10–11 行）。文件头 import、底部入口、其余空壳（make_payload/read_reply 及上一集已补的函数）都不要动。system 英文句 `Explain TaskFlow search in one short sentence.` 必须逐字照抄，改一字后面几集回放就会对不上。完整代码见下方仓库原文，敲完保存。
   mode: script
   checkpoint: build_messages 已替换并保存，system 句逐字无误，其他函数未动。
   code_ref:
     path: taskflow-source/ch02/end/edualc/chat.py
-    lines: [10, 17]
+    lines:
+    - 10
+    - 17
 - num: 5
   title: 引号陷阱
   narration: 这一行有个不报错的坑：question 不能加引号。它是变量，装着你输入的话；写成 "question" 就变成固定单词。程序照样打印四条，只是第二条正文变成单词 question，问题没进去。反过来，system 那句是写死的规则，本来就该带引号。所以检查时不能只数角色有四条，必须看第二条 content，是不是你输入的首问原文。
@@ -144,8 +161,7 @@ segments:
       subtitle: 不报错，照样打印四条：
       boxTitle: '"content": "question"'
       boxText: 第二条正文变成固定单词 question，你的问题没进去。只数角色数不出来。
-      footer: '检查点：看第二条 content 原文
-        不只数四条角色'
+      footer: 检查点：看第二条 content 原文 不只数四条角色
   handout: '`question` 是变量，不能加引号；写成 `"question"` 不报错、照样打印四条，但第二条 content 变成固定单词 `question`（静默错误）。system 句是写死的规则，反而必须带引号。检查时看第二条 content 是否为你输入的首问原文，不能只数角色。'
   checkpoint: '代码里是 "content": question，没有给 question 加引号。'
 - num: 6
@@ -180,43 +196,64 @@ segments:
       c: text
     - t: '  },'
       c: muted
-  handout: '在 start 根目录运行 `python lab.py inspect`。First question 原样输入 `T1 Login timeout is done. T2 Login button is open. Both match login. Why?`（为下一集回放铺垫），Follow-up 输入「其中哪项还要做？」。打印列表的前两条应为 system 规则句与 user 首问原文。画面输出为隔离真跑记录的前半段。'
+  handout: 在 start 根目录运行 `python lab.py inspect`。First question 原样输入 `T1 Login timeout is done. T2 Login button is open. Both match login. Why?`（为下一集回放铺垫），Follow-up 输入「其中哪项还要做？」。打印列表的前两条应为 system 规则句与 user 首问原文。画面输出为隔离真跑记录的前半段。
   mode: script
   checkpoint: 前两条是 system 规则句、user 首问原文，第二条 content 不是单词 question。
   terminal:
     commands:
     - python lab.py inspect
-    expected_output: 'system 规则句 + user 首问原文（共四条，见下一段）'
+    expected_output: 'system 规则句 + user 首问原文（共四条，见下一段） / Explain TaskFlow search in one short sentence. / Local example reply. / 其中哪项还要做？ / roles = [''system'', ''user'', ''assistant'', ''user''] / second_content_ok = True / "content": "question"'
   verify:
     workdir: taskflow-source/ch02
-    python: |
-      import json,os,pathlib,re,shutil,subprocess,sys,tempfile
+    python: 'import json,os,pathlib,re,shutil,subprocess,sys,tempfile
+
       STAGE="s2"
+
       root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+
       tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+
       chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+
       def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+
       def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+
       fr,fd=region(steps,"fixed").split("\n\n\n")
+
       chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+
       if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+
       (tmp/"edualc/chat.py").write_text(chat)
+
       inp="T1 Login timeout is done. T2 Login button is open. Both match login. Why?\n其中哪项还要做？\n"
+
       r=subprocess.run([sys.executable,"lab.py","inspect"],cwd=tmp,input=inp,capture_output=True,text=True)
+
       print(r.stdout); print(r.stderr)
+
       msgs=json.loads(r.stdout[r.stdout.index("["):])
+
       print("roles =",[m["role"] for m in msgs])
+
       print("second_content_ok =",msgs[1]["content"]=="T1 Login timeout is done. T2 Login button is open. Both match login. Why?")
-      bad=(tmp/"edualc/chat.py").read_text().replace('"content": question','"content": "question"')
+
+      bad=(tmp/"edualc/chat.py").read_text().replace(''"content": question'',''"content": "question"'')
+
       (tmp/"edualc/chat.py").write_text(bad)
+
       r2=subprocess.run([sys.executable,"lab.py","inspect"],cwd=tmp,input=inp,capture_output=True,text=True)
+
       print(r2.stdout); print(r2.stderr)
+
+      '
     expect_contains:
-    - 'Explain TaskFlow search in one short sentence.'
-    - 'Local example reply.'
-    - '其中哪项还要做？'
-    - "roles = ['system', 'user', 'assistant', 'user']"
-    - 'second_content_ok = True'
+    - Explain TaskFlow search in one short sentence.
+    - Local example reply.
+    - 其中哪项还要做？
+    - roles = ['system', 'user', 'assistant', 'user']
+    - second_content_ok = True
     - '"content": "question"'
 - num: 7
   title: 后两条消息
@@ -247,7 +284,7 @@ segments:
       c: yellow
     - t: '# 本次运行不调用 dialogue、不联网'
       c: blue
-  handout: '后两条：assistant 的 `Local example reply.` 是 `lab.py inspect` 人工塞入的教学样本，不是模型答复；inspect 不调用 dialogue/reply、不联网。第四条 user 是追问。不要把这句示例文字写死进自己的代码，后面自查会专门抓它。'
+  handout: 后两条：assistant 的 `Local example reply.` 是 `lab.py inspect` 人工塞入的教学样本，不是模型答复；inspect 不调用 dialogue/reply、不联网。第四条 user 是追问。不要把这句示例文字写死进自己的代码，后面自查会专门抓它。
   mode: script
   checkpoint: 四条角色依次为 system、user、assistant、user，且知道第三条是人工样本。
 - num: 8
@@ -260,20 +297,20 @@ segments:
     rows:
     - tag: '1'
       label: 规则
-      detail: 'system · build_messages 组装'
+      detail: system · build_messages 组装
       color: purple
     - tag: '2'
       label: 首问
-      detail: 'user · build_messages 组装，正文是变量'
+      detail: user · build_messages 组装，正文是变量
       color: blue
     - tag: '3'
       label: 示例答
-      detail: 'assistant · inspect append 的人工样本'
+      detail: assistant · inspect append 的人工样本
       color: orange
       emphasis: true
     - tag: '4'
       label: 追问
-      detail: 'user · inspect append，排在答复后面'
+      detail: user · inspect append，排在答复后面
       color: green
     footer: 数四条查形状，还要查正文与顺序
   handout: '`build_messages` 只组前两条（system+user）；`inspect` 用 `append` 依次把示例首答、追问接到列表末尾，变成四条。删掉首问，任务编号消失（示例首答里也没有编号），「其中」失去指代；删掉首答，指代仍在首问，但对话缺答复、追问无从接续。检查要同时看条数、每条正文和顺序。'
@@ -298,36 +335,52 @@ segments:
       c: yellow
     - t: '# 进程结束，列表就没了：程序不会自己记对话'
       c: orange
-  handout: '再跑一次 `python lab.py inspect`，换自己的两项任务（画面用自拟的 T8/T9 示例），追问仍写「其中哪项还要做？」。新列表只有这次输入，上一轮内容不在：列表随上一个 Python 进程结束而消失，终端旧文字只是屏幕记录，新进程没有获得。想让下一问知道前文，每次都要把历史重新排进列表。'
+  handout: 再跑一次 `python lab.py inspect`，换自己的两项任务（画面用自拟的 T8/T9 示例），追问仍写「其中哪项还要做？」。新列表只有这次输入，上一轮内容不在：列表随上一个 Python 进程结束而消失，终端旧文字只是屏幕记录，新进程没有获得。想让下一问知道前文，每次都要把历史重新排进列表。
   mode: script
   checkpoint: 第二次列表里没有上一轮的任务编号，只有这次输入。
   terminal:
     commands:
     - python lab.py inspect
-    expected_output: '只有第二次输入的四条，上一轮内容不在'
+    expected_output: 只有第二次输入的四条，上一轮内容不在 / T8 Backup is done. / old_first_in_second = False / new_first_in_second = True
   verify:
     workdir: taskflow-source/ch02
-    python: |
-      import os,pathlib,re,shutil,subprocess,sys,tempfile
+    python: 'import os,pathlib,re,shutil,subprocess,sys,tempfile
+
       STAGE="s2"
+
       root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
+
       tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
+
       chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
+
       def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
+
       def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
+
       fr,fd=region(steps,"fixed").split("\n\n\n")
+
       chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
+
       if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
+
       (tmp/"edualc/chat.py").write_text(chat)
+
       a=subprocess.run([sys.executable,"lab.py","inspect"],cwd=tmp,input="T1 Login timeout is done. T2 Login button is open. Both match login. Why?\n其中哪项还要做？\n",capture_output=True,text=True)
+
       b=subprocess.run([sys.executable,"lab.py","inspect"],cwd=tmp,input="T8 Backup is done. T9 Backup button is open. Both match backup. Why?\n其中哪项还要做？\n",capture_output=True,text=True)
+
       print(a.stdout); print(b.stdout); print(a.stderr); print(b.stderr)
+
       print("old_first_in_second =","T1 Login timeout" in b.stdout)
+
       print("new_first_in_second =","T8 Backup" in b.stdout)
+
+      '
     expect_contains:
-    - 'T8 Backup is done.'
-    - 'old_first_in_second = False'
-    - 'new_first_in_second = True'
+    - T8 Backup is done.
+    - old_first_in_second = False
+    - new_first_in_second = True
 - num: 10
   title: 还没接通
   narration: 说清边界：本集结束时，python -m edualc.chat 仍只回固定答复，因为 dialogue 还没改，不是你写坏了。inspect 只是打印准备交出的材料，无模型参与。lab.py test 现在别跑，要等代码补齐。下一集把列表装进请求字典，取回返回正文。
@@ -338,7 +391,7 @@ segments:
     rows:
     - tag: 现在
       label: 固定答复
-      detail: 'dialogue 未改，chat 仍回上一集那句'
+      detail: dialogue 未改，chat 仍回上一集那句
       color: orange
     - tag: inspect
       label: 只看材料
@@ -354,7 +407,7 @@ segments:
       color: green
       emphasis: true
     footer: 本集成果：build_messages 组出前两条
-  handout: '本集结束时 `python -m edualc.chat` 仍是上一集的固定答复（dialogue 未改），不是写坏了；下一集才接通。`inspect` 只打印准备交出的材料，无模型参与。`python lab.py test` 现在不要跑，代码补齐前必然失败，它是后面集的验收。'
+  handout: 本集结束时 `python -m edualc.chat` 仍是上一集的固定答复（dialogue 未改），不是写坏了；下一集才接通。`inspect` 只打印准备交出的材料，无模型参与。`python lab.py test` 现在不要跑，代码补齐前必然失败，它是后面集的验收。
   checkpoint: 知道现在 chat 仍是固定答复、test 还不能跑，都属预期。
 - num: 11
   title: 留题思考
@@ -392,5 +445,5 @@ segments:
   handout: 小结三句见画面。列表还躺在本机没寄出去；下一集 2.3 发出第一问，把返回的正文取出来。
 exercise:
   question: 换自己的两项任务运行 python lab.py inspect，追问只写「其中哪项还要做？」。第一，删掉四条中的哪一条，「其中」就失去指代？第二，把示例首答（assistant）和追问（user）的顺序对调，这份材料还说得通吗？为什么？
-  answer: '第一，删掉首问（第二条 user），「其中」才失去指代：任务编号和状态只出现在首问里，示例首答 Local example reply. 里也没有编号，删掉首问后材料里再没有一句话给出两项任务，追问无从指向。删掉首答（第三条 assistant）则不同：「其中」仍能指首问里的两项任务，指代还在，缺的是答复——对话不完整，追问无从接续。第二，说不通：追问排在答复前面，等于还没看到答复就先追问，顺序与真实对话不符，接收方会把追问理解成发生在答复之前。追问必须排在答复后面，这正是本集标题的意思。'
+  answer: 第一，删掉首问（第二条 user），「其中」才失去指代：任务编号和状态只出现在首问里，示例首答 Local example reply. 里也没有编号，删掉首问后材料里再没有一句话给出两项任务，追问无从指向。删掉首答（第三条 assistant）则不同：「其中」仍能指首问里的两项任务，指代还在，缺的是答复——对话不完整，追问无从接续。第二，说不通：追问排在答复前面，等于还没看到答复就先追问，顺序与真实对话不符，接收方会把追问理解成发生在答复之前。追问必须排在答复后面，这正是本集标题的意思。
 next_episode: 2.3 发出第一问，把返回的正文取出来

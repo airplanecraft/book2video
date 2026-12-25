@@ -434,6 +434,7 @@ exercise:
   answer: 多出 4 条：1 条 assistant 请求 + 3 条 tool 回单（extend 逐条追加）。
 next_episode: 4.2 给每次请求记一轮
 continuity:
+  project_state: 试点集：Edualc 已能请求读文件并拿到回单，本集把回单送回模型形成循环（正式顺序在第3章之后）
   prev_hook: 试点集（非正式播出顺序）：第3章留下的工具回单要送回模型
   new_concepts: [模型请求与本地执行的往返, append 与 extend 的区别, 缺件报错必须停下]
   prereq: [第3章的工具调用与回单概念（试点跳章，正式生产时按台账补齐前置）]

@@ -12,18 +12,19 @@ episode:
   - 回放跑通两轮并跑 lab.py test，核对第二份请求的四条消息与首答实际值
   - 分清列表别名、浅拷贝与逐条新建字典，并算清 55 是差、123 是和
 continuity:
-    prereq:
-    - 已跟完 2.1–2.3：自己 start 里 build_messages、make_payload、read_reply、reply 前四个函数已补完，dialogue 仍是只问一轮的三行版
-    - 能在能看到 lab.py 与 edualc/ 的 start 根目录运行命令；全新克隆的 start 五个函数都是空壳，不能直接跑
-    - 知道首份请求只有 system 规则与 user 首问两条，首答正文由 read_reply 取出；本集回放不联网、不需要密钥
-    prev_hook: 承接 2.3《发出第一问，把返回的正文取出来》：上一集结尾 dialogue 只有三行，发出第一问、打印首答就结束，首答没有被存下来带走。本集开场回收这一点——追问只写「其中哪一项 / those」时，指代必须靠把首答原文按顺序追加回同一消息列表，模型不会自己记住上一轮。
-    new_concepts:
-    - 多轮对话历史：第二份请求 = system 规则 + user 首问 + assistant 首答原文 + user 追问，按说话先后 append
-    - assistant 角色消息与变量交接：首答存进 first 再原样追加，写死示例文字是形状对、交接错
-    - 指代靠历史、证据在请求本身：答对不能证明历史被带过去，划掉首问首答后 those 落空
-    - 列表别名、list() 浅拷贝（新列表、旧字典）与逐条新建字典留底的区别
-    - 输入用量账：55 是两轮输入之差、123 是两次实际输入之和，首答回送又占输入的一部分
-    next_hook: 2.5《模型能说出本机文件名吗？》——本集证明历史是我们亲手写进请求才存在的；反过来，没写进请求的东西，模型那边有没有？下一集切回你补过的 start，做 name-a / name-b 对照实验，只看待发请求里到底有什么。先猜：文件名从没写进请求，它能说出来吗？
+  project_state: Edualc 能带历史追问：dialogue 完整版把首答原文追加回消息列表，第二问指代成立
+  prereq:
+  - 已跟完 2.1–2.3：自己 start 里 build_messages、make_payload、read_reply、reply 前四个函数已补完，dialogue 仍是只问一轮的三行版
+  - 能在能看到 lab.py 与 edualc/ 的 start 根目录运行命令；全新克隆的 start 五个函数都是空壳，不能直接跑
+  - 知道首份请求只有 system 规则与 user 首问两条，首答正文由 read_reply 取出；本集回放不联网、不需要密钥
+  prev_hook: 承接 2.3《发出第一问，把返回的正文取出来》：上一集结尾 dialogue 只有三行，发出第一问、打印首答就结束，首答没有被存下来带走。本集开场回收这一点——追问只写「其中哪一项 / those」时，指代必须靠把首答原文按顺序追加回同一消息列表，模型不会自己记住上一轮。
+  new_concepts:
+  - 多轮对话历史：第二份请求 = system 规则 + user 首问 + assistant 首答原文 + user 追问，按说话先后 append
+  - assistant 角色消息与变量交接：首答存进 first 再原样追加，写死示例文字是形状对、交接错
+  - 指代靠历史、证据在请求本身：答对不能证明历史被带过去，划掉首问首答后 those 落空
+  - 列表别名、list() 浅拷贝（新列表、旧字典）与逐条新建字典留底的区别
+  - 输入用量账：55 是两轮输入之差、123 是两次实际输入之和，首答回送又占输入的一部分
+  next_hook: 2.5《模型能说出本机文件名吗？》——本集证明历史是我们亲手写进请求才存在的；反过来，没写进请求的东西，模型那边有没有？下一集切回你补过的 start，做 name-a / name-b 对照实验，只看待发请求里到底有什么。先猜：文件名从没写进请求，它能说出来吗？
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -37,10 +38,24 @@ repo:
   url: https://github.com/airplanecraft/education-edualc.git
   chapter_dir: taskflow-source/ch02
 publish:
-  title: "《从零构建编程智能体》2.4 把第一答带去问第二次"
-  description: "补完 dialogue 完整版：首答存进 first、原样追加再追问，回放两轮加 lab.py test 自查，再看列表别名与浅拷贝，算清输入 55 是差、123 是和。代码仓库 education-edualc，本章 taskflow-source/ch02。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（起点）与 taskflow-source/ch02/end（对照）。"
-  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是你逐集补代码的跟做起点、end 是对照答案。本集两句回放问句必须逐字输入，卡住先对同步讲义的检查点。"
+  title: 《从零构建编程智能体》2.4 把第一答带去问第二次
+  description: 补完 dialogue 完整版：首答存进 first、原样追加再追问，回放两轮加 lab.py test 自查，再看列表别名与浅拷贝，算清输入 55 是差、123 是和。代码仓库 education-edualc，本章 taskflow-source/ch02。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（起点）与 taskflow-source/ch02/end（对照）。
+  tags:
+  - 编程智能体
+  - coding agent
+  - AI Agent
+  - Python
+  - Claude Code
+  - DeepSeek
+  - 编程入门
+  - 人工智能
+  pinned_comment: 【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是你逐集补代码的跟做起点、end 是对照答案。本集两句回放问句必须逐字输入，卡住先对同步讲义的检查点。
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 第2章 2.4
+  headline: 把第一答带去再问
+  subtitle: 两次请求并排看
+  focus: 追问
 segments:
 - num: 1
   title: 开场钩子
@@ -96,7 +111,9 @@ segments:
   checkpoint: dialogue 为六行版，assistant 追加行里写的是变量 first，不是示例文字。
   code_ref:
     path: taskflow-source/ch02/end/edualc/chat.py
-    lines: [48, 56]
+    lines:
+    - 48
+    - 56
 - num: 4
   title: 第二份请求四条
   narration: 第二次请求四条：system 规则、user 首问、assistant 首答、user 追问。顺序就是说话先后，append 错一位，「其中」可能指错。看时机：第一次调用只有前两条，首答回来追加第三条，输入追问才有第四条。检查点查两样：四角色顺序，assistant 条是不是首答全文。
@@ -144,7 +161,7 @@ segments:
       c: blue
     - t: 'Input: 34  Output: 42  Total: 76'
       c: blue
-    - t: 'Both tasks match "login" because …shared keywords/tags, not on task status…'
+    - t: Both tasks match "login" because …shared keywords/tags, not on task status…
       c: green
     - t: 'Follow-up: Which of those belongs in my open list?'
       cmd: true
@@ -155,11 +172,11 @@ segments:
       c: blue
     - t: 'Input: 89  Output: 29  Total: 118'
       c: blue
-    - t: "T2 (Login button) — it's open. T1 is done, so it belongs in your completed list, not your open list."
+    - t: T2 (Login button) — it's open. T1 is done, so it belongs in your completed list, not your open list.
       c: green
     - t: '# replay 读本地存档不联网；Recorded request 画面截断'
       c: yellow
-  handout: '在自己的 start 目录运行 `python -m edualc.chat --replay`，依次逐字输入两句（先等首答与 Follow-up 提示出现再输第二句）：`T1 Login timeout is done. T2 Login button is open. Both match login. Why?` 与 `Which of those belongs in my open list?`。首答全文：Both tasks match "login" because the search matches on shared keywords/tags, not on task status — so T1 (timeout) and T2 (button) both surface despite being different work items. 核对第二条 Recorded request：从追问往前最近一条 assistant 消息应与首答逐字相同，再往前是含 T1、T2 的首问。注意：回放由 console 自己组装比对，只用 make_payload 与 read_reply，不经过你新写的 reply 与网关；reply 的验证靠下一段自查。本集起只用 --replay（或自愿 --live），裸跑无参数会报 Offline 错误，是预期行为。画面 Recorded request 为截断显示，终端里是完整 JSON。'
+  handout: 在自己的 start 目录运行 `python -m edualc.chat --replay`，依次逐字输入两句（先等首答与 Follow-up 提示出现再输第二句）：`T1 Login timeout is done. T2 Login button is open. Both match login. Why?` 与 `Which of those belongs in my open list?`。首答全文：Both tasks match "login" because the search matches on shared keywords/tags, not on task status — so T1 (timeout) and T2 (button) both surface despite being different work items. 核对第二条 Recorded request：从追问往前最近一条 assistant 消息应与首答逐字相同，再往前是含 T1、T2 的首问。注意：回放由 console 自己组装比对，只用 make_payload 与 read_reply，不经过你新写的 reply 与网关；reply 的验证靠下一段自查。本集起只用 --replay（或自愿 --live），裸跑无参数会报 Offline 错误，是预期行为。画面 Recorded request 为截断显示，终端里是完整 JSON。
   mode: replay
   checkpoint: '两轮用量依次为 Input: 34 与 Input: 89，第二答选出 T2；第二份请求 assistant 条等于首答全文。'
   terminal:
@@ -167,30 +184,11 @@ segments:
     - python -m edualc.chat --replay
     - T1 Login timeout is done. T2 Login button is open. Both match login. Why?
     - Which of those belongs in my open list?
-    expected_output: 'Input: 34  Output: 42  Total: 76 / Input: 89  Output: 29  Total: 118'
+    expected_output: 'Input: 34  Output: 42  Total: 76 / Input: 89  Output: 29  Total: 118 / Which of those belongs in my open list? / T2 (Login button)'
   verify:
     workdir: taskflow-source/ch02
-    python: |
-      import os,pathlib,re,shutil,subprocess,sys,tempfile
-      STAGE="s4"
-      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
-      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
-      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
-      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
-      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
-      fr,fd=region(steps,"fixed").split("\n\n\n")
-      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
-      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
-      if STAGE>="s3":
-          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
-              chat=repl(chat,name,region(endchat,reg))
-          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
-      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
-      (tmp/"edualc/chat.py").write_text(chat)
-      r=subprocess.run([sys.executable,"-m","edualc.chat","--replay"],cwd=tmp,
-          input="T1 Login timeout is done. T2 Login button is open. Both match login. Why?\nWhich of those belongs in my open list?\n",
-          capture_output=True,text=True)
-      print(r.stdout); print(r.stderr)
+    python: "import os,pathlib,re,shutil,subprocess,sys,tempfile\nSTAGE=\"s4\"\nroot=pathlib.Path(os.getcwd()); start=root/\"start\"; end=root/\"end\"\ntmp=pathlib.Path(tempfile.mkdtemp())/\"w\"; shutil.copytree(start,tmp)\nchat=(tmp/\"edualc/chat.py\").read_text(); endchat=(end/\"edualc/chat.py\").read_text(); steps=(end/\"steps.py\").read_text()\ndef region(t,n): return re.search(rf\"# region: {n}\\n(.*?)# endregion\",t,re.S).group(1).rstrip()\ndef repl(t,name,new): return re.sub(rf\"def {name}\\(.*?(?=\\n\\n\\n(?:def |if __name__))\",lambda m:new,t,count=1,flags=re.S)\nfr,fd=region(steps,\"fixed\").split(\"\\n\\n\\n\")\nchat=repl(chat,\"reply\",fr); chat=repl(chat,\"dialogue\",fd)\nif STAGE>=\"s2\": chat=repl(chat,\"build_messages\",region(endchat,\"messages\"))\nif STAGE>=\"s3\":\n    for name,reg in [(\"make_payload\",\"payload\"),(\"read_reply\",\"parse\"),(\"reply\",\"reply\")]:\n        chat=repl(chat,name,region(endchat,reg))\n    chat=chat.replace(\"print(ask([question]))\",\"\
+      print(ask(build_messages(question)))\")\nif STAGE>=\"s4\": chat=repl(chat,\"dialogue\",region(endchat,\"dialogue\"))\n(tmp/\"edualc/chat.py\").write_text(chat)\nr=subprocess.run([sys.executable,\"-m\",\"edualc.chat\",\"--replay\"],cwd=tmp,\n    input=\"T1 Login timeout is done. T2 Login button is open. Both match login. Why?\\nWhich of those belongs in my open list?\\n\",\n    capture_output=True,text=True)\nprint(r.stdout); print(r.stderr)\n"
     expect_contains:
     - 'Input: 34  Output: 42  Total: 76'
     - 'Input: 89  Output: 29  Total: 118'
@@ -244,35 +242,17 @@ segments:
       c: yellow
     - t: '# 数消息只验形状，核对首答实际值才验交接'
       c: blue
-  handout: '在自己的 start 目录运行 `python lab.py test`。它用 mock 网关在本机返回教学正文 reply-1、reply-2（不是模型答复），记录两次组装的请求，断言第二份等于第一份加上 assistant 的 reply-1 与 user 的 next，并顺带检查 read_reply 的错误处理。输入被 mock，所以不打印 First question 提示符。若 assistant 追加处写死了 Local example reply.，条数仍是四条但这里会失败。注意时序：本集之前 dialogue 只有一轮时跑 test 必失败，它是本集的验收，不要提前当检查点。'
+  handout: 在自己的 start 目录运行 `python lab.py test`。它用 mock 网关在本机返回教学正文 reply-1、reply-2（不是模型答复），记录两次组装的请求，断言第二份等于第一份加上 assistant 的 reply-1 与 user 的 next，并顺带检查 read_reply 的错误处理。输入被 mock，所以不打印 First question 提示符。若 assistant 追加处写死了 Local example reply.，条数仍是四条但这里会失败。注意时序：本集之前 dialogue 只有一轮时跑 test 必失败，它是本集的验收，不要提前当检查点。
   mode: script
   checkpoint: '输出三行：reply-1、reply-2、PASS: two requests, actual first reply, and error handling.'
   terminal:
     commands:
     - python lab.py test
-    expected_output: 'PASS: two requests, actual first reply, and error handling.'
+    expected_output: 'PASS: two requests, actual first reply, and error handling. / reply-1 / reply-2'
   verify:
     workdir: taskflow-source/ch02
-    python: |
-      import os,pathlib,re,shutil,subprocess,sys,tempfile
-      STAGE="s4"
-      root=pathlib.Path(os.getcwd()); start=root/"start"; end=root/"end"
-      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
-      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
-      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
-      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
-      fr,fd=region(steps,"fixed").split("\n\n\n")
-      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
-      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
-      if STAGE>="s3":
-          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
-              chat=repl(chat,name,region(endchat,reg))
-          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
-      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
-      (tmp/"edualc/chat.py").write_text(chat)
-      r=subprocess.run([sys.executable,"lab.py","test"],cwd=tmp,
-          capture_output=True,text=True)
-      print(r.stdout); print(r.stderr)
+    python: "import os,pathlib,re,shutil,subprocess,sys,tempfile\nSTAGE=\"s4\"\nroot=pathlib.Path(os.getcwd()); start=root/\"start\"; end=root/\"end\"\ntmp=pathlib.Path(tempfile.mkdtemp())/\"w\"; shutil.copytree(start,tmp)\nchat=(tmp/\"edualc/chat.py\").read_text(); endchat=(end/\"edualc/chat.py\").read_text(); steps=(end/\"steps.py\").read_text()\ndef region(t,n): return re.search(rf\"# region: {n}\\n(.*?)# endregion\",t,re.S).group(1).rstrip()\ndef repl(t,name,new): return re.sub(rf\"def {name}\\(.*?(?=\\n\\n\\n(?:def |if __name__))\",lambda m:new,t,count=1,flags=re.S)\nfr,fd=region(steps,\"fixed\").split(\"\\n\\n\\n\")\nchat=repl(chat,\"reply\",fr); chat=repl(chat,\"dialogue\",fd)\nif STAGE>=\"s2\": chat=repl(chat,\"build_messages\",region(endchat,\"messages\"))\nif STAGE>=\"s3\":\n    for name,reg in [(\"make_payload\",\"payload\"),(\"read_reply\",\"parse\"),(\"reply\",\"reply\")]:\n        chat=repl(chat,name,region(endchat,reg))\n    chat=chat.replace(\"print(ask([question]))\",\"\
+      print(ask(build_messages(question)))\")\nif STAGE>=\"s4\": chat=repl(chat,\"dialogue\",region(endchat,\"dialogue\"))\n(tmp/\"edualc/chat.py\").write_text(chat)\nr=subprocess.run([sys.executable,\"lab.py\",\"test\"],cwd=tmp,\n    capture_output=True,text=True)\nprint(r.stdout); print(r.stderr)\n"
     expect_contains:
     - reply-1
     - reply-2
@@ -326,13 +306,19 @@ segments:
     expected_output: 4 4
   verify:
     workdir: taskflow-source/ch02/end
-    python: |
-      from edualc.chat import build_messages
+    python: 'from edualc.chat import build_messages
+
       thread = build_messages("Is X1 open?")
+
       first = thread
+
       thread.append({"role": "assistant", "content": "Unknown."})
+
       thread.append({"role": "user", "content": "What about X2?"})
+
       print(len(first), len(thread))
+
+      '
     expect_contains:
     - 4 4
 - num: 9
@@ -362,7 +348,7 @@ segments:
       c: green
     - t: '# list 拿新纸抄已有两条，追加只进 thread'
       c: blue
-  handout: '起始状态要重建：重新运行 `thread = build_messages("Is X1 open?")` 回到两条，再把 `first = thread` 那一行换成 `first = list(thread)`，之后追加原来的两条。先预测哪边少两条，结果 `2 4`。list 新建外层列表并抄入已有两条，末尾追加只影响 thread。只关心「追问有没有过早送出、后来加了几条」时够用；但它只复制外层，下一段看内层字典。'
+  handout: 起始状态要重建：重新运行 `thread = build_messages("Is X1 open?")` 回到两条，再把 `first = thread` 那一行换成 `first = list(thread)`，之后追加原来的两条。先预测哪边少两条，结果 `2 4`。list 新建外层列表并抄入已有两条，末尾追加只影响 thread。只关心「追问有没有过早送出、后来加了几条」时够用；但它只复制外层，下一段看内层字典。
   mode: script
   checkpoint: 重建后 print(len(first), len(thread)) 输出 2 4。
   terminal:
@@ -375,13 +361,19 @@ segments:
     expected_output: 2 4
   verify:
     workdir: taskflow-source/ch02/end
-    python: |
-      from edualc.chat import build_messages
+    python: 'from edualc.chat import build_messages
+
       thread = build_messages("Is X1 open?")
+
       first = list(thread)
+
       thread.append({"role": "assistant", "content": "Unknown."})
+
       thread.append({"role": "user", "content": "What about X2?"})
+
       print(len(first), len(thread))
+
+      '
     expect_contains:
     - 2 4
 - num: 10
@@ -408,19 +400,26 @@ segments:
   checkpoint: print(first[1]["content"]) 输出 Was X1 closed?，并能说清浅拷贝新在哪、旧在哪。
   terminal:
     commands:
-    - 'thread[1]["content"] = "Was X1 closed?"'
+    - thread[1]["content"] = "Was X1 closed?"
     - print(first[1]["content"])
     expected_output: Was X1 closed?
   verify:
     workdir: taskflow-source/ch02/end
-    python: |
-      from edualc.chat import build_messages
+    python: 'from edualc.chat import build_messages
+
       thread = build_messages("Is X1 open?")
+
       first = list(thread)
+
       thread.append({"role": "assistant", "content": "Unknown."})
+
       thread.append({"role": "user", "content": "What about X2?"})
+
       thread[1]["content"] = "Was X1 closed?"
+
       print(first[1]["content"])
+
+      '
     expect_contains:
     - Was X1 closed?
 - num: 11
@@ -458,24 +457,34 @@ segments:
   terminal:
     commands:
     - 'saved = [{"role": m["role"], "content": m["content"]} for m in thread]'
-    - 'thread[1]["content"] = "Is X3 open?"'
+    - thread[1]["content"] = "Is X3 open?"
     - print(saved[1]["content"])
-    - 'print(thread[1]["content"])'
+    - print(thread[1]["content"])
     - exit()
     expected_output: Was X1 closed? / Is X3 open?
   verify:
     workdir: taskflow-source/ch02/end
-    python: |
-      from edualc.chat import build_messages
+    python: 'from edualc.chat import build_messages
+
       thread = build_messages("Is X1 open?")
+
       first = list(thread)
+
       thread.append({"role": "assistant", "content": "Unknown."})
+
       thread.append({"role": "user", "content": "What about X2?"})
+
       thread[1]["content"] = "Was X1 closed?"
+
       saved = [{"role": m["role"], "content": m["content"]} for m in thread]
+
       thread[1]["content"] = "Is X3 open?"
+
       print(saved[1]["content"])
+
       print(thread[1]["content"])
+
+      '
     expect_contains:
     - Was X1 closed?
     - Is X3 open?

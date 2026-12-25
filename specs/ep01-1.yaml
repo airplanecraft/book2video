@@ -25,9 +25,15 @@ repo:
   chapter_dir: taskflow-source/ch01
 publish:
   title: "《从零构建编程智能体》1.1 为什么已经关闭的 Login timeout 还在待办里？"
-  description: "三张任务卡纸面推演，分清只问症状与拿本机证据。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  description: "三张任务卡纸面推演，分清只问症状与拿本机证据。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep01-1.md，完整代码、检查点、留题答案都在里面。"
   tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep01-1.md，先打开讲义再跟敲。"
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 第1章 1.1
+  headline: 已关闭为何还在待办
+  subtitle: Login timeout之谜
+  focus: T1 done
 segments:
 - num: 1
   title: 开场钩子
@@ -62,17 +68,22 @@ segments:
     fontSize: 42
     lines:
     - t: '编号   标题              状态'
+      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
       c: muted
     - t: 'T1     Login timeout     done（已完成）'
+      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
       c: red
       note: ← 标题有 login
     - t: 'T2     Login button      open（待办）'
+      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
       c: green
       note: ← 标题也有 login
     - t: 'T3     Export report     open（待办）'
+      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
       note: ← 标题没有 login
     - t: ''
     - t: '# 两个区别：标题含不含 login，状态是不是 done'
+      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
       c: yellow
     notes:
     - T1、T2 标题都含 login；只有 T1 是已完成 done
@@ -300,6 +311,7 @@ exercise:
   answer: 只留 T3（Export report，open）。T1、T2 标题里没有 export，文字匹配不成立，与状态无关；T3 标题含 export 且仍待办，两条都满足。注意这只能说明 export 这个例子没暴露问题，不能证明状态筛选是对的——login 的例子里 T1 已完成却仍入选，问题还在。
 next_episode: 1.2 在自己的电脑上搜一次 login
 continuity:
+  project_state: Edualc 还不存在：先在实验台 TaskFlow 发现已关闭的 Login timeout 还在待办名单，学会只问症状与拿本机证据的区别
   prev_hook: 导读预告的问题：已关闭的 Login timeout 为什么还在待办名单里
   new_concepts: [搜索约定两条件（标题匹配+状态待办）, 编程助手/工具/替身模型, 只问症状与拿本机证据的区别]
   prereq: [导读的环境与仓库克隆, 知道 start/end 是什么]

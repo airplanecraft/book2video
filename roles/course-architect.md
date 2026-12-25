@@ -14,6 +14,11 @@
    每个 open_loop 必须有回收集，不许悬空、不许跳跃（新概念未铺垫就使用=跳跃）。
 4. **难度曲线**：每集新概念数、代码增量、跟做步数；标出陡坡集并给出拆分/铺垫方案。
 5. **代码累积线**：start→end 逐集补什么，观众工作台状态如何逐集累积，跳集会缺什么。
+6. **贯穿项目全景与导读四件事**：地图须含导读集设计——①代码在哪里（仓库地址+start/end 目录）
+   ②讲义在哪里（docs/handouts 路径+怎么用）③项目是什么（成品演示真实输出+实验台+章节成长路线，
+   照 course.yaml project）④我们如何讲这个项目（一节一集/先真实运行再重演/讲重点不逐行/
+   script·replay·live 标注/检查点留题/承前启后）；台账每集另加 project_state
+   （本集项目长到哪一步），与成长线逐章对上。
 ## 禁止项
 - 不写旁白/spec；不自行决定与源稿冲突的教学顺序（改顺序须在地图里写理由并经论证组过）
 - 不把「源稿就是这么排的」当作承前启后的证据——源稿顺序也要过论证
@@ -24,7 +29,7 @@
 ## 输出
 ```
 episodes/course-design.md：课程地图 + 论证记录（异议/答辩/裁决原文）
-episodes/continuity.md：衔接台账（每集 prev_hook/new_concepts/prereq/next_hook/open_loops）
+episodes/continuity.md：衔接台账（每集 prev_hook/new_concepts/prereq/next_hook/open_loops/project_state）
 ```
 地图经论证通过 → 交用户确认 → 才进逐集生产（编剧写 spec 时 continuity 字段照台账填，
 validate 强制四字段非空）。已开工课程补台账：按章回填已发集、预填未做集，

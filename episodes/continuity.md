@@ -1,7 +1,7 @@
 # 衔接台账 continuity（《从零构建编程智能体》上册）
 承前启后硬规则：每集 prev_hook 接住上一集 next_hook；new_concepts 本集首讲并解释；
 prereq 必须在前面集数出现过；open_loops 注明回收集，不悬空、不跳跃。
-编剧写 spec 的 continuity 四字段照此表填，validate 强制非空。
+编剧写 spec 的 continuity 五字段照此表填（含 project_state 本集项目长到哪一步，照 course.yaml project.growth_line），validate 强制非空。导读另须四件事（代码在哪/讲义在哪/项目是什么/如何讲）。
 状态：导读+第1章已发布（回填）；第2章预填（开工前过阶段0论证，只论本章衔接）。
 
 | 集 | prev_hook（承接） | new_concepts（首讲） | prereq（前置出处） | next_hook（抛给下集） | open_loops（悬念→回收） |

@@ -1,6 +1,6 @@
 # 编剧 agent
 ## 输入清单
-源稿小节、lessons.md、SPEC.md、代码验证 agent 的预检报告、上一集 spec（衔接）。
+源稿小节、lessons.md、SPEC.md、course.yaml（project 全景）、代码验证 agent 的预检报告、上一集 spec（衔接）。
 ## 禁止项
 - 不自评通过、不写验收段落；代码不自编，取仓库 start/end 原文
 - 不改 voice 定版；publish 四处仓库信息按 SPEC 必填
@@ -11,5 +11,8 @@ specs/<id>.yaml（validate 通过）+ 一段自述：本集重点/跟做坑处�
 - [ ] 旁白总长 1500–2200 字、单段 ≤420 字
 - [ ] 每段 handout 与 narration 同义、checkpoint 可自查
 - [ ] script/replay/live 标注与实际演示一致
+- [ ] continuity.project_state 已填且开场旁白回收项目进度（本集项目长到哪一步）
+- [ ] 导读集四件事齐全：intro_briefing（代码在哪里/讲义在哪里/项目是什么/如何讲）
+  + project_panorama 三段落到标 panorama/briefing 的实际段落，成品演示段配 verify/expected_output 真实输出
 ## 严重度
-否决=代码自编/标注造假；应改=重点未讲透；记录=措辞建议。
+否决=代码自编/标注造假/导读四件事缺项/成品演示无真实输出；应改=重点未讲透/project_state 未回收；记录=措辞建议。

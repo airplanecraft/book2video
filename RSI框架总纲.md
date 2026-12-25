@@ -63,20 +63,24 @@
 - **语言**：源稿语言、代码语言/版本、中文源稿有无；无中文稿的翻译改写量估计。
 - **代码路线**：每章演示是 script（离线脚本）/ replay（录制回放）/ live（真实调用）哪种；离线路线能否全程跟完、要不要付费账号/密钥/特殊硬件。
 - **离线可跑性**：隔离环境（`<sandbox-runner>`，只读、无网络）真跑 tests 与代表性演示，输出与源稿比对；空壳函数、原样问句、目录要求等跟做坑初查。
+- **贯穿项目识别（硬规则，2026-12-25）**：勘察必须识别贯穿全书的项目——要造的成品、
+  实验台（成品干活的真实小项目）、成品最终能力、为什么选这个项目、章节成长线，
+  填入 course.yaml `project` 五字段（name/testbed/final_capabilities/why_this_project/
+  growth_line），validate 查必填；识别不出（纯知识点拼盘）明示并升级用户，不许编。
 - **风险清单**：账号/后端标注边界、密钥入画风险、硬件依赖、版权/导流合规、与既有课程的重复或前置关系。
 产出 `scout-report.md`（每课目录下），是阶段1 架构师的输入；勘察结论与仓库事实冲突时以真跑证据为准。
 
 ### 阶段1 课程设计论证（roles/course-architect.md + course-critic.md）
 课程整体与子章节必须**承前启后、不能跳跃**；书的章节顺序不等于视频教学顺序，源稿顺序也要过论证。
-- **架构师**读勘察报告+仓库全貌，出**课程地图**（分集清单/标题钩子/预估时长/演示形式）+ **衔接台账 continuity.md**（每集 prev_hook / new_concepts / prereq / next_hook / open_loops）+ 钩子链 + 难度曲线 + 代码累积线。落盘 `course-design.md` + `continuity.md`。
-- **论证组三方**独立提异议：学员路径（零基础走查概念跳跃）、讲师（教学顺序/钩子回收）、技术专家（概念依赖/代码累积一致性）。首轮互不看对方意见；架构师逐条答辩修订；**≤5 轮**，无否决级异议提前结束，后续轮次只查未消异议+修订引入的新问题；5 轮后否决未消升级用户，不带病开工。
+- **架构师**读勘察报告+仓库全貌，出**课程地图**（分集清单/标题钩子/预估时长/演示形式）+ **衔接台账 continuity.md**（每集 prev_hook / new_concepts / prereq / next_hook / open_loops / project_state 本集项目长到哪一步）+ 钩子链 + 难度曲线 + 代码累积线 + **导读四件事设计**（①代码在哪里：仓库地址+start/end 目录 ②讲义在哪里：docs/handouts 路径+怎么用 ③项目是什么：成品演示真实输出+实验台+章节成长路线 ④我们如何讲这个项目：一节一集/先真实运行再重演/讲重点不逐行/script·replay·live 标注/检查点留题/承前启后）。落盘 `course-design.md` + `continuity.md`。
+- **论证组三方**独立提异议：学员路径（零基础走查概念跳跃+导读四问能答）、讲师（教学顺序/钩子回收/项目全景讲清）、技术专家（概念依赖/代码累积一致性/成品演示真跑属实）。导读四件事缺任一或项目全景讲不清 = P0。首轮互不看对方意见；架构师逐条答辩修订；**≤5 轮**，无否决级异议提前结束，后续轮次只查未消异议+修订引入的新问题；5 轮后否决未消升级用户，不带病开工。
 - 异议/答辩/裁决原文落盘 course-design.md，协调者不改写。
 - **确认门1**：地图经用户确认后才进逐集生产。已开工课程按章补台账，新章开工前只论本章与前后章衔接，不重论已发集。
 
 ### 阶段2 逐集生产（roles/code-verifier.md + writer.md + scripts/rsi.py）
 一份 spec（YAML）是唯一源头，旁白/字幕/视频/讲义/投稿文案全部由它生成，改一处全部重生成。
 1. **代码验证预检**：diff start/end、隔离真跑、独立推导预期输出、列跟做坑与 verify（不看编剧 expected 后再定预期）。
-2. **编剧写 spec**：读源稿小节+lessons+预检报告+衔接台账，写旁白/画面/讲义/检查点/continuity 四字段/repo+publish；代码取仓库原文不自编；讲重点解释重点，支撑代码讲作用，完整代码进讲义。
+2. **编剧写 spec**：读源稿小节+lessons+预检报告+衔接台账+course.yaml project，写旁白/画面/讲义/检查点/continuity 五字段（含 project_state，开场回收项目进度）/repo+publish；导读集另写 intro_briefing 四件事+project_panorama 三段并落到标 briefing/panorama 的实际段落，成品演示段配 verify/expected_output 真实输出；代码取仓库原文不自编；讲重点解释重点，支撑代码讲作用，完整代码进讲义。
 3. **流水线**：`validate → tts → build → stills`（抽帧看图查遮挡/溢出）。build/stills/render/qc 内置文件锁防串集，render 前校验集号，音频哈希防改旁白忘配音。
 
 ### 阶段3 两段验收（roles/accept-*.md，P0-7 验收分级）
@@ -122,7 +126,8 @@
 | 字幕 | 烧录进画面 + 同步 `.srt` 文件；旁白按 。？！； 分句对齐 |
 | 讲义 | 与视频同步的 Markdown：完整可复制代码（仓库原文）+ 检查点 + 留题答案（答案只进讲义不进画面） |
 | 仓库五处必带 | 讲义头部（clone 地址+本章 start/end 路径）/ 视频底部常驻 footer / summary 尾卡大字（仓库+`docs/handouts/<ep>.md`）/ 简介完整 clone 地址+本章目录+讲义直达链接 / 置顶评论完整地址+本章目录+讲义直达链接；validate/qc 自动查，缺一不过 |
-| 衔接四字段 | spec 必填 continuity：prev_hook / new_concepts / prereq / next_hook，照台账填，validate 查非空；开场回收上集钩子，结尾抛下集问题 |
+| 衔接五字段 | spec 必填 continuity：prev_hook / new_concepts / prereq / next_hook / project_state（本集贯穿项目长到哪一步），照台账填，validate 查非空；开场回收上集钩子与项目进度，结尾抛下集问题 |
+| 导读四件事+项目全景 | 导读集必填 intro_briefing 四件事（①代码在哪里：仓库地址+start/end 目录 ②讲义在哪里：docs/handouts 路径+怎么用 ③项目是什么 ④我们如何讲：一节一集/先真实运行再重演/讲重点不逐行/script·replay·live/检查点留题/承前启后）+ project_panorama 三段（成品演示真实输出/实验台/章节成长路线，照 course.yaml project）；validate 四项缺一报错，学生验收查四问能答（答不出 P0） |
 | 演示标注 | script / replay / live 写进 spec 并显示在画面与讲义；离线明示，不冒充真实调用；用工具外壳+后端时如实标注后端 |
 | 代码讲解 | 讲重点、解释重点：决定行为的关键行讲透为什么，支撑代码讲作用；不逐文件逐行讲，完整代码放讲义并标仓库路径 |
 | 集规格 | 一集 10–14 段、旁白 1500–2200 字、约 7–11 分钟；1920×1080、30fps；结构：标题钩子→本集目标→演示/讲解交替→小结留题 |
@@ -171,14 +176,14 @@
 | 角色 | 文件 | 输入（白名单） | 输出 | 禁止项 | 否决权 |
 |---|---|---|---|---|---|
 | 协调者 | roles/coordinator.md | 全部（源稿/lessons/spec/报告原文/台账） | 派活记录、验收汇总（引用原文）、状态回填、向用户报告 | 不写口播/不改画面；不改写结论；brief 不暗示结论 | 流程否决：改写结论、超轮次放行、未过确认门投稿 |
-| 勘察 | roles/repo-scout.md | 仓库全貌（只读）、受众定位 | scout-report.md：结构/语言/代码路线/离线可跑性/风险清单 | 不写课程设计/旁白；不改仓库；代码只隔离运行 | 阻塞级风险（离线跟不完/无源稿）可要求暂停进阶段1，升级用户 |
+| 勘察 | roles/repo-scout.md | 仓库全貌（只读）、受众定位 | scout-report.md：结构/语言/代码路线/离线可跑性/贯穿项目识别（填 course.yaml project）/风险清单 | 不写课程设计/旁白；不改仓库；代码只隔离运行 | 阻塞级风险（离线跟不完/无源稿/贯穿项目识别不出）可要求暂停进阶段1，升级用户 |
 | 课程架构师 | roles/course-architect.md | 勘察报告、仓库全貌、lessons、受众定位 | course-design.md 课程地图 + continuity.md 衔接台账；逐条答辩 | 不写旁白/spec；不以源稿顺序当承前启后证据 | 无（被论证方）；答辩反驳须给证据 |
 | 论证·学员路径 | roles/course-critic.md §一 | 课程地图+台账 | 异议报告（原文落盘） | 不改地图；首轮不看另两方意见 | 否决：概念跳跃/钩子断裂 |
 | 论证·讲师 | roles/course-critic.md §二 | 课程地图+台账 | 异议报告 | 同上 | 否决：先用后讲/钩子悬空/章间硬切 |
 | 论证·技术专家 | roles/course-critic.md §三 | 课程地图+台账、仓库 start/end | 异议报告 | 同上；代码只隔离运行 | 否决：依赖倒置/代码状态对不上/离线跟不完 |
 | 代码验证 | roles/code-verifier.md | 源稿、仓库 start/end、lessons | 预检报告：diff/真跑输出/跟做坑/独立 verify 预期 | 不写旁白；不先看编剧 expected；不改仓库 | 否决：跟做必报错未堵 |
 | 编剧 | roles/writer.md | 源稿小节、lessons、SPEC、预检报告、衔接台账、上一集 spec | specs/<id>.yaml（validate 过）+ 自述（不进验收 brief） | 不自评；代码不自编；不改 voice 定版 | 无（被验收方） |
-| 验收·学生 | roles/accept-student.md | 仅 srt+讲义+仓库路径（隔离） | acceptance.md 学生段：隔离真跟做卡点记录 | 不看答案；不替讲义补步骤后判过 | 否决：照讲义敲会失败/找不到代码 |
+| 验收·学生 | roles/accept-student.md | 仅 srt+讲义+仓库路径（隔离） | acceptance.md 学生段：隔离真跟做卡点记录+导读四问作答 | 不看答案；不替讲义补步骤后判过 | 否决：照讲义敲会失败/找不到代码/导读四问答不出 |
 | 验收·讲师 | roles/accept-lecturer.md | spec、源稿小节、上下集标题、lessons、台账 | acceptance.md 讲师段 | 不改稿；不代替学生视角 | 否决：教学逻辑错误/重点缺失/钩子未回收 |
 | 验收·技术专家 | roles/accept-tech.md | spec、源稿、start/end、verify 输出、讲义、台账 | acceptance.md 技术段 | 不改稿；代码只隔离运行 | 否决：技术错误/标注造假/概念倒置 |
 | 验收·视频制作 | roles/accept-video.md | 成片 mp4、抽帧、srt、publish 文案、qc-report | acceptance.md 视频段 | 不改稿；抽帧必须真看图 | 否决：画面不可读/字幕错位/尾卡仓库行缺失 |
@@ -188,7 +193,7 @@
 ## 六、多课程并行规则
 
 - **分类与队列**：全部课程按 `课程目录-全书分类.md` 五类（从零构建/框架实战/工具实战/工程化/职业）排优先级队列（P0→P6）；新仓库先归类再入队，插队须用户确认。全量约 850–950 集（估计），分批推进，不齐头并进。
-- **每课独立目录与台账**：一门课一个工作目录（specs/episodes/台账互不混用）；课程地图、continuity 台账、episodes 清单、scout-report 均按课落盘。当前上册在 `./` 根下（历史布局），新课开 `./courses/<课slug>/`，共享 templates/scripts/lessons/roles。
+- **每课独立目录与台账**：一门课一个工作目录（specs/episodes/台账互不混用）；课程地图、continuity 台账、episodes 清单、scout-report 均按课落盘。当前上册在 `rsi/` 根下（历史布局），新课开 `rsi/courses/<课slug>/`，共享 templates/scripts/lessons/roles。
 - **跨课前置钩子**：后课 prereq 可引用前课集数（如 Vol II 承接 Vol I、MCP 承接工具线）；跨课钩子写进后课 continuity 台账并在导读集明示「没看过前课的补看路径」，论证组学员路径按「只看过前置课」走查。
 - **渲染串行锁**：templates 装配区（data.json/public/audio）全局共享，build/stills/render/qc 持文件锁串行；多课并行只并行在勘察/论证/编剧/验收等不碰装配区的阶段，渲染排队。render 前校验集号防串集，跨课同名集号用课 slug 前缀区分。
 - **经验共享**：lessons.md 全课程共享（画面/跟做/流程坑跨课复发）；课内特有坑标注课名。qc/validate 规则全课程生效，新规则回归已有集不误杀。
@@ -198,7 +203,9 @@
 
 ### 已实现
 - 逐集流水线：spec 唯一源头，validate/tts/build/stills/render/qc 六命令，音频哈希、文件锁、render 集号校验。
-- 仓库五处自动生成+validate/qc 校验；continuity 四字段 validate 强制。
+- 仓库五处自动生成+validate/qc 校验；continuity 五字段（含 project_state）validate 强制。
+- 贯穿项目全景+导读四件事（2026-12-25）：course.yaml project 五字段、导读 intro_briefing/
+  project_panorama validate 缺一报错、勘察/论证/编剧/学生/讲师角色检查已落地。
 - 阶段1 论证协议与角色文件（架构师/论证三方 ≤5 轮）、阶段3 两段验收与四角度角色文件、学生隔离真跟做、报告原文落盘规则。
 - 定版规格落地：配色 A 浅色米白（第2章起）、AI 男声 80%、字幕烧录+srt、讲义同步、script/replay/live 标注。
 - 发布实证：导读+第1章 5 集 Mac 全自动投稿+置顶评论跑通；18 本书分类与优先级队列已建。

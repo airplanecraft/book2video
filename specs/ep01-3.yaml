@@ -25,9 +25,15 @@ repo:
   chapter_dir: taskflow-source/ch01
 publish:
   title: "《从零构建编程智能体》1.3 让助手找出决定名单的那一行"
-  description: "让离线替身请求读代码，找到只查标题没查状态的 if。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  description: "让离线替身请求读代码，找到只查标题没查状态的 if。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep01-3.md，完整代码、检查点、留题答案都在里面。"
   tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep01-3.md，先打开讲义再跟敲。"
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 第1章 1.3
+  headline: 找出决定名单一行
+  subtitle: 让助手定位那一行
+  focus: search.py
 segments:
 - num: 1
   title: 开场钩子
@@ -96,7 +102,7 @@ segments:
   terminal:
     commands:
     - python -m edualc demo
-    expected_output: 'Offline stand-in requests: read taskflow/search.py … Script: title checked, status
+    expected_output: 'Offline stand-in requests: read taskflow/search.py … Local reader returns: if query.lower() in task["title"].lower(): … Script: title checked, status
       missing. No file changed.'
   code_ref:
     path: taskflow-source/ch01/start/edualc/__main__.py
@@ -297,7 +303,7 @@ segments:
   terminal:
     commands:
     - python lab.py demo
-    expected_output: 'T2 done Login button … Matches: T1 T2'
+    expected_output: 'T1 done Login timeout / T2 done Login button … Matches: T1 T2'
   verify:
     workdir: taskflow-source/ch01/start
     python: 'import os,sys,shutil,json,subprocess,tempfile
@@ -389,6 +395,7 @@ exercise:
     Export report、T2 改回 open，恢复现场。'
 next_episode: 1.4 为什么搜到了关键词，仍然列错了任务？
 continuity:
+  project_state: Edualc 还不存在：定位 search.py 只查标题不查状态的那一行，故障根源找到
   prev_hook: '1.2 亲手复现 Matches: T1 T2，名单到底由哪一行决定'
   new_concepts: [离线替身调查入口, search.py 决定名单的 if 只查标题不查状态, 只改一个变量的对照实验]
   prereq: [1.2 跑通 demo 并读懂输出, 1.1 搜索约定两条件]

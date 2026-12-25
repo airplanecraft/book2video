@@ -25,9 +25,15 @@ repo:
   chapter_dir: taskflow-source/ch01
 publish:
   title: "《从零构建编程智能体》1.2 在自己的电脑上搜一次 login｜已完成的任务为什么还在待办里"
-  description: "亲手搜 login、跑 test，复现已完成任务混进待办。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  description: "亲手搜 login、跑 test，复现已完成任务混进待办。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep01-2.md，完整代码、检查点、留题答案都在里面。"
   tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep01-2.md，先打开讲义再跟敲。"
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 第1章 1.2
+  headline: 在自己电脑搜login
+  subtitle: 已完成为何被搜到
+  focus: login
 segments:
 - num: 1
   title: 开场钩子
@@ -249,7 +255,7 @@ segments:
     commands:
     - python lab.py demo
     expected_output: 'T1 done Login timeout / T2 open Login button / T3 open Export report / Query: login
-      / Matches: T1 T2'
+      / Matches: T1 T2 / Query: export / Matches: T3'
   code_ref:
     path: taskflow-source/ch01/start/taskflow/tasks.json
     lines: null
@@ -483,6 +489,7 @@ exercise:
     在于搜索没查状态，换回 login 时已完成的 T1 仍会被列出。判断修没修好，要看已完成任务会不会被排除，而不是看一次碰巧正确的结果。'
 next_episode: 1.3 让助手找出决定名单的那一行
 continuity:
+  project_state: 'Edualc 还不存在：上机在 TaskFlow 复现 Matches: T1 T2，确认名单确实列错'
   prev_hook: 1.1 纸面推演该只剩 T2，本集上机验证程序实际给什么名单
   new_concepts: [终端提示符与 Python 三个大于号, check-start/demo 入口, 读程序输出逐行对照]
   prereq: [1.1 的搜索约定两条件, 导读装好的 Python 3.12 与仓库]

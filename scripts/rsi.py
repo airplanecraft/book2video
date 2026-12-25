@@ -7,7 +7,6 @@
 仓库代码一律经 <sandbox-runner> 隔离运行（只读输入、无网络）。
 所有子进程带 timeout，超时杀进程组；仓库内路径拒绝逃逸。
 """
-import os
 import argparse, contextlib, fcntl, hashlib, json, os, re, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
@@ -262,14 +261,104 @@ def validate(spec):
         warns.append('publish.tags 与 course.yaml publish.tags 不一致（课程级标签定版，确认是本集有意差异）')
     if COURSE.get('voice') and spec.get('voice') and spec['voice'] != COURSE['voice']:
         warns.append(f"voice 与 course.yaml 定版不一致: {spec['voice']} vs {COURSE['voice']}")
+    cover = spec.get('cover') or {}
+    if cover:
+        hl = str(cover.get('headline') or '')
+        if not (8 <= len(hl) <= 14):
+            errs.append(f'cover.headline 须 8-14 字，现 {len(hl)} 字: {hl!r}')
+        if len(str(cover.get('subtitle') or '')) > 16:
+            errs.append('cover.subtitle 须 ≤16 字')
+        for k in ('series', 'episodeLabel', 'focus'):
+            if not cover.get(k):
+                errs.append(f'cover.{k} 缺失')
     cont = spec.get('continuity') or {}
-    for k in ('prev_hook', 'next_hook'):
+    for k in ('prev_hook', 'next_hook', 'project_state'):
         if not str(cont.get(k) or '').strip():
-            errs.append(f'continuity.{k} 缺失（承前启后必填，照 episodes/continuity.md 台账填）')
+            errs.append(f'continuity.{k} 缺失（承前启后必填，照 episodes/continuity.md 台账填；'
+                        f'project_state 写本集贯穿项目长到哪一步，开场须回收）')
     for k in ('new_concepts', 'prereq'):
         v = cont.get(k)
         if not isinstance(v, list) or not [x for x in v if str(x).strip()]:
             errs.append(f'continuity.{k} 必须是非空列表（承前启后必填）')
+    # 贯穿项目全景硬规则（2026-12-25）：course.yaml project 为事实源；
+    # 导读集必须有 project_panorama 三段（成品演示/实验台/成长路线），缺一报错。
+    proj = (COURSE.get('project') or {}) if COURSE else {}
+    if COURSE:
+        for k in ('name', 'testbed', 'why_this_project'):
+            if not str(proj.get(k) or '').strip():
+                errs.append(f'course.yaml project.{k} 缺失（贯穿项目全景必填，阶段0勘察识别后填）')
+        for k in ('final_capabilities', 'growth_line'):
+            v = proj.get(k)
+            if not isinstance(v, list) or not [x for x in v if str(x).strip()]:
+                errs.append(f'course.yaml project.{k} 必须是非空列表（贯穿项目全景必填）')
+    is_intro = (str(ep.get('section') or '').strip() in ('0', '导读', 'intro')
+                or str(ep.get('chapter') or '').strip() == '导读')
+    if is_intro:
+        pano = spec.get('project_panorama') or {}
+        if not pano:
+            errs.append('project_panorama 缺失（导读集必填贯穿项目全景：成品演示+实验台介绍+章节成长路线，'
+                        '照 course.yaml project 填；缺失即导读需重做）')
+        else:
+            for k in ('testbed', 'growth_route'):
+                v = pano.get(k)
+                ok = bool([x for x in v if str(x).strip()]) if isinstance(v, list) else bool(str(v or '').strip())
+                if not ok:
+                    errs.append(f'project_panorama.{k} 缺失（导读全景必填）')
+            demo = pano.get('final_demo') or {}
+            if not isinstance(demo, dict) or not str(demo.get('description') or '').strip():
+                errs.append('project_panorama.final_demo.description 缺失（导读须演示成品干活）')
+            else:
+                seg_no = demo.get('segment')
+                seg = next((s for s in segs if s.get('num') == seg_no), None)
+                if seg is None:
+                    errs.append(f'project_panorama.final_demo.segment={seg_no!r} 不对应任何段落（成品演示段号必填）')
+                elif not (seg.get('verify') or (seg.get('terminal') or {}).get('expected_output')):
+                    errs.append(f'段{seg_no} 成品演示缺真实运行输出证据（须配 verify 真跑或 terminal.expected_output，'
+                                f'不许只口头描述成品）')
+            tagged = {s.get('panorama') for s in segs if s.get('panorama')}
+            for tag in ('final_demo', 'testbed', 'growth_route'):
+                if tag not in tagged:
+                    errs.append(f'导读缺 panorama: {tag} 段（全景三段须落到实际段落并标 panorama 字段）')
+        # 导读四件事硬规则（2026-12-25 用户补充）：1代码在哪里 2讲义在哪里
+        # 3项目是什么（=上面的 project_panorama）4我们如何讲这个项目。缺一报错。
+        brief = spec.get('intro_briefing') or {}
+        if not brief:
+            errs.append('intro_briefing 缺失（导读四件事必填：code_where 代码在哪里/'
+                        'handout_where 讲义在哪里/project_what 项目是什么/how_we_teach 如何讲；缺失即导读需重做）')
+        else:
+            def _brief_desc(key):
+                v = brief.get(key)
+                if isinstance(v, dict):
+                    return str(v.get('description') or ''), v.get('segment')
+                return str(v or ''), None
+            checks = {
+                'code_where': ('代码在哪里', [repo['url'], 'start', 'end']),
+                'handout_where': ('讲义在哪里', [COURSE.get('handout_channel') or 'docs/handouts']),
+                'how_we_teach': ('我们如何讲这个项目',
+                                 ['一节一集', '真实运行', '重演', '讲重点', 'script', 'replay', 'live',
+                                  '检查点', '留题', '承前启后']),
+            }
+            btagged = {s.get('briefing') for s in segs if s.get('briefing')}
+            for key, (label, needles) in checks.items():
+                desc, seg_no = _brief_desc(key)
+                if not desc.strip():
+                    errs.append(f'intro_briefing.{key} 缺失（导读四件事之「{label}」必填）')
+                    continue
+                missing = [n for n in needles if n and n not in desc]
+                if missing:
+                    errs.append(f'intro_briefing.{key} 未讲清「{label}」：缺 {missing}'
+                                f'（code_where 须含仓库地址+start/end 目录；handout_where 须含讲义路径；'
+                                f'how_we_teach 须含一节一集/先真实运行再重演/讲重点不逐行/'
+                                f'script·replay·live 标注/检查点留题/承前启后）')
+                if seg_no is not None and not any(s.get('num') == seg_no for s in segs):
+                    errs.append(f'intro_briefing.{key}.segment={seg_no!r} 不对应任何段落')
+                if key not in btagged:
+                    errs.append(f'导读缺 briefing: {key} 段（四件事须落到实际段落并标 briefing 字段）')
+            # 第3件 项目是什么 = project_panorama，已在上方校验；briefing 里须显式指向它防漏填
+            pw, _ = _brief_desc('project_what')
+            if not pw.strip():
+                errs.append('intro_briefing.project_what 缺失（导读四件事之「项目是什么」必填，'
+                            '写贯穿项目+实验台+成品演示，细节照 project_panorama）')
     if segs and not any((x.get('scene') or {}).get('type') == 'summary' for x in segs):
         errs.append('缺 summary 尾卡场景（仓库行自动注入尾卡）')
     # 独立性派发齐全性：acceptance.md 存在且已采用 dispatch-log 时，四角度记录必须齐；
@@ -339,6 +428,84 @@ def probe_duration(f):
 def split_sentences(text):
     return [x for x in re.findall(r'[^。？！；]+[。？！；]?', text) if x.strip()]
 
+def _hard_split(text, max_len):
+    """无标点长串按 max_len 均衡硬切（优先在空格/标点附近断）。"""
+    if len(text) <= max_len:
+        return [text]
+    n = -(-len(text) // max_len)
+    size = -(-len(text) // n)
+    out, rest = [], text
+    while len(rest) > size:
+        cut = size
+        window = rest[max(0, size - 6):size + 1]
+        for i in range(len(window) - 1, -1, -1):
+            if window[i] in ' ，、：:':
+                cut = max(0, size - 6) + i + 1
+                break
+        out.append(rest[:cut]); rest = rest[cut:]
+    if rest:
+        out.append(rest)
+    return out
+
+def split_cues(text, duration):
+    """旁白 -> 字幕条：单条≤36字、时长1.2-4.5s、阅读速度≤8字/秒。
+    按句末标点→逗号/顿号/冒号切分，贪心合并到目标长度；时长按字数比例分配，
+    故以本段字速（字/秒）反推每条字数上下限。拼接结果与旁白逐字一致。"""
+    cps = len(text) / duration if duration > 0 else 5.0
+    max_len = max(10, min(36, int(4.4 * cps)))
+    min_len = max(4, int(1.2 * cps) + 1)
+    pieces = []
+    for sent in split_sentences(text):
+        for part in re.findall(r'[^，、：:]+[，、：:]?', sent):
+            if part.strip():
+                pieces.extend(_hard_split(part, max_len))
+    cues, cur = [], ''
+    for part in pieces:
+        if cur and len(cur) + len(part) > max_len and len(cur) >= min_len:
+            cues.append(cur); cur = part
+        else:
+            cur += part
+            if len(cur) >= max_len:
+                cues.append(cur); cur = ''
+    if cur:
+        if cues and len(cur) < min_len and len(cues[-1]) + len(cur) <= 36:
+            cues[-1] += cur
+        else:
+            cues.append(cur)
+    # 均衡过长条（合并小尾巴可能超 max_len 但 ≤36 时长或超4.5s）：再切
+    final = []
+    for c in cues:
+        final.extend(_hard_split(c, max_len) if len(c) > max_len else [c])
+    # 过短尾条（时长<1.2s）并入相邻条：优先前条，超限则并入后条
+    merged, i = [], 0
+    while i < len(final):
+        c = final[i]
+        if len(c) < min_len and merged and len(merged[-1]) + len(c) <= min(36, int(4.4 * cps)):
+            merged[-1] += c
+        elif len(c) < min_len and i + 1 < len(final) and len(c) + len(final[i + 1]) <= min(36, int(4.4 * cps)):
+            final[i + 1] = c + final[i + 1]
+        elif len(c) < min_len and merged:
+            # 与前条合并后均衡重切为两条（避免一条过短/一条过长）
+            both = merged.pop() + c
+            merged.extend(_hard_split(both, -(-len(both) // 2)))
+        else:
+            merged.append(c)
+        i += 1
+    return [c for c in merged if c.strip()]
+
+def wrap_cue(text, line_max=20):
+    """字幕条折成 ≤2 行、每行≤20字（优先标点/空格处断行）。"""
+    if len(text) <= line_max:
+        return text
+    mid = len(text) // 2
+    best = None
+    for i in range(max(1, mid - 6), min(len(text) - 1, mid + 7)):
+        if text[i - 1] in '，、：:。？！； ' and i <= line_max and len(text) - i <= line_max:
+            if best is None or abs(i - mid) < abs(best - mid):
+                best = i
+    cut = best or min(line_max, mid)
+    return text[:cut] + '\n' + text[cut:]
+
 
 def ts_srt(x):
     h, m, sec = int(x // 3600), int(x % 3600 // 60), x % 60
@@ -366,12 +533,12 @@ def build_data(spec, allow_legacy=False):
         elif hfile.read_text(encoding='utf-8').strip() != narration_hash(spec, s):
             raise SystemExit(f"段{s['num']} 旁白/声音已改但音频未重跑（哈希不符），先跑 tts 再 build")
         d = round(probe_duration(audio), 3)
-        sents = split_sentences(s['narration'])
-        total = sum(len(x) for x in sents) or 1
+        cues = split_cues(s['narration'], d)
+        total = sum(len(x) for x in cues) or 1
         t, subs = 0.0, []
-        for x in sents:
+        for x in cues:
             dur = d * len(x) / total
-            subs.append({'text': x, 'start': round(t, 3), 'end': round(t + dur, 3)})
+            subs.append({'text': wrap_cue(x), 'start': round(t, 3), 'end': round(t + dur, 3)})
             t += dur
         segs.append({'num': s['num'], 'title': s['title'], 'narration': s['narration'],
                      'mode': s.get('mode'), 'scene': ({**s['scene'], 'repoLine': repo_line(spec)} if s['scene'].get('type') == 'summary' else s['scene']), 'duration': d,
@@ -381,7 +548,7 @@ def build_data(spec, allow_legacy=False):
     ep = spec['episode']
     return {'fps': fps, 'gap': gap, 'totalFrames': sum(s['frames'] for s in segs),
             'episode': {k: ep[k] for k in ('id', 'chapter', 'section', 'title', 'header')},
-            'repo': effective_repo(spec), 'repoFooter': repo_footer(spec),
+            'repo': effective_repo(spec), 'repoFooter': repo_footer(spec), 'cover': spec.get('cover') or {},
             'segs': segs}
 
 
@@ -470,6 +637,8 @@ def cmd_render(spec, stills_only=False):
         data = json.loads((out / 'data.json').read_text(encoding='utf-8'))
         frames_dir = out / 'frames'
         frames_dir.mkdir(exist_ok=True)
+        for old_frame in frames_dir.glob('*.png'):
+            old_frame.unlink()  # 清旧帧，防新旧混放误判验收
         # 每段中点抽一帧
         acc = 0
         for s in data['segs']:
@@ -484,17 +653,71 @@ def cmd_render(spec, stills_only=False):
             if r.returncode != 0:
                 raise SystemExit(f'抽帧失败（exit {r.returncode}）: {dst.name}')
             print('抽帧', dst.name)
+        if spec.get('cover'):
+            cover_png = out / 'cover.png'
+            r = run_timed(['npx', 'remotion', 'still', 'src/index.ts', 'Cover', str(cover_png),
+                           '--frame=0'], TIMEOUTS['stills'], cwd=TEMPLATES)
+            if r.returncode != 0:
+                raise SystemExit(f'封面导出失败（exit {r.returncode}）: {cover_png}')
+            r = run_timed([sys.executable, str(RSI / 'scripts' / 'cover.py'), 'thumb',
+                           str(cover_png), str(out / 'cover-320.png'), '--ratio', '16:10'],
+                          60, capture=True)
+            if r.returncode != 0:
+                raise SystemExit(f'封面缩略图失败: {r.stderr.strip()[-300:]}')
+            print('封面', cover_png, '+ cover-320.png')
     else:
         dst = out / f"{spec['episode']['id']}.mp4"
+        raw = out / f"{spec['episode']['id']}.raw.mp4"
         try:
-            r = run_timed(['npx', 'remotion', 'render', 'src/index.ts', 'Episode', str(dst),
+            r = run_timed(['npx', 'remotion', 'render', 'src/index.ts', 'Episode', str(raw),
                            '--codec=h264'], TIMEOUTS['render'], cwd=TEMPLATES)
         except TimeoutError as e:
             raise SystemExit(str(e))
         if r.returncode != 0:
-            raise SystemExit(f'渲染失败（exit {r.returncode}）: {dst}')
+            raise SystemExit(f'渲染失败（exit {r.returncode}）: {raw}')
+        normalize_loudness(raw, dst)
+        raw.unlink(missing_ok=True)
         print('成片', dst)
 
+
+def measure_loudnorm(mp4):
+    """ffmpeg loudnorm 测量，返回 dict 或 None。"""
+    r = run_timed(['ffmpeg', '-hide_banner', '-i', str(mp4), '-vn',
+                   '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json',
+                   '-f', 'null', '-'], TIMEOUTS['loudnorm'], capture=True)
+    m = re.search(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr, re.S)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except ValueError:
+        return None
+
+def normalize_loudness(src, dst):
+    """渲染后处理：两遍 loudnorm 归一到 -15 LUFS / TP≤-1dBTP，视频流拷贝。
+    第一遍测量，第二遍 linear（不可行时 dynamic）；结果复测，不达标再动态重跑一次。"""
+    meas = measure_loudnorm(src)
+    tmp = dst.with_suffix('.norm.mp4')
+    def apply(linear):
+        af = 'loudnorm=I=-15:TP=-1.5:LRA=11'
+        if meas and linear:
+            af += (f":measured_I={meas['input_i']}:measured_TP={meas['input_tp']}"
+                   f":measured_LRA={meas['input_lra']}:measured_thresh={meas['input_thresh']}"
+                   f":offset={meas['target_offset']}:linear=true")
+        r = run_timed(['ffmpeg', '-y', '-hide_banner', '-i', str(src),
+                       '-c:v', 'copy', '-af', af, '-c:a', 'aac', '-b:a', '192k',
+                       '-movflags', '+faststart', str(tmp)], TIMEOUTS['loudnorm'], capture=True)
+        if r.returncode != 0:
+            raise SystemExit(f'响度归一失败: {r.stderr.strip()[-300:]}')
+    apply(linear=True)
+    m2 = measure_loudnorm(tmp)
+    ok = m2 and abs(float(m2['input_i']) + 15) <= 1 and float(m2['input_tp']) <= -1.0
+    if not ok:
+        print(f"响度 linear 结果 {m2 and m2['input_i']} LUFS/TP {m2 and m2['input_tp']}，改 dynamic 重跑")
+        apply(linear=False)
+        m2 = measure_loudnorm(tmp)
+    print(f"响度归一: {meas and meas['input_i']} -> {m2 and m2['input_i']} LUFS, TP {m2 and m2['input_tp']} dBTP")
+    tmp.replace(dst)
 
 # ---------- 质量循环 ----------
 def sandboxed_verify(seg):
@@ -620,9 +843,10 @@ def cmd_qc(spec, realrun=True, spec_path=None):
     srt_p = out / f"{spec['episode']['id']}.srt"
     if srt_p.exists():
         cues = parse_srt(srt_p.read_text(encoding='utf-8'))
-        expect = [x for s in spec['segments'] for x in split_sentences(s['narration'])]
-        checks.append(('字幕与旁白逐条一致（同源生成，仅防产物漂移）',
-                       [''.join(c) for c in cues] == expect, f'{len(cues)} 条 vs 旁白 {len(expect)} 句'))
+        expect = ''.join(s['narration'] for s in spec['segments'])
+        got = ''.join(''.join(c) for c in cues)
+        checks.append(('字幕与旁白逐字一致（切分后拼接，同源生成仅防漂移）',
+                       got == expect, f'{len(cues)} 条，拼接 {len(got)} 字 vs 旁白 {len(expect)} 字'))
         disp = [len(line) for c in cues for line in c]
         whole = [sum(len(line) for line in c) for c in cues]
         checks.append(('字幕单行≤20字', bool(disp) and max(disp) <= 20,
@@ -636,6 +860,20 @@ def cmd_qc(spec, realrun=True, spec_path=None):
               for sub in subs]
     checks.append(('字幕阅读速度≤8字/秒', bool(speeds) and max(speeds) <= 8,
                    f'最快 {max(speeds, default=0):.2f} 字/秒，超标 {sum(x > 8 for x in speeds)}/{len(speeds)} 条（data.json subs 时长）'))
+    durs = [sub['end'] - sub['start'] for sub in subs]
+    checks.append(('字幕单条时长1.2-4.5秒', bool(durs) and all(1.15 <= x <= 4.55 for x in durs),
+                   f'最短 {min(durs, default=0):.2f}s 最长 {max(durs, default=0):.2f}s，超标 {sum(not (1.15 <= x <= 4.55) for x in durs)}/{len(durs)} 条'))
+    if spec.get('cover'):
+        checks.append(('封面+320px缩略图', (out / 'cover.png').exists() and (out / 'cover-320.png').exists(),
+                       'cover.png / cover-320.png（缩略图须真看，主标题不可读=P0）'))
+    # 对比度脚本真查（scenes.tsx 色值）
+    try:
+        r = run_timed([sys.executable, str(RSI / 'scripts' / 'contrast_check.py')],
+                      60, capture=True)
+        tail = (r.stdout.strip().splitlines() or ['无输出'])[-1]
+        checks.append(('配色对比度 contrast_check', r.returncode == 0, tail))
+    except (TimeoutError, OSError) as e:
+        checks.append(('配色对比度 contrast_check', False, str(e)))
     # 讲义代码与仓库一致
     if handout_p.exists():
         try:

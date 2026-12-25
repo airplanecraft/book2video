@@ -1,4 +1,5 @@
 episode:
+  redo: 需重做加项目全景段（2026-12-25用户指出导读没讲贯穿项目；按四问骨架改spec中）
   id: ep00
   book: 从零构建编程智能体（上册）
   chapter: 导读
@@ -25,9 +26,15 @@ repo:
   chapter_dir: taskflow-source/ch01
 publish:
   title: "《从零构建编程智能体》导读：亲手用 Python 做一个 coding agent（全14章·50集）"
-  description: "跟书走的实操课导读：全14章50集，离线路线不花钱。代码仓库 education-edualc，每章 taskflow-source/ch01 起 start/end 工作台。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。"
+  description: "跟书走的实操课导读：全14章50集，离线路线不花钱。代码仓库 education-edualc，每章 taskflow-source/ch01 起 start/end 工作台。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep00-导读.md，完整代码、检查点、留题答案都在里面。"
   tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep00-导读.md，先打开讲义再跟敲。"
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 导读
+  headline: 亲手做编程智能体
+  subtitle: 全14章·50集跟做
+  focus: Python
 segments:
 - num: 1
   title: 开场钩子
@@ -315,6 +322,7 @@ exercise:
   answer: 显示 Python 3.12.x 即合格（如 3.12.3、3.12.12）。显示 3.10 或更旧、或找不到命令，去 python.org 装 3.12，Windows 勾选 Add Python to PATH 后重开终端再查。
 next_episode: 1.1 为什么已经关闭的 Login timeout 还在待办里？
 continuity:
+  project_state: 项目尚未开工：本集讲清成品 Edualc、实验台 TaskFlow 与14章成长路线，观众知道要造什么再进第1章故障现场
   prev_hook: 导读开场（无上一集）：亲手用 Python 做一个 coding agent，这套课怎么学
   new_concepts: [coding agent, script/replay/live 三种标注, start 跟做起点与 end 对照答案, 同步讲义跟做四步]
   prereq: [会打开终端, Python 3.12 环境（本集带装）]

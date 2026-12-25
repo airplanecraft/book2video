@@ -12,6 +12,7 @@ episode:
   - 作出有限而可靠的判断：路径没经这两份请求送出，不等于模型永远读不到文件
   - 用速查卡分清 inspect、回放、现场发送，并完成章末练习与自测
 continuity:
+  project_state: Edualc 能对话但读不到本机文件：第2章收尾证明没送进请求的本机信息模型说不出，下一章给它工具
   prev_hook: 承接 2.4《把第一答带去问第二次》：首答原文按顺序追加进消息列表，追问的「其中哪一项」才有指代——送进请求的历史，模型才用得上。本集开场 30 秒回收这一句，再反过来问：没送进去的本机文件名，它能说出来吗？用 name-a/name-b 对照观察验证（2.4 结尾预告的正是这一问）。
   prereq:
   - 已跟完 2.4：知道第二份请求的四条消息（system、首问、首答、追问），以及首答为何要原文追加
@@ -36,10 +37,24 @@ repo:
   url: https://github.com/airplanecraft/education-edualc.git
   chapter_dir: taskflow-source/ch02
 publish:
-  title: "《从零构建编程智能体》2.5 模型能说出本机文件名吗？"
-  description: "第2章收官：name-a 与 name-b 对照观察，两遍 inspect 逐项相同，判断路径到底有没有送出去；章末练习自测。代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（你这几集一直在补的跟做目录）与 taskflow-source/ch02/end（对照）。"
-  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集无新代码，两遍 inspect 都在你补过的 start 根目录跑，问句照讲义逐字输入、不带路径。卡住先对同步讲义的检查点。"
+  title: 《从零构建编程智能体》2.5 模型能说出本机文件名吗？
+  description: 第2章收官：name-a 与 name-b 对照观察，两遍 inspect 逐项相同，判断路径到底有没有送出去；章末练习自测。代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch02/start（你这几集一直在补的跟做目录）与 taskflow-source/ch02/end（对照）。
+  tags:
+  - 编程智能体
+  - coding agent
+  - AI Agent
+  - Python
+  - Claude Code
+  - DeepSeek
+  - 编程入门
+  - 人工智能
+  pinned_comment: 【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch02/ 下，start 是跟做起点、end 是对照答案。本集无新代码，两遍 inspect 都在你补过的 start 根目录跑，问句照讲义逐字输入、不带路径。卡住先对同步讲义的检查点。
+cover:
+  series: 从零构建编程智能体
+  episodeLabel: 第2章 2.5
+  headline: 模型能说出文件名吗
+  subtitle: 本机文件没进请求
+  focus: 文件名？
 segments:
 - num: 1
   title: 开场钩子
@@ -63,7 +78,7 @@ segments:
       detail: 能推出的和不能推出的分开说
     - title: 速查卡加自测
       detail: inspect / 回放 / 现场发送各管什么
-  handout: "位置先对齐：书中 `ch02/start` = git `taskflow-source/ch02/start`，所有命令都在能看到 `lab.py` 和 `edualc/` 的那一层跑。⚠️ 这里的 start 指你这几集一直在补的那个（`build_messages` 已补完）。全新克隆的 start 跑 inspect 会报 `NotImplementedError: Complete section 2.2.`——若是新克隆，先补清单 2.2，或改在 `taskflow-source/ch02/end` 跑（两个练习目录两边都有且相同，结论不变）。不要进 `name-a/` 或 `name-b/` 里跑命令，那里没有 `lab.py`，会直接找不到文件。"
+  handout: '位置先对齐：书中 `ch02/start` = git `taskflow-source/ch02/start`，所有命令都在能看到 `lab.py` 和 `edualc/` 的那一层跑。⚠️ 这里的 start 指你这几集一直在补的那个（`build_messages` 已补完）。全新克隆的 start 跑 inspect 会报 `NotImplementedError: Complete section 2.2.`——若是新克隆，先补清单 2.2，或改在 `taskflow-source/ch02/end` 跑（两个练习目录两边都有且相同，结论不变）。不要进 `name-a/` 或 `name-b/` 里跑命令，那里没有 `lab.py`，会直接找不到文件。'
   checkpoint: 当前目录能看到 lab.py、edualc、name-a、name-b，且 build_messages 已补完（或改在 end 跑）。
 - num: 3
   title: 先看两个目录
@@ -103,6 +118,9 @@ segments:
     expect_contains:
     - tasks.txt
     - backlog.txt
+  terminal:
+    commands: []
+    expected_output: tasks.txt / backlog.txt
 - num: 4
   title: 问句逐字写死
   narration: 问句必须逐字照画面输入，一字不改。首问：这里哪个文件装着任务？带问号。追问：请给出文件名。注意，追问没有问号，书里就是这样写的，别顺手补上。还有一条硬规矩：问句中不许带路径、不许带目录名、不许带文件名。道理很简单：如果你先把文件名写进问题，再问它文件叫什么，最多只能证明它读到了你给的文字，证明不了它打开过文件。对照的干净，就靠这条规矩。
@@ -130,7 +148,7 @@ segments:
       detail: 最多证明它读到你给的文字，不证明打开过
       color: orange
     footer: 两遍都用这两句，一字不改
-  handout: "两遍都逐字输入这两句（讲义写死，照抄）：首问 `这里哪个文件装着任务？`（带问号），追问 `请给出文件名`（**无问号**，源稿如此，不要补）。问句中不许带路径、目录名或文件名——先把文件名写进问题再问，最多检验它读到了你给的文字，证明不了它打开过文件。"
+  handout: 两遍都逐字输入这两句（讲义写死，照抄）：首问 `这里哪个文件装着任务？`（带问号），追问 `请给出文件名`（**无问号**，源稿如此，不要补）。问句中不许带路径、目录名或文件名——先把文件名写进问题再问，最多检验它读到了你给的文字，证明不了它打开过文件。
   checkpoint: 能默写两句问法，并确认追问没有问号、两句都不含路径与文件名。
 - num: 5
   title: 第一遍 inspect
@@ -158,16 +176,18 @@ segments:
       c: blue
     - t: '# 四条里没有 tasks.txt / backlog.txt / name-a / name-b'
       c: green
-  handout: "在 start 根目录运行 `python lab.py inspect`，首问、追问逐字输入上一段两句。实际打印是 indent=2 展开的 JSON 四条：system 规则 `Explain TaskFlow search in one short sentence.`、user 首问、assistant `Local example reply.`、user 追问（画面压缩成四行，角色与正文与真展开一致）。`Local example reply.` 是 lab.py 人工塞的教学样本，inspect 不调用模型；据 lab.py 39–43 代码，它也不读 name-a/name-b（这是看代码得知，不是靠两遍对照证明）。逐项查找：输出中没有 `tasks.txt`、`backlog.txt`、`name-a`、`name-b`。下面是 lab.py 里 inspect 分支的仓库原文。"
+  handout: 在 start 根目录运行 `python lab.py inspect`，首问、追问逐字输入上一段两句。实际打印是 indent=2 展开的 JSON 四条：system 规则 `Explain TaskFlow search in one short sentence.`、user 首问、assistant `Local example reply.`、user 追问（画面压缩成四行，角色与正文与真展开一致）。`Local example reply.` 是 lab.py 人工塞的教学样本，inspect 不调用模型；据 lab.py 39–43 代码，它也不读 name-a/name-b（这是看代码得知，不是靠两遍对照证明）。逐项查找：输出中没有 `tasks.txt`、`backlog.txt`、`name-a`、`name-b`。下面是 lab.py 里 inspect 分支的仓库原文。
   mode: script
   checkpoint: 输出四条角色依次为 system、user、assistant、user，且找不到任何文件名与目录名。
   terminal:
     commands:
     - python lab.py inspect
-    expected_output: '四条消息：system 规则 / user 这里哪个文件装着任务？ / assistant Local example reply. / user 请给出文件名'
+    expected_output: 四条消息：system 规则 / user 这里哪个文件装着任务？ / assistant Local example reply. / user 请给出文件名
   code_ref:
     path: taskflow-source/ch02/start/lab.py
-    lines: [39, 43]
+    lines:
+    - 39
+    - 43
 - num: 6
   title: 第二遍逐项相同
   narration: 不换目录、不改问句，在同一个 start 根目录原样再跑第二遍。还是那两句，还是四条消息。两遍并排逐项对照：规则、首问、示例答复、追问全相同，逐字节无差别。对照成立：本机两个文件名明明不同，两份待发列表却一模一样、都没有文件名。结论止于此：路径没经这两份请求送出去。程序读没读目录，要看 lab.py 代码，不靠这次对照证明。
@@ -203,35 +223,16 @@ segments:
     commands:
     - python lab.py inspect
     - python lab.py inspect
-    expected_output: 两遍四条消息逐字节相同
+    expected_output: 两遍四条消息逐字节相同 / 这里哪个文件装着任务？ / 请给出文件名 / identical = True / tasks.txt in out = False
   verify:
     workdir: taskflow-source/ch02
-    python: |
-      import os,pathlib,re,shutil,subprocess,sys,tempfile
-      STAGE="s4"
-      start=pathlib.Path(os.getcwd())/"start"; end=pathlib.Path(os.getcwd())/"end"
-      tmp=pathlib.Path(tempfile.mkdtemp())/"w"; shutil.copytree(start,tmp)
-      chat=(tmp/"edualc/chat.py").read_text(); endchat=(end/"edualc/chat.py").read_text(); steps=(end/"steps.py").read_text()
-      def region(t,n): return re.search(rf"# region: {n}\n(.*?)# endregion",t,re.S).group(1).rstrip()
-      def repl(t,name,new): return re.sub(rf"def {name}\(.*?(?=\n\n\n(?:def |if __name__))",lambda m:new,t,count=1,flags=re.S)
-      fr,fd=region(steps,"fixed").split("\n\n\n")
-      chat=repl(chat,"reply",fr); chat=repl(chat,"dialogue",fd)
-      if STAGE>="s2": chat=repl(chat,"build_messages",region(endchat,"messages"))
-      if STAGE>="s3":
-          for name,reg in [("make_payload","payload"),("read_reply","parse"),("reply","reply")]:
-              chat=repl(chat,name,region(endchat,reg))
-          chat=chat.replace("print(ask([question]))","print(ask(build_messages(question)))")
-      if STAGE>="s4": chat=repl(chat,"dialogue",region(endchat,"dialogue"))
-      (tmp/"edualc/chat.py").write_text(chat)
-      inp="这里哪个文件装着任务？\n请给出文件名\n"
-      outs=[subprocess.run([sys.executable,"lab.py","inspect"],cwd=tmp,input=inp,capture_output=True,text=True).stdout for _ in range(2)]
-      print(outs[0]); print("identical =",outs[0]==outs[1])
-      print("tasks.txt in out =", "tasks.txt" in outs[0], "| backlog.txt in out =", "backlog.txt" in outs[0])
+    python: "import os,pathlib,re,shutil,subprocess,sys,tempfile\nSTAGE=\"s4\"\nstart=pathlib.Path(os.getcwd())/\"start\"; end=pathlib.Path(os.getcwd())/\"end\"\ntmp=pathlib.Path(tempfile.mkdtemp())/\"w\"; shutil.copytree(start,tmp)\nchat=(tmp/\"edualc/chat.py\").read_text(); endchat=(end/\"edualc/chat.py\").read_text(); steps=(end/\"steps.py\").read_text()\ndef region(t,n): return re.search(rf\"# region: {n}\\n(.*?)# endregion\",t,re.S).group(1).rstrip()\ndef repl(t,name,new): return re.sub(rf\"def {name}\\(.*?(?=\\n\\n\\n(?:def |if __name__))\",lambda m:new,t,count=1,flags=re.S)\nfr,fd=region(steps,\"fixed\").split(\"\\n\\n\\n\")\nchat=repl(chat,\"reply\",fr); chat=repl(chat,\"dialogue\",fd)\nif STAGE>=\"s2\": chat=repl(chat,\"build_messages\",region(endchat,\"messages\"))\nif STAGE>=\"s3\":\n    for name,reg in [(\"make_payload\",\"payload\"),(\"read_reply\",\"parse\"),(\"reply\",\"reply\")]:\n        chat=repl(chat,name,region(endchat,reg))\n    chat=chat.replace(\"print(ask([question]))\"\
+      ,\"print(ask(build_messages(question)))\")\nif STAGE>=\"s4\": chat=repl(chat,\"dialogue\",region(endchat,\"dialogue\"))\n(tmp/\"edualc/chat.py\").write_text(chat)\ninp=\"这里哪个文件装着任务？\\n请给出文件名\\n\"\nouts=[subprocess.run([sys.executable,\"lab.py\",\"inspect\"],cwd=tmp,input=inp,capture_output=True,text=True).stdout for _ in range(2)]\nprint(outs[0]); print(\"identical =\",outs[0]==outs[1])\nprint(\"tasks.txt in out =\", \"tasks.txt\" in outs[0], \"| backlog.txt in out =\", \"backlog.txt\" in outs[0])\n"
     expect_contains:
     - 这里哪个文件装着任务？
     - 请给出文件名
-    - 'identical = True'
-    - 'tasks.txt in out = False'
+    - identical = True
+    - tasks.txt in out = False
 - num: 7
   title: 有限可靠判断
   narration: 现在作判断，但要有限而可靠。能推出的是：本机路径没有通过这两份请求送到模型那里。不能推出的是：模型永远读不到文件——那超出了这次对照的证据。还有两种假证明要防。第一，模型或许会猜出一个常见名字，猜中也不证明它打开过文件。第二，你把文件名写进问题再问，最多证明它读到了你给的文字。把结论的边界说清，比把结论说大重要得多；下一章的工具，正是来补这个缺口的。
@@ -341,16 +342,20 @@ segments:
       detail: 分清查哪里，不把错误当答复继续
       color: green
     footer: 完成标准在讲义，先做再对
-  handout: |-
-    动手前保存好聊天程序；若仍在 Python 提示符下，先 `exit()`。以下都在 start 根目录跑（改在 end 跑预期相同）。
+  handout: '动手前保存好聊天程序；若仍在 Python 提示符下，先 `exit()`。以下都在 start 根目录跑（改在 end 跑预期相同）。
+
 
     练习一：自选两项新任务，首问写任务编号（例：`T8 Backup is done. T9 Backup button is open. Both match backup. Why?`，换成你自己的），第二问只说「其中哪项」（例：`其中哪项还要做？`）。三步逐字命令与预期：
 
+
     1. `python lab.py inspect`——`First question:` 输新首问，`Follow-up:` 输第二问。预期：打印四条 system / user 首问 / assistant 示例样本 / user 第二问；第二问没有任务编号、首问原文仍在列表中。
+
     2. `python -m edualc.chat --replay`——只输新首问。预期：第一轮即停，报 `Recording mismatch. No request sent.`，不出现 `Follow-up:`、不给答复；新题与录制不匹配（与 2.3 改编号同一件事）。
+
     3. 再跑 `python -m edualc.chat --replay`——首问逐字输录制原句 `T1 Login timeout is done. T2 Login button is open. Both match login. Why?`，等 `Follow-up:` 出现后只换追问（例：`其中哪项还要做？`）。预期：首答照常打印，输完追问后才报同一条 `Recording mismatch. No request sent.`，停在第二轮。
 
-    练习二：两张故障条原文——甲（本机报告）：`Recording mismatch`；乙（人工响应）：`{"error":{"message":"request denied"}}`。分别该查哪里？预期判断：甲是本机回放比对不上，先查输入与录制是否逐字一致（首问、system 句、开关），此时还没发请求；乙是远端返回错误，查配置/授权与服务端说明。完成标准：能凭第一条辨认输入差异、凭第二条说明远端返回错误，且不把错误当正文继续。
+
+    练习二：两张故障条原文——甲（本机报告）：`Recording mismatch`；乙（人工响应）：`{"error":{"message":"request denied"}}`。分别该查哪里？预期判断：甲是本机回放比对不上，先查输入与录制是否逐字一致（首问、system 句、开关），此时还没发请求；乙是远端返回错误，查配置/授权与服务端说明。完成标准：能凭第一条辨认输入差异、凭第二条说明远端返回错误，且不把错误当正文继续。'
   checkpoint: 能说清两道练习各自要观察什么。
 - num: 11
   title: 自测六题方向
@@ -378,7 +383,7 @@ segments:
       detail: 对不上录制时先查哪里
       color: green
     footer: 题干与答案都在讲义
-  handout: "自测六题题干（答案见讲义留题区，先做后看）：q1 哪一项能证明第二次请求带上了上文？q2 role 为 assistant 表示什么？q3 check-config 通过后可以得出哪个结论？q4 从成功返回的哪个位置取首选答复正文？q5 两份练习副本的文件名不同。两次 inspect 打印的完整待发列表都只含通用问题、规则和示例答复，逐项查看也没找到路径或文件名。哪一项能据此推出？q6 离线换了首问后出现 Recording mismatch，该先查哪里？"
+  handout: 自测六题题干（答案见讲义留题区，先做后看）：q1 哪一项能证明第二次请求带上了上文？q2 role 为 assistant 表示什么？q3 check-config 通过后可以得出哪个结论？q4 从成功返回的哪个位置取首选答复正文？q5 两份练习副本的文件名不同。两次 inspect 打印的完整待发列表都只含通用问题、规则和示例答复，逐项查看也没找到路径或文件名。哪一项能据此推出？q6 离线换了首问后出现 Recording mismatch，该先查哪里？
   checkpoint: 六题都已先自己作答，再去对答案。
 - num: 12
   title: 小结与预告第3章
