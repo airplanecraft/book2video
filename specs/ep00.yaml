@@ -1,17 +1,16 @@
 episode:
-  redo: 需重做加项目全景段（2026-12-25用户指出导读没讲贯穿项目；按四问骨架改spec中）
   id: ep00
   book: 从零构建编程智能体（上册）
   chapter: 导读
   section: '0'
-  title: 这套课讲什么、怎么跟做、装环境
-  header: 从零构建编程智能体 · 导读 这套课怎么学
-  source: 全书结构（taskflow/chapters chapter.yaml 章节标题 + taskflow-source/README.md）
+  title: 导读：项目是什么、代码讲义在哪里、我们如何讲
+  header: 从零构建编程智能体 · 导读 四问讲清
+  source: 全书结构（taskflow/chapters 章节 + taskflow-source/README.md + course.yaml project）
   mode: script
   goals:
-  - 知道这套课要亲手做出什么：一个能读文件、调工具、改代码、跑测试的 coding agent
-  - 判断自己适不适合、需要什么基础，缺什么先补什么
-  - 把环境装好，知道每集怎么跟做、卡住先看哪里
+  - 说清贯穿项目是什么：成品 Edualc、实验台 TaskFlow、14章成长路线
+  - 知道代码在哪里、讲义在哪里，克隆后能找到 start/end 与 docs/handouts
+  - 知道我们如何讲这个项目，并把 Python 3.12 环境准备好
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -25,97 +24,265 @@ repo:
   url: https://github.com/airplanecraft/education-edualc.git
   chapter_dir: taskflow-source/ch01
 publish:
-  title: "《从零构建编程智能体》导读：亲手用 Python 做一个 coding agent（全14章·50集）"
-  description: "跟书走的实操课导读：全14章50集，离线路线不花钱。代码仓库 education-edualc，每章 taskflow-source/ch01 起 start/end 工作台。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep00-导读.md，完整代码、检查点、留题答案都在里面。"
-  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep00-导读.md，先打开讲义再跟敲。"
+  title: 《从零构建编程智能体》导读：亲手用 Python 做一个 coding agent（全14章·50集）
+  description: 跟书走的实操课导读：全14章50集，亲手用 Python 做编程智能体 Edualc，在实验台 TaskFlow 上读文件、改代码、跑测试。导读讲清四件事：项目是什么、代码在哪里、讲义在哪里、我们如何讲。离线路线不花钱。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep00-导读.md，完整代码、检查点、留题答案都在里面。
+  tags:
+  - 编程智能体
+  - coding agent
+  - AI Agent
+  - Python
+  - Claude Code
+  - DeepSeek
+  - 编程入门
+  - 人工智能
+  pinned_comment: 【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep00-导读.md，先打开讲义再跟敲。
 cover:
   series: 从零构建编程智能体
   episodeLabel: 导读
-  headline: 亲手做编程智能体
-  subtitle: 全14章·50集跟做
+  headline: 亲手造编程智能体
+  subtitle: Edualc 项目全景
   focus: Python
 segments:
 - num: 1
   title: 开场钩子
-  narration: 先问一个问题：你每天用的编程助手，它到底是怎么工作的？它怎么知道该读哪个文件？读完为什么还要再想一次？改代码之前，为什么要先问你同不同意？这套课不教你调一个接口、拼一个玩具。我们跟着一本书，用 Python 从零开始，亲手把一个编程智能体一行一行写出来。它叫 Edualc。写完之后，上面这些问题，你都能指着自己写的代码回答。
+  narration: 先问一个问题：你每天用的编程助手，它到底是怎么工作的？它怎么知道该读哪个文件，读完为什么还要再想一次，改代码之前为什么要先问你同不同意？这套课不教你调一个接口、拼一个玩具。我们跟着一本书，用 Python 从零开始，亲手把一个编程智能体一行一行写出来。它叫 Edualc。这一集导读只讲清四件事：项目是什么，代码在哪里，讲义在哪里，我们如何讲这个项目。
   scene:
     type: title
     kicker: 导读 · 从零构建编程智能体（上册）
-    headline: 亲手造一个编程助手
-    subline: 不调接口拼玩具 · **一行一行写出来**
+    headline: Edualc：亲手造编程助手
+    subline: 项目是什么 · 代码讲义在哪 · **如何讲**
     footer: 14 章 · 49 集正文 + 本导读 · 面向基础用户、小白和学生
-  handout: 这套课跟着《从零构建编程智能体（上册）》，用 Python 从零亲手写一个 coding agent，名字叫 Edualc。共 14 章、49 集正文加本集导读，面向基础用户、小白和学生，讲慢讲细。
+  handout: 导读四问：①项目是什么 ②代码在哪里 ③讲义在哪里 ④我们如何讲这个项目。贯穿项目是亲手用 Python 写的 coding agent **Edualc**，实验台是任务系统 **TaskFlow**。
 - num: 2
   title: 本集目标
-  narration: 这一集是导读，不写新代码，只办三件事。第一，说清这套课是什么，学完你手里会有什么。第二，说清适合谁，需要什么基础，基础不够先补什么。第三，把环境准备好，并讲清每一集怎么跟做，卡住了先看哪里。听完这一集，你就能直接开始第一集。
+  narration: 这一集不写新代码，先把地图交给你。第一，项目是什么：先看成品 Edualc 真的干一次活，再认识它的实验台和十四章成长路线。第二，代码在哪里：仓库地址和目录结构一次说清。第三，讲义在哪里、怎么用。第四，我们如何讲这个项目，你每集该怎么跟。最后查一下 Python 版本，听完就能直接开始第一集。
   scene:
     type: goals
     items:
-    - title: 这套课是什么
-      detail: 学完手里会有什么
-    - title: 适合谁、要什么基础
-      detail: 基础不够先补什么
-    - title: 装环境、学跟做
-      detail: 每集怎么敲、卡住看哪里
-    footer: 听完本集，直接开始第 1 集（1.1）
-  handout: 本集三件事：这套课是什么、适合谁要什么基础、装环境与跟做方法。不写新代码。
+    - title: 项目是什么
+      detail: 成品演示 · 实验台 · 成长路线
+    - title: 代码与讲义在哪
+      detail: 仓库目录 · docs/handouts
+    - title: 如何讲这个项目
+      detail: 讲法 · 标注 · 跟做方法
+    footer: 最后查 Python 版本，听完直接开始 1.1
+  handout: 本集目标：讲清项目全景、代码与讲义位置、讲法，并准备好环境。不写新代码。
 - num: 3
-  title: 这套课是什么
-  narration: 先说这套课的构成，一共四样东西，互相咬合。第一是书，《从零构建编程智能体》上册，讲清每一步为什么这样设计。第二是视频，也就是你现在看的这一集一集，带着你把代码敲出来、跑起来。第三是同步讲义，每集一份，代码完整、能整段复制，还有检查点和留题答案。第四是代码仓库，每一章都有起点和终点两个目录，你在起点写，写完和终点对照。四样东西讲的是同一件事，改一处，处处对得上。
+  title: 成品演示
+  narration: 先看成品长什么样。这是第4章完成版的 Edualc，我让它读一个文件、回答里面的标记。它不是直接猜：先请求读文件，拿到文件内容这张回单，再根据内容回答。画面最后一行是真实运行输出，它答出了标记 amber-kite-47。这就是我们要亲手造的东西：能读文件拿证据、能搜索定位、改代码先给你看差异等批准、说修好了能跑测试证明，最后打包成命令。每一项能力，后面都由你一行一行写出来。
   scene:
-    type: diagram
-    title: 这套课的四件套 · 讲的是同一件事
-    subtitle: 书讲为什么 · 视频带你敲 · 讲义能复制 · 仓库能对照
-    rows:
-    - tag: 书
-      label: 书（上册）
-      detail: 14 章，讲清每一步为什么这样设计
-      color: blue
-    - tag: 视频
-      label: 视频 49+1 集
-      detail: 一节一集，带着敲、带着跑
-      color: green
-    - tag: 讲义
-      label: 同步讲义
-      detail: 完整代码可复制 · 检查点 · 留题答案
-      color: orange
-    - tag: 仓库
-      label: 仓库 start/end
-      detail: 在起点写，写完和终点对照
-      color: purple
-    footer: 四样互相咬合，视频、讲义、代码三处一致
-  handout: 四件套：书（讲为什么）、视频（一节一集带敲带跑）、同步讲义（完整代码+检查点+留题答案）、代码仓库（每章 start 起点与 end 终点对照）。
+    type: terminal
+    note: 真实运行输出（离线 script）：请求读文件 → 回单 → 据内容回答
+    lines:
+    - t: $ cd taskflow-source/ch04/end
+      cmd: true
+      c: text
+    - t: $ python -m edualc ask "Read the marker in line"
+      cmd: true
+      c: text
+    - t: '{''role'': ''tool'', ''tool_call_id'': ''local-1'', ''content'': ''...search.py 全文...''}'
+      c: blue
+    - t: '# marker: amber-kite-47'
+      c: yellow
+    - t: answer | amber-kite-47 | 1
+      c: green
+    - t: '# ↑ 先请求读文件、拿到回单，再回答；不是猜的'
+      c: yellow
+  handout: 成品演示（真实运行，离线 script）：在 `taskflow-source/ch04/end` 运行 `python -m edualc ask "Read the marker in line"`，Edualc 请求读文件、拿到回单后回答 `answer | amber-kite-47 | 1`。这是第4章完成版的能力预览；全书学完它还能搜索定位、改代码先审批可撤销、跑测试拿证据、打包成命令。 注意顺序：这条命令要等段06 克隆仓库并进入仓库根目录后才能敲，导读不要求当场敲。预期输出最后一行是 `answer | amber-kite-47 | 1`，前面还会打印一整段工具回单，看到多出一大段是正常的。
+  panorama: final_demo
+  mode: script
+  checkpoint: 能说清成品演示里 Edualc 先做了什么、再回答什么。
+  terminal:
+    commands:
+    - cd taskflow-source/ch04/end
+    - python -m edualc ask "Read the marker in line"
+    expected_output: answer | amber-kite-47 | 1
+  verify:
+    workdir: taskflow-source/ch04/end
+    python: import subprocess,sys;r=subprocess.run([sys.executable,'-m','edualc','ask','Read the marker in line'],capture_output=True,text=True,timeout=60);print(r.stdout);print(r.stderr)
+    expect_contains:
+    - amber-kite-47
 - num: 4
-  title: 学完能得到什么
-  narration: 学完上册，你手里会有一个自己写的助手。它能请求读取你电脑上的文件，读完把结果送回去，再根据内容回答。它能在一堆文件里找到真正运行的那一行。它改代码之前会先给你看差异，等你批准，还能撤销。它说修好了，你能让它跑测试拿出证据。最后，你会把这个助手打包，装进一个干净的环境，像一个真正的工具那样用命令启动它。更重要的是，这些能力不是黑盒，每一步都是你亲手写的，你知道它为什么这样工作，也知道它会在哪里出错。
+  title: 实验台 TaskFlow
+  narration: Edualc 在哪里干活？在一个叫 TaskFlow 的小任务系统里，它是贯穿全书的实验台。为什么选它？待办清单人人懂，数据小到能纸面推演，故障一眼可见：第一集你就会看到，任务一 Login timeout 已经关闭，搜 login 时却还出现在待办名单里。画面是真实运行输出，名单给了 T1 和 T2。后面读文件、搜索、改代码、跑测试，全在这个真实小项目上发生，不用玩具例子，修没修好一跑就知道。
+  scene:
+    type: terminal
+    note: 实验台 TaskFlow 的第一个故障（真实运行输出）
+    lines:
+    - t: $ cd taskflow-source/ch01/end && python lab.py demo
+      cmd: true
+      c: text
+    - t: T1 done Login timeout
+      c: muted
+    - t: T2 open Login button
+      c: green
+    - t: T3 open Export report
+    - t: 'Query: login'
+    - t: 'Matches: T1 T2'
+      c: red
+    - t: '# T1 已关闭却还在待办名单——第1章要查清的故障'
+      c: yellow
+  handout: '实验台 **TaskFlow**：小型任务/待办系统。选它因为人人懂、数据小可纸面推演、故障一眼可见，又具备真实代码库的搜索/编辑/测试面。第一个故障真实输出：`Matches: T1 T2`，但 T1 已关闭（done），不该出现在待办名单。 同样先克隆仓库再敲（段06），导读不要求当场敲。预期输出共5行，最后一行 `Matches: T1 T2`。'
+  panorama: testbed
+  mode: script
+  checkpoint: 能说清实验台是什么、第一个故障是什么。
+  terminal:
+    commands:
+    - cd taskflow-source/ch01/end
+    - python lab.py demo
+    expected_output: 'Matches: T1 T2'
+  verify:
+    workdir: taskflow-source/ch01/end
+    python: import subprocess,sys;r=subprocess.run([sys.executable,'lab.py','demo'],capture_output=True,text=True,timeout=60);print(r.stdout);print(r.stderr)
+    expect_contains:
+    - 'Matches: T1 T2'
+- num: 5
+  title: 项目成长路线
+  narration: 这个项目十四章怎么长大？分四个阶段。一到四章看懂循环：从搜错的待办清单开始，学会对话、工具请求，最后读完文件再回答，就是刚才成品演示的那一幕。五到八章能改代码：看清每一步、找到真正运行的那行、审批、改代码还能撤销。九到十一章变可靠：跑测试拿证据、写项目约定、搞清模型到底看到了什么。十二到十四章交付：换一家模型、打包安装、毕业项目。每集开场我都会先说清项目长到哪一步，你不会迷路。
   scene:
     type: diagram
-    title: 学完上册，你亲手写出的助手能做什么
-    subtitle: 不是黑盒：每一步都是你写的，知道为什么、也知道哪里会出错
+    title: 项目成长路线 · 14 章四个阶段
+    subtitle: 每集开场回收项目进度：长到哪一步、本集添什么能力
     rows:
-    - tag: 读
-      label: 读文件并回答
-      detail: 第 3–4 章：工具请求、回单、智能体循环
+    - tag: 1–4
+      label: 看懂循环
+      detail: 故障现场 → 对话 → 工具请求 → 读完再回答
       color: blue
-    - tag: 找
-      label: 定位真正运行的行
-      detail: 第 6 章：搜索与定位
+    - tag: 5–8
+      label: 能改代码
+      detail: 看清每步 → 定位 → 审批 → 编辑可撤销
       color: green
-    - tag: 改
-      label: 改代码先审批
-      detail: 第 7–8 章：审批策略与编辑
+    - tag: 9–11
+      label: 变可靠
+      detail: 测试证据 → 项目约定 → 模型看到了什么
       color: orange
-    - tag: 证+装
-      label: 跑测试拿证据，最后打包安装
-      detail: 第 9 章测试 · 第 13–14 章安装与毕业项目
-      color: yellow
+    - tag: 12–14
+      label: 交付
+      detail: 换模型 → 打包安装 → 毕业项目
+      color: purple
       emphasis: true
-    footer: 全程只用 Python 标准库为主，不靠现成框架替你做事
-  handout: 学完得到一个自己写的 Edualc：能读文件并据内容回答、能定位代码、改代码先审批可撤销、能跑测试拿证据、能打包安装成命令。能力不黑盒，每步都是自己写的。
-- num: 5
+    footer: 从搜错的待办清单，到能交付的编程智能体
+  handout: 成长路线：1–4 看懂循环；5–8 能改代码；9–11 变可靠；12–14 交付。每集开场回收项目进度（continuity.project_state）。 「循环」指模型请求读文件、拿到回单再回答的往复，就是段03 成品演示那一幕；「工具请求」指模型请本机程序读文件。
+  panorama: growth_route
+- num: 6
+  title: 代码在哪里
+  narration: 第二问，代码在哪里。全部代码在一个公开仓库，克隆命令就在画面和讲义里，复制到终端运行，整个仓库就下载到你的电脑。目录结构记住一句话：代码在 taskflow-source 下面，每章一个文件夹，里面 start 是你跟做的起点，代码故意留空等你补；end 是这一章写完的样子，卡住了对照，但别一上来就抄。每集视频开头都会说进哪个目录，先进对目录再敲命令，这是新手最常见的卡点。
+  scene:
+    type: code
+    title: 代码在哪里 · 仓库与目录结构
+    fontSize: 38
+    lines:
+    - t: git clone https://github.com/airplanecraft/education-edualc.git
+      c: yellow
+    - t: ''
+    - t: education-edualc/
+      c: green
+    - t: '  taskflow-source/        ← 代码在这里'
+    - t: '    ch01/start/  ← 第1章起点，你在这里写'
+      c: green
+    - t: '    ch01/end/    ← 写完的样子，卡住再对照'
+      c: muted
+    - t: '    ch02/ … ch14/         ← 每章 start/end'
+    - t: '  docs/handouts/          ← 同步讲义（下一段）'
+      c: blue
+    notes:
+    - 每集先看视频开头说的目录，进对目录再敲命令
+    - end 是对照答案，别一上来就抄
+  handout: 克隆前先确认装有 git：终端运行 `git --version`，显示版本号即可；没有就先装 git。克隆命令（复制运行）：`git clone https://github.com/airplanecraft/education-edualc.git`，克隆完先 `cd education-edualc` 进入仓库根目录，后面所有命令都默认站在仓库根目录。代码在 `taskflow-source/chNN/`，`start` 是跟做起点（留空等你补），`end` 是完成对照（别先抄）。不要在放有真实重要数据的目录里运行练习代码。
+  briefing: code_where
+  checkpoint: 本地已有仓库，能找到 taskflow-source/ch01/start 与 ch01/end。
+  terminal:
+    commands:
+    - git clone https://github.com/airplanecraft/education-edualc.git
+    expected_output: 下载完成，本地出现 education-edualc 文件夹
+- num: 7
+  title: 讲义在哪里
+  narration: 第三问，讲义在哪里。就在同一个仓库的 docs/handouts 文件夹里，每集一份，文件名就是集号，导读是 ep00-导读。怎么用？每集先打开讲义再看视频：完整代码能整段复制，检查点告诉你敲到哪算对，留题答案只在讲义里。视频里说暂停跟敲，你就照讲义敲；输出和检查点不一样，先停下找原因。简介和置顶评论也给了讲义直达路径，克隆一次，代码和讲义全在手边。
+  scene:
+    type: diagram
+    title: 讲义在哪里 · docs/handouts
+    subtitle: 克隆一次，代码和讲义全在手边
+    rows:
+    - tag: 位置
+      label: docs/handouts/
+      detail: 每集一份，ep00-导读、ep01-1 … 按集号找
+      color: blue
+      emphasis: true
+    - tag: 用法1
+      label: 先开讲义再看
+      detail: 讲义与视频并排，完整代码可整段复制
+      color: green
+    - tag: 用法2
+      label: 对检查点
+      detail: 输出与检查点一致再往下，不一致先停
+      color: orange
+    - tag: 用法3
+      label: 留题答案
+      detail: 先自己想，答案只在讲义里
+      color: purple
+    footer: 简介与置顶评论有讲义直达路径
+  handout: 讲义在仓库 `docs/handouts/`，每集一份（如 `docs/handouts/ep00-导读.md`）。用法：先开讲义再看视频、暂停照讲义敲、对检查点、留题先想后看答案。
+  briefing: handout_where
+  checkpoint: 能在仓库里打开 docs/handouts/ep00-导读.md。
+- num: 8
+  title: 我们如何讲
+  narration: 第四问，我们如何讲这个项目。六个约定。第一，一节一集，书的一小节就是一集，按顺序不跳。第二，先真实运行再重演：画面里的命令和输出都先真跑过，再按讲解节奏重演给你看，不编输出。第三，讲重点不逐行：决定行为的关键行讲透为什么，支撑代码讲作用，完整代码在讲义。第四，离线标注写清，下一段细说。第五，每集有检查点和留题。第六，承前启后：每集接住上一集的问题，开场回收项目进度。
+  scene:
+    type: diagram
+    title: 我们如何讲这个项目
+    subtitle: 六个约定，全程不变
+    rows:
+    - tag: 节奏
+      label: 一节一集
+      detail: 书的一小节一集，按顺序不跳
+      color: blue
+    - tag: 真实
+      label: 先真跑再重演
+      detail: 命令输出先真实运行，不编造
+      color: green
+      emphasis: true
+    - tag: 深度
+      label: 讲重点不逐行
+      detail: 关键行讲透为什么，完整代码在讲义
+      color: orange
+    - tag: 闭环
+      label: 检查点·留题·承前启后
+      detail: 每集接住上集问题，回收项目进度
+      color: purple
+    footer: 离线标注 script / replay / live，下一段讲清
+  handout: 讲法六约定：一节一集；先真实运行再重演；讲重点不逐行（完整代码在讲义）；离线 script/replay/live 标注；检查点与留题；承前启后、开场回收项目进度。
+  briefing: how_we_teach
+- num: 9
+  title: 标注与跟做
+  narration: 离线标注三种英文，现在一次讲清。script，离线脚本演示：我们写小函数扮演模型，不联网、不花钱、不要密钥，能原样复现，是主路线，刚才成品演示就是它。replay，回放之前真实调用保存的回答，同样不花钱。live，真实调用，需要自己的密钥、会花一点钱，永远是可选项。跟做四步：讲义配视频看，暂停自己在 start 里敲，对检查点，做留题。只看不敲，是最容易白学的方式。
+  scene:
+    type: diagram
+    title: 三种标注 + 跟做四步
+    subtitle: 不花钱的路线能走完全程
+    rows:
+    - tag: script
+      label: 离线脚本演示
+      detail: 不联网 · 不花钱 · 不要密钥 · 可原样复现
+      color: green
+      emphasis: true
+    - tag: replay
+      label: 回放真实回答
+      detail: 看真实长什么样 · 同样不花钱
+      color: blue
+    - tag: live
+      label: 真实调用（可选）
+      detail: 需自己的密钥 · 会花一点钱
+      color: orange
+    - tag: 跟做
+      label: 看·敲·对·做
+      detail: 讲义配视频 → 暂停敲 → 对检查点 → 做留题
+      color: purple
+    footer: 没密钥、没预算，一样能把 49 集全部跟完
+  handout: script=离线脚本（主路线）；replay=回放真实回答；live=真实调用（可选、花钱）。跟做四步：讲义配视频看、暂停在 start 敲、对检查点、做留题。
+  checkpoint: 能说清三种标注哪个花钱，并知道跟做四步。
+- num: 10
   title: 适合谁、需要什么基础
-  narration: 这套课适合谁？适合基础用户、小白和学生。你不需要先学过人工智能，也不需要懂大模型内部怎么训练。你只需要会一点 Python 基础：知道变量是什么，会写函数，认识列表和字典，能在终端里敲命令。如果这几样还不熟，也不用放弃：先花几天补这四样，补到能看懂十几行的小程序，再回来跟第一集，完全来得及。电脑方面，普通电脑就行，Windows、macOS、Linux 都可以，不需要显卡，因为模型不在你的电脑上跑。
+  narration: 这套课适合基础用户、小白和学生。不需要先学人工智能，也不用懂模型怎么训练。只需要四样 Python 基础：变量、函数、列表和字典、能在终端敲命令。不熟也不用放弃，先花几天补到能看懂十几行小程序，再回来跟第一集。普通电脑就行，Windows、macOS、Linux 都可以，不需要显卡，因为模型不在你的电脑上跑。
   scene:
     type: compare
     left:
@@ -141,11 +308,11 @@ segments:
       footer: '基础不够不是放弃的理由
 
         是先补四样小东西'
-  handout: 适合基础用户、小白、学生。不需要人工智能背景。需要 Python 四样基础：变量、函数、列表和字典、终端敲命令；不熟先补几天到能看懂十几行小程序。普通电脑即可，三大系统都行，不需要显卡。
-  checkpoint: 能说清自己四样基础里哪样还不熟，并决定先补还是直接开始。
-- num: 6
-  title: 环境准备：查 Python 版本
-  narration: 现在装环境，只需要一样硬要求：Python 三点一二。书里用三点一二点一二验证过，三点一二的其他小版本也可以。打开终端，敲 python 空格横线横线 version，回车。像画面这样，显示 Python 三点一二开头，就合格了。如果显示的是三点十或者更旧，或者提示找不到命令，就去 python 点 org 下载三点一二装上。Windows 用户注意，安装时勾上加入 PATH 那个选项，不然终端找不到它。
+  handout: 适合基础用户、小白、学生。需要变量、函数、列表和字典、终端命令四样基础；普通电脑即可，不需要显卡。
+  checkpoint: 能说清四样基础里哪样还不熟，并决定先补还是直接开始。
+- num: 11
+  title: 环境准备
+  narration: 最后装环境，只需要一样硬要求：Python 三点一二。打开终端，敲 python 空格横线横线 version，回车。像画面这样显示三点一二开头，就合格了。显示三点十或者找不到命令，就去 python 点 org 下载三点一二装上。Windows 用户安装时勾上加入 PATH，不然终端找不到它。环境、代码、讲义都齐了，下一集正式进入实验台查那个故障。
   scene:
     type: terminal
     note: 显示 Python 3.12 开头即合格；Windows 安装时勾选加入 PATH
@@ -160,9 +327,7 @@ segments:
       c: yellow
     - t: '# 显示 3.10 或更旧 / 找不到命令 → 去 python.org 装 3.12'
       c: blue
-    - t: '# Windows：安装时勾选 Add Python to PATH'
-      c: blue
-  handout: 硬要求只有 Python 3.12（书中以 3.12.12 验证，3.12.x 均可）。终端运行 `python --version`，显示 3.12 开头即合格。版本太旧或找不到命令，去 python.org 下载 3.12；Windows 安装时勾选 Add Python to PATH。画面输出为本机隔离真跑记录。
+  handout: 硬要求 Python 3.12。`python --version` 显示 3.12 开头即合格；太旧或找不到命令去 python.org 装，Windows 勾选 Add Python to PATH。画面为本机隔离真跑记录。 找不到 `python` 命令时试 `python3 --version`（macOS/Linux）或 `py -3.12 --version`（Windows）。装的是 3.13 或更高版本也能跟（标准库为主），但书中以 3.12 验证，输出细节可能略有差异；能装 3.12 优先 3.12。
   mode: script
   checkpoint: '`python --version` 显示 Python 3.12.x。'
   terminal:
@@ -174,156 +339,61 @@ segments:
     python: import sys;print(f"Python {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")
     expect_contains:
     - Python 3.12
-- num: 7
-  title: 拿到代码仓库
-  narration: 第二步，拿到配套代码。讲义里给了克隆命令，复制到终端运行，就会把整个仓库下载到你的电脑。下载完进去看一眼结构：每一章一个文件夹，里面有 start 和 end。start 是你每集开始时的起点，代码故意留了空等你补；end 是这一章写完的样子，卡住了可以对照，但别一上来就抄。每集视频开头都会告诉你进哪个目录，先进对目录，再敲命令，这是新手最常见的卡点，先说在前面。
-  scene:
-    type: code
-    title: 代码仓库结构 · 每章 start 起点 / end 终点
-    fontSize: 40
-    lines:
-    - t: 'git clone <仓库地址见讲义>   # 复制讲义里的完整命令'
-      c: yellow
-    - t: ''
-    - t: 'ch01/  start/  ← 第 1 章起点，你在这里写'
-      c: green
-    - t: '       end/    ← 写完的样子，卡住再对照'
-      c: muted
-    - t: 'ch02/  start/  end/'
-    - t: '  ⋮'
-      c: muted
-    - t: 'ch14/  start/  end/   ← 一共 14 章'
-    notes:
-    - 每集先看视频开头说的目录，进对目录再敲命令
-    - end 是对照答案，别一上来就抄
-  handout: 克隆命令（复制运行，把仓库下载到本地）：`git clone https://github.com/airplanecraft/education-edualc.git`。仓库里每章一个文件夹，含 start（起点，留空等你补）与 end（写完的样子，卡住对照、别先抄）。每集先确认进对目录再敲命令。注意：不要在放有真实重要数据的目录里运行练习代码。
-  checkpoint: 本地已有仓库文件夹，能找到 ch01/start 与 ch01/end。
-  terminal:
-    commands:
-    - git clone https://github.com/airplanecraft/education-edualc.git
-    expected_output: 下载完成，本地出现 education-edualc 文件夹
-- num: 8
-  title: 每集怎么跟做
-  narration: 讲清每集的跟做法，一共四步。第一，打开这一集的同步讲义，和视频放在一起看。第二，视频里敲代码的时候，你暂停，自己在 start 目录里敲一遍，不要只看。第三，每敲完一步，对一下讲义里的检查点：终端输出和检查点写的一样，再往下走；不一样，先停在这里找原因，十有八九是目录错了或者少敲了一行。第四，每集末尾有一道留题，先自己想，答案在讲义里，做完可以去评论区对一下。只看不敲，是这套课最容易白学的方式，先把丑话说在前面。
-  scene:
-    type: diagram
-    title: 每集跟做四步
-    subtitle: 只看不敲，是最容易白学的方式
-    rows:
-    - tag: '1'
-      label: 讲义配视频看
-      detail: 每集一份同步讲义，时间戳与视频对齐
-      color: blue
-    - tag: '2'
-      label: 暂停自己敲
-      detail: 在本章 start 目录里敲，不要只看
-      color: green
-    - tag: '3'
-      label: 对检查点
-      detail: 输出不一样就停下找原因，多半是目录错或少敲一行
-      color: orange
-      emphasis: true
-    - tag: '4'
-      label: 做留题对答案
-      detail: 先自己想，答案在讲义，评论区可对
-      color: purple
-    footer: 卡住先看检查点，再看 end 对照，最后才提问
-  handout: 跟做四步：①讲义与视频一起看；②暂停在 start 目录自己敲；③对检查点，输出一致再往下；④做留题，答案在讲义。卡住顺序：检查点 → end 对照 → 提问。
-  checkpoint: 知道跟做四步，并准备好讲义与终端并排。
-- num: 9
-  title: 三种标注 script / replay / live
-  narration: 视频和讲义里会出现三种英文标注，现在一次讲清。script，离线脚本演示：我们自己写一个小函数扮演模型，不联网、不花钱、不要密钥，你在自己电脑上能原样复现，这是全程的主路线。replay，回放：把之前真实调用保存下来的回答放给你看，同样不花钱。live，真实调用：真的去问模型服务，需要你自己的密钥，会花一点钱，所以只在少数地方出现，而且永远是可选项。记住一句话：不花钱的路线能走完全程，想看真实效果再考虑 live。
-  scene:
-    type: diagram
-    title: 三种标注 · 先说清花不花钱
-    subtitle: 不花钱的路线能走完全程，真实调用永远是可选项
-    rows:
-    - tag: script
-      label: 离线脚本演示
-      detail: 自己扮演模型 · 不联网 · 不花钱 · 不要密钥 · 可原样复现
-      color: green
-      emphasis: true
-    - tag: replay
-      label: 回放真实回答
-      detail: 看真实长什么样 · 同样不花钱
-      color: blue
-    - tag: live
-      label: 真实调用（可选）
-      detail: 需要自己的密钥 · 会花一点钱 · 只在少数地方出现
-      color: orange
-    footer: 没密钥、没预算，一样能把 49 集全部跟完
-  handout: script=离线脚本演示（主路线，不联网不花钱不要密钥）；replay=回放保存的真实回答（不花钱）；live=真实调用（需自己密钥、会花钱、永远可选）。离线路线可走完全程。
-  checkpoint: 能说清三种标注哪个花钱、哪个不要密钥。
-- num: 10
-  title: 全程路线图
-  narration: 最后看全程地图，十四章分四个阶段。第一阶段一到四章，看懂循环：从一个搜错的待办清单开始，学会对话、工具请求，最后让模型读完文件再回答。第二阶段五到八章，能改代码：看清每一步、找到真正运行的那行、审批、改代码还能撤销。第三阶段九到十一章，变可靠：跑测试拿证据、写项目约定、搞清模型到底看到了什么。第十二章换一家模型，第十三章打包安装，第十四章毕业项目，让你的助手从空目录交付一个完整清单。每一章都踩在上一章的代码上，所以请按顺序看。
-  scene:
-    type: diagram
-    title: 全程路线图 · 14 章四个阶段
-    subtitle: 每章踩在上一章代码上，请按顺序看
-    rows:
-    - tag: 1–4
-      label: 看懂循环
-      detail: 对话 → 工具请求 → 读完文件再回答
-      color: blue
-    - tag: 5–8
-      label: 能改代码
-      detail: 看清每步 → 定位 → 审批 → 编辑可撤销
-      color: green
-    - tag: 9–11
-      label: 变可靠
-      detail: 测试证据 → 项目约定 → 模型看到了什么
-      color: orange
-    - tag: 12–14
-      label: 交付
-      detail: 换模型 → 打包安装 → 毕业项目
-      color: purple
-      emphasis: true
-    footer: 从搜错的待办清单，到从空目录交付完整清单
-  handout: 路线图四阶段：1–4 看懂循环（对话、工具、Agent Loop）；5–8 能改代码（步进、定位、审批、编辑撤销）；9–11 变可靠（测试、项目约定、上下文）；12–14 交付（换模型、打包安装、毕业项目）。按顺序看。
-- num: 11
-  title: 学习建议
-  narration: 给三条学习建议，都是老生常谈，但真的有用。第一，按顺序，一集一集来，不要跳着看，后面的代码是前面长出来的。第二，动手敲，哪怕敲得慢；敲错了报错，本身就是学习的一部分，视频里我们也会故意试错给你看。第三，卡住的时候先看检查点，再对照 end，最后把报错的最后一行读出来，它通常直接告诉你缺了什么。读不懂报错不可怕，把最后一行抄下来提问，就是很好的提问方式。
-  scene:
-    type: diagram
-    title: 三条学习建议
-    subtitle: 老生常谈，但真的有用
-    rows:
-    - tag: 顺序
-      label: 按顺序不跳集
-      detail: 后面的代码是前面长出来的
-      color: blue
-    - tag: 动手
-      label: 动手敲
-      detail: 敲错报错也是学习，视频里会故意试错
-      color: green
-      emphasis: true
-    - tag: 卡住
-      label: 先看检查点
-      detail: 读报错最后一行，它通常直接说缺什么
-      color: orange
-    footer: 把报错最后一行抄下来，就是很好的提问方式
-  handout: 三条建议：按顺序不跳集；动手敲、容忍报错；卡住先看检查点、再对照 end、读报错最后一行。
 - num: 12
   title: 小结与预告
-  narration: 导读小结三句话。第一，这套课用 Python 从零亲手写一个编程智能体，十四章四十九集，离线路线不花钱能走完全程。第二，基础只要变量、函数、列表字典和终端命令，环境只要 Python 三点一二。第三，每集暂停跟敲、对检查点、做留题。留一道小题给你：现在就打开终端，查一下你的 Python 版本，把结果写下来。下一集正式开工，第一个谜题是：一个已经关闭的任务，为什么还出现在待办清单里？我们下一集见。
+  narration: 导读小结，四问再过一遍。项目是什么：亲手造 Edualc，在实验台 TaskFlow 上从搜错待办清单长到能交付的编程智能体。代码在哪里：仓库克隆下来，taskflow-source 每章 start 跟做、end 对照。讲义在哪里：仓库 docs/handouts，每集一份先开再看。我们如何讲：一节一集、先真跑再重演、讲重点、离线标注、检查点留题、承前启后。留题：查一下你的 Python 版本写下来。下一集进入实验台：已经关闭的任务，为什么还在待办里？
   scene:
     type: summary
     items:
-    - 用 Python 从零亲手写编程智能体，14 章 49 集，离线不花钱走完全程
-    - 基础只要变量/函数/列表字典/终端，环境只要 Python 3.12
-    - 每集暂停跟敲、对检查点、做留题
+    - 项目：造 Edualc，实验台 TaskFlow，14 章成长路线
+    - 代码：克隆仓库，taskflow-source 每章 start/end
+    - 讲义：docs/handouts 每集一份，先开讲义再跟敲
+    - 讲法：一节一集 · 先真跑再重演 · 讲重点 · 检查点留题
     exercise: 现在打开终端，查你的 Python 版本并写下来
     exerciseNote: 显示 3.12.x 就合格 · 答案说明在讲义
-    next: '下一集 1.1：已经关闭的 Login timeout，为什么还在待办里？'
-  handout: 小结三句见画面。留题：查 Python 版本。下一集 1.1 为什么已经关闭的 Login timeout 还在待办里？
+    next: 下一集 1.1：已经关闭的 Login timeout，为什么还在待办里？
+  handout: 四问小结见画面。留题：查 Python 版本。下一集 1.1 为什么已经关闭的 Login timeout 还在待办里？
 exercise:
   question: 打开终端运行 python --version，你的版本是多少？合格吗？
-  answer: 显示 Python 3.12.x 即合格（如 3.12.3、3.12.12）。显示 3.10 或更旧、或找不到命令，去 python.org 装 3.12，Windows 勾选 Add Python to PATH 后重开终端再查。
+  answer: 显示 Python 3.12.x 即合格（如 3.12.3、3.12.12）。显示 3.10 或更旧、或找不到命令，去 python.org 装 3.12，Windows 勾选 Add Python to PATH 后重开终端再查。 找不到 python 时试 python3 --version（macOS/Linux）或 py -3.12 --version（Windows）；3.13+ 也能跟，优先 3.12。
 next_episode: 1.1 为什么已经关闭的 Login timeout 还在待办里？
 continuity:
   project_state: 项目尚未开工：本集讲清成品 Edualc、实验台 TaskFlow 与14章成长路线，观众知道要造什么再进第1章故障现场
   prev_hook: 导读开场（无上一集）：亲手用 Python 做一个 coding agent，这套课怎么学
-  new_concepts: [coding agent, script/replay/live 三种标注, start 跟做起点与 end 对照答案, 同步讲义跟做四步]
-  prereq: [会打开终端, Python 3.12 环境（本集带装）]
+  new_concepts:
+  - 贯穿项目 Edualc 与实验台 TaskFlow
+  - coding agent
+  - script/replay/live 三种标注
+  - start 跟做起点与 end 对照答案
+  - 讲义 docs/handouts 与跟做四步
+  prereq:
+  - 会打开终端
+  - Python 3.12 环境（本集带装）
   next_hook: 1.1 为什么已经关闭的 Login timeout 还在待办里？
+  opening:
+    subject: Edualc
+    scene: 导读/编程智能体
+    question: 项目是什么、代码讲义在哪、如何讲
+project_panorama:
+  final_demo:
+    description: 第4章完成版 Edualc 请求读文件、拿回单后回答标记 amber-kite-47（真实运行输出）
+    segment: 3
+  testbed: 'TaskFlow 任务台：小型待办系统，第一个故障是已关闭的 Login timeout 还在待办名单（Matches: T1 T2 真实输出）'
+  growth_route:
+  - 第1章 故障现场
+  - 第2章 开口说话
+  - 第3-4章 长出手读文件成循环
+  - 第5-7章 成为工具
+  - 第8-9章 动手改代码
+  - 第10-14章 长成成品交付
+intro_briefing:
+  code_where:
+    description: git clone https://github.com/airplanecraft/education-edualc.git，代码在 taskflow-source/chNN/，start 跟做起点、end 对照答案
+    segment: 6
+  handout_where:
+    description: 讲义在仓库 docs/handouts/ 每集一份，先开讲义再看视频、暂停照讲义敲、对检查点、留题答案只在讲义
+    segment: 7
+  project_what: 贯穿项目 Edualc + 实验台 TaskFlow + 成品演示（读文件答 amber-kite-47）+ 14章成长路线
+  how_we_teach:
+    description: 一节一集、先真实运行再重演、讲重点不逐行、离线 script/replay/live 标注、检查点与留题、承前启后开场回收项目进度
+    segment: 8

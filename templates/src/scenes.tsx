@@ -39,9 +39,9 @@ export const SubtitleLayer: React.FC<{seg: Seg; p: number; gap: number; repoFoot
   const t = p * (seg.duration + gap);
   const sub = seg.subs.find((s) => t >= s.start && t < s.end) || seg.subs[seg.subs.length - 1];
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 132, background: 'rgba(0,0,0,0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '14px 120px 10px', boxSizing: 'border-box'}}>
-      <div style={{fontFamily: FONT, fontSize: 46, fontWeight: 700, color: '#fff', textAlign: 'center', lineHeight: 1.35, textShadow: '2px 2px 4px #000'}}>{sub ? sub.text : ''}</div>
-      {repoFooter && <div style={{fontFamily: MONO, fontSize: 25, color: MUT, marginTop: 6}}>代码仓库&nbsp;<span style={{color: GREEN}}>{repoFooter}</span></div>}
+    <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 132, background: 'rgba(0,0,0,0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '10px 120px 8px', boxSizing: 'border-box'}}>
+      <div style={{fontFamily: FONT, fontSize: 44, fontWeight: 700, color: '#fff', textAlign: 'center', lineHeight: 1.3, whiteSpace: 'pre-line', textShadow: '2px 2px 4px #000'}}>{sub ? sub.text : ''}</div>
+      {repoFooter && <div style={{fontFamily: MONO, fontSize: 25, color: '#d6cdb8', marginTop: 4}}>代码仓库&nbsp;<span style={{color: '#7ee2a8'}}>{repoFooter}</span></div>}
     </div>
   );
 };
@@ -55,7 +55,8 @@ const rich = (s: string) => s.split('**').map((x, i) => i % 2 ? <span key={i} st
 export const TitleScene: React.FC<{p: number; scene: any}> = ({p, scene}) => (
   <Wrap><div style={{height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center'}}>
     <div style={{fontSize: 44, color: ORANGE, fontWeight: 700, opacity: fade(p, 0, 0.08)}}>{scene.kicker}</div>
-    <div style={{fontSize: 118, fontWeight: 900, margin: '36px 0', opacity: fade(p, 0.1, 0.25)}}>{scene.headline}</div>
+    {/* 开场大标题自适应字号：按显示宽（CJK=1/ASCII=0.55）收缩，禁止截断溢出（2026-12-25） */}
+    <div style={{fontSize: Math.min(118, Math.floor(1760 / Math.max(1, [...(scene.headline || '')].reduce((a: number, c: string) => a + (c === ' ' ? 0 : c.charCodeAt(0) > 127 ? 1 : 0.55), 0)))), fontWeight: 900, margin: '36px 0', maxWidth: '100%', overflowWrap: 'break-word', lineHeight: 1.25, opacity: fade(p, 0.1, 0.25)}}>{scene.headline}</div>
     {scene.subline && <div style={{fontSize: 46, color: MUT, opacity: fade(p, 0.45, 0.6)}}>{rich(scene.subline)}</div>}
     {scene.footer && <div style={{marginTop: 56, fontSize: 40, background: PANEL, border: `2px solid ${LINE}`, borderRadius: 18, padding: '22px 44px', opacity: fade(p, 0.75, 0.9)}}>{scene.footer}</div>}
   </div></Wrap>
@@ -171,19 +172,19 @@ export const CompareScene: React.FC<{p: number; scene: any}> = ({p, scene}) => {
 
 // scene.type = summary {items:[], exercise, exerciseNote, next}
 export const SummaryScene: React.FC<{p: number; scene: any}> = ({p, scene}) => (
-  <Wrap><div style={{fontSize: 64, fontWeight: 900, marginBottom: 36}}>{scene.heading || '小结'}</div>
+  <Wrap><div style={{fontSize: 52, fontWeight: 900, marginBottom: 20}}>{scene.heading || '小结'}</div>
     {scene.items.map((x: string, i: number) => (
-      <div key={i} style={{display: 'flex', gap: 28, background: PANEL, border: `2px solid ${LINE}`, borderRadius: 18, padding: '26px 38px', marginBottom: 24, opacity: fade(p, 0.05 + i * 0.16, 0.16 + i * 0.16)}}>
-        <div style={{fontSize: 52, fontWeight: 900, color: ORANGE}}>{i + 1}</div>
-        <div style={{fontSize: 43, lineHeight: 1.45}}>{x}</div>
+      <div key={i} style={{display: 'flex', gap: 28, background: PANEL, border: `2px solid ${LINE}`, borderRadius: 18, padding: '16px 32px', marginBottom: 14, opacity: fade(p, 0.05 + i * 0.16, 0.16 + i * 0.16)}}>
+        <div style={{fontSize: 44, fontWeight: 900, color: ORANGE}}>{i + 1}</div>
+        <div style={{fontSize: 38, lineHeight: 1.35}}>{x}</div>
       </div>))}
     {scene.exercise && (
-      <div style={{background: 'rgba(180,83,9,0.10)', border: `2px solid ${ORANGE}`, borderRadius: 18, padding: '26px 38px', opacity: fade(p, 0.55, 0.68)}}>
-        <div style={{fontSize: 44, fontWeight: 700}}>留题：{scene.exercise}</div>
-        {scene.exerciseNote && <div style={{fontSize: 36, color: MUT, marginTop: 10}}>{scene.exerciseNote}</div>}
+      <div style={{background: 'rgba(180,83,9,0.10)', border: `2px solid ${ORANGE}`, borderRadius: 18, padding: '16px 32px', opacity: fade(p, 0.55, 0.68)}}>
+        <div style={{fontSize: 38, fontWeight: 700}}>留题：{scene.exercise}</div>
+        {scene.exerciseNote && <div style={{fontSize: 32, color: MUT, marginTop: 6}}>{scene.exerciseNote}</div>}
       </div>)}
-    {scene.next && <div style={{fontSize: 40, color: BLUE, marginTop: 32, opacity: fade(p, 0.78, 0.9)}}>{scene.next}</div>}
-    {scene.repoLine && <div style={{fontFamily: MONO, fontSize: 30, color: GREEN, marginTop: 28, background: PANEL, border: `2px solid ${LINE}`, borderRadius: 14, padding: '18px 28px', wordBreak: 'break-all', opacity: fade(p, 0.82, 0.94)}}>{scene.repoLine}</div>}
+    {scene.next && <div style={{fontSize: 36, color: BLUE, marginTop: 18, opacity: fade(p, 0.78, 0.9)}}>{scene.next}</div>}
+    {scene.repoLine && <div style={{fontFamily: MONO, fontSize: 28, color: GREEN, marginTop: 16, background: PANEL, border: `2px solid ${LINE}`, borderRadius: 14, padding: '12px 24px', wordBreak: 'break-all', opacity: fade(p, 0.82, 0.94)}}>{scene.repoLine}</div>}
   </Wrap>
 );
 
@@ -202,13 +203,13 @@ export const CoverScene: React.FC<{p: number; scene: any}> = ({scene}) => (
     </div>
     <div style={{display: 'flex', alignItems: 'center', gap: 64, marginTop: 72}}>
       <div style={{flex: 1, minWidth: 0}}>
-        <div style={{fontSize: 152, fontWeight: 900, lineHeight: 1.18, wordBreak: 'break-all'}}>{scene.headline}</div>
+        <div style={{fontSize: (scene.headline || '').length > 10 ? 128 : 152, fontWeight: 900, lineHeight: 1.18, wordBreak: 'break-word'}}>{scene.headline}</div>
         <div style={{width: 180, height: 14, background: ORANGE, borderRadius: 7, margin: '48px 0 40px'}} />
         {scene.subtitle && <div style={{fontSize: 58, fontWeight: 700, color: MUT, lineHeight: 1.35}}>{scene.subtitle}</div>}
       </div>
       {scene.focus && (
         <div style={{width: 420, height: 420, flexShrink: 0, background: PANEL, border: `4px solid ${ORANGE}`, borderRadius: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 36, boxSizing: 'border-box'}}>
-          <div style={{fontFamily: MONO, fontSize: 84, fontWeight: 900, color: ORANGE, lineHeight: 1.25, wordBreak: 'break-all'}}>{scene.focus}</div>
+          <div style={{fontFamily: MONO, fontSize: (scene.focus || '').length > 6 ? 60 : 84, fontWeight: 900, color: ORANGE, lineHeight: 1.25, wordBreak: 'break-all'}}>{scene.focus}</div>
         </div>)}
     </div>
     {/* 右下角避让区：不放任何文字/焦点，给 B站时长角标留空 */}

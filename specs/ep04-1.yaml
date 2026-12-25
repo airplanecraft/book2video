@@ -24,10 +24,18 @@ repo:
   url: https://github.com/airplanecraft/education-edualc.git
   chapter_dir: taskflow-source/ch04
 publish:
-  title: "《从零构建编程智能体》4.1 把第3章留下的回单送回去（试点集）"
-  description: "试点集：模型请求读文件、本地读回送回，append 与 extend。代码仓库 education-edualc，本章 taskflow-source/ch04。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch04/start（起点）与 taskflow-source/ch04/end（对照）。"
-  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch04/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。"
+  title: 《从零构建编程智能体》4.1 把第3章留下的回单送回去（试点集）
+  description: 试点集：模型请求读文件、本地读回送回，append 与 extend。代码仓库 education-edualc，本章 taskflow-source/ch04。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch04/start（起点）与 taskflow-source/ch04/end（对照）。
+  tags:
+  - 编程智能体
+  - coding agent
+  - AI Agent
+  - Python
+  - Claude Code
+  - DeepSeek
+  - 编程入门
+  - 人工智能
+  pinned_comment: 【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch04/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。
 segments:
 - num: 1
   title: 开场钩子
@@ -35,7 +43,7 @@ segments:
   scene:
     type: title
     kicker: 第 4 章 · 智能体循环
-    headline: 谁看见了这段代码？
+    headline: Edualc：谁看见了这段代码？
     subline: 你看见了 · Python 程序拿到了 · **模型没看见**
     footer: 这一集：把回单送回去，给模型第二次说话的机会
   handout: 上一章结束时屏幕上已有搜索函数原文。你看见了，执行读取的 Python 程序也拿到了，但模型上一次说话时文件还没打开，所以它没看见。要让它根据文件内容回答，必须再给它一次说话的机会——这一集把这张「回单」送回去。
@@ -55,8 +63,7 @@ segments:
   handout: 三个目标见集首「本集目标」。跟不上的地方随时暂停，本讲义每一步都有命令和检查点。
 - num: 3
   title: 检查目录
-  narration: 先进入第 4 章的起点目录，运行检查命令。如果终端说找不到 lab.py，先别慌，多半是文件夹进错了，检查一下你现在站在哪一层。这一章我们只改一个文件，就是 edualc 文件夹里的
-    loop.py，其他模块都已经接好了，你不用动。
+  narration: 先进入第 4 章的起点目录，运行检查命令。如果终端说找不到 lab.py，先别慌，多半是文件夹进错了，检查一下你现在站在哪一层。这一章我们只改一个文件，就是 edualc 文件夹里的 loop.py，其他模块都已经接好了，你不用动。
   scene:
     type: terminal
     note: 这一章只改 edualc/loop.py，其他模块已接好
@@ -152,8 +159,7 @@ segments:
   handout: 第一次请求带 system、user 两条消息；assistant 请求读文件排第三；本地回单排第四。盖住回单推不出文件里的短语，所以必须有第二次请求把回单带过去。
 - num: 6
   title: 四行骨架
-  narration: 把整个过程写成代码，骨架只有四行。第一行，调用 reply，拿到模型的第一次回复。第二行，append，把这条回复加进消息列表。第三行，extend，把本地读回来的回单，一条一条追加进去。第四行，再调用一次
-    reply，这一次，模型手里就有文件内容了。注意，只有当第一次回复里确实有工具调用的时候，才走这条路；模型要是直接答完了，就不用绕这一圈。
+  narration: 把整个过程写成代码，骨架只有四行。第一行，调用 reply，拿到模型的第一次回复。第二行，append，把这条回复加进消息列表。第三行，extend，把本地读回来的回单，一条一条追加进去。第四行，再调用一次 reply，这一次，模型手里就有文件内容了。注意，只有当第一次回复里确实有工具调用的时候，才走这条路；模型要是直接答完了，就不用绕这一圈。
   scene:
     type: code
     title: 四行骨架 · 从第一轮走到第二轮
@@ -171,8 +177,7 @@ segments:
   handout: 骨架四行：调用 reply 拿第一次回复 → append 进消息列表 → extend 逐条追加回单 → 再调用 reply。只有第一次回复含工具调用时才走这条路。
 - num: 7
   title: append 和 extend 的区别
-  narration: 这里是最容易错的地方，慢慢讲。append 是把一个东西，整个放进列表尾部。extend 是把一个列表里的成员，逐条追加进去。假设模型一次要求读两个文件，那么正确的结果是：多一条助手消息，再多两条工具消息。如果用
-    append 去加回单，就会把两张回单装进一个内层列表，下一轮程序在该看到一条消息的位置，看到的却是一个列表，当场出错。检查的方法很简单：先数列表长度，再对编号，两个检查，各抓一种错误。
+  narration: 这里是最容易错的地方，慢慢讲。append 是把一个东西，整个放进列表尾部。extend 是把一个列表里的成员，逐条追加进去。假设模型一次要求读两个文件，那么正确的结果是：多一条助手消息，再多两条工具消息。如果用 append 去加回单，就会把两张回单装进一个内层列表，下一轮程序在该看到一条消息的位置，看到的却是一个列表，当场出错。检查的方法很简单：先数列表长度，再对编号，两个检查，各抓一种错误。
   scene:
     type: compare
     left:
@@ -228,8 +233,7 @@ segments:
       c: muted
     notes:
     - 同一套调用约定：练习用脚本，实战换真模型，循环一行不用改
-  handout: ⚠️ 跟做卡点：`ch04/start` 里的 scripted 是未实现空壳，照敲会报 NotImplementedError。先暂停，把下面完整 scripted（与 ch04/end
-    一致）抄进 `edualc/loop.py`，并确认在 `ch04/start` 目录里启动 Python。scripted 与真模型同一套调用约定：第一轮写编号 local-1 的读取请求；第二轮核对角色与编号，对上才找标记，没有回单就报错。
+  handout: ⚠️ 跟做卡点：`ch04/start` 里的 scripted 是未实现空壳，照敲会报 NotImplementedError。先暂停，把下面完整 scripted（与 ch04/end 一致）抄进 `edualc/loop.py`，并确认在 `ch04/start` 目录里启动 Python。scripted 与真模型同一套调用约定：第一轮写编号 local-1 的读取请求；第二轮核对角色与编号，对上才找标记，没有回单就报错。
   mode: script
   checkpoint: loop.py 里 scripted 已是完整实现，不再是空壳。
   code_ref:
@@ -239,8 +243,7 @@ segments:
     - 84
 - num: 9
   title: 亲手走一遍（上）
-  narration: 现在亲手走一遍。打开 Python，逐行输入讲义里的代码。注意看两个数字：模型看见几条消息，文件读了几次。第一次调用 scripted 之后，历史长度还是二。为什么？因为返回一个动作请求，本身不会改动列表，更不会去读文件。把回复
-    append 进去，长度变成三。执行 dispatch 之后，回单在 receipts 这个单独的变量里，原列表还是三条。直到 extend 之后，角色列表的末尾才多出 tool。这时候再叫 scripted，才能拿到那个短语。
+  narration: 现在亲手走一遍。打开 Python，逐行输入讲义里的代码。注意看两个数字：模型看见几条消息，文件读了几次。第一次调用 scripted 之后，历史长度还是二。为什么？因为返回一个动作请求，本身不会改动列表，更不会去读文件。把回复 append 进去，长度变成三。执行 dispatch 之后，回单在 receipts 这个单独的变量里，原列表还是三条。直到 extend 之后，角色列表的末尾才多出 tool。这时候再叫 scripted，才能拿到那个短语。
   scene:
     type: terminal
     sideNote: '离线脚本演示
@@ -308,8 +311,7 @@ segments:
       c: text
     - t: amber-kite-47
       c: yellow
-  handout: 在 ch04/start 目录打开 Python 逐行输入。第一次调用 scripted 后历史长度仍是 2——返回请求不改列表、不读文件。append 后长度 3；dispatch
-    后回单在 receipts 里，原列表仍 3 条；extend 后角色列表末尾多出 tool；再叫 scripted 拿到短语。
+  handout: 在 ch04/start 目录打开 Python 逐行输入。第一次调用 scripted 后历史长度仍是 2——返回请求不改列表、不读文件。append 后长度 3；dispatch 后回单在 receipts 里，原列表仍 3 条；extend 后角色列表末尾多出 tool；再叫 scripted 拿到短语。
   mode: script
   checkpoint: 依次输出 `2 local-1`、`3 local-1`、`['system', 'user', 'assistant', 'tool']`、`amber-kite-47`。
   terminal:
@@ -410,10 +412,7 @@ segments:
     expected_output: 'ValueError: Missing matching receipt.'
   verify:
     workdir: taskflow-source/ch04/end
-    python: "from edualc.chat import build_messages\nfrom edualc.tools import TOOLS, dispatch\nfrom edualc.loop\
-      \ import scripted\nmessages=build_messages(\"Read the marker in line\")\nfirst=scripted(messages,TOOLS);messages.append(first);messages.extend(dispatch(first[\"\
-      tool_calls\"]))\ntry:\n scripted(messages[:-1],TOOLS)\nexcept ValueError as e:\n print(\"ValueError:\"\
-      ,e)"
+    python: "from edualc.chat import build_messages\nfrom edualc.tools import TOOLS, dispatch\nfrom edualc.loop import scripted\nmessages=build_messages(\"Read the marker in line\")\nfirst=scripted(messages,TOOLS);messages.append(first);messages.extend(dispatch(first[\"tool_calls\"]))\ntry:\n scripted(messages[:-1],TOOLS)\nexcept ValueError as e:\n print(\"ValueError:\",e)"
     expect_contains:
     - 'ValueError: Missing matching receipt.'
 - num: 12
@@ -436,6 +435,14 @@ next_episode: 4.2 给每次请求记一轮
 continuity:
   project_state: 试点集：Edualc 已能请求读文件并拿到回单，本集把回单送回模型形成循环（正式顺序在第3章之后）
   prev_hook: 试点集（非正式播出顺序）：第3章留下的工具回单要送回模型
-  new_concepts: [模型请求与本地执行的往返, append 与 extend 的区别, 缺件报错必须停下]
-  prereq: [第3章的工具调用与回单概念（试点跳章，正式生产时按台账补齐前置）]
+  new_concepts:
+  - 模型请求与本地执行的往返
+  - append 与 extend 的区别
+  - 缺件报错必须停下
+  prereq:
+  - 第3章的工具调用与回单概念（试点跳章，正式生产时按台账补齐前置）
   next_hook: 4.2 给每次请求记一轮
+  opening:
+    subject: Edualc
+    scene: 回单/模型
+    question: 谁看见了这段代码

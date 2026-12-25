@@ -359,6 +359,31 @@ def validate(spec):
             if not pw.strip():
                 errs.append('intro_briefing.project_what 缺失（导读四件事之「项目是什么」必填，'
                             '写贯穿项目+实验台+成品演示，细节照 project_panorama）')
+    # 开场标题硬规则（2026-12-25 用户截图指出 1.1 开头费解）：
+    # 开场标题自带主语+场景、禁止截断溢出、开场30秒先交代项目场景再抛问题。
+    opening = cont.get('opening') or {}
+    for k in ('subject', 'scene', 'question'):
+        if not str(opening.get(k) or '').strip():
+            errs.append(f'continuity.opening.{k} 缺失（开场必填主语/场景/问题：谁/什么系统/发生了什么）')
+    if segs:
+        first = segs[0]
+        sc1 = first.get('scene') or {}
+        headline = str(sc1.get('headline') or first.get('title') or '')
+        units = sum(1.0 if ord(c) > 127 else 0.55 for c in headline if c != ' ')
+        if units > 20:
+            errs.append(f'开场标题过长会截断溢出: {headline!r} 显示宽 {units:.1f} 单位 > 20（118px大标题须自带主语且完整显示）')
+        if headline.rstrip().endswith(('…', '...')):
+            errs.append(f'开场标题禁止截断省略: {headline!r}')
+        title_text = headline + str(sc1.get('subline') or '') + str(sc1.get('kicker') or '')
+        for k in ('subject', 'scene'):
+            tokens = [x.strip() for x in str(opening.get(k) or '').split('/') if x.strip()]
+            if tokens and not any(tok in title_text for tok in tokens):
+                errs.append(f'开场标题未自带{k}（{opening.get(k)}）：标题/副题/眉题须出现主语与场景，观众一眼知道谁、什么系统')
+        narr_head = str(first.get('narration') or '')[:180]
+        scene_tokens = [x.strip() for x in str(opening.get('scene') or '').split('/') if x.strip()]
+        subj_tokens = [x.strip() for x in str(opening.get('subject') or '').split('/') if x.strip()]
+        if (scene_tokens or subj_tokens) and not any(tok in narr_head for tok in scene_tokens + subj_tokens):
+            errs.append('开场旁白前180字（约30秒）未交代项目场景/主语：先交代谁在什么系统里发生了什么，再抛问题')
     if segs and not any((x.get('scene') or {}).get('type') == 'summary' for x in segs):
         errs.append('缺 summary 尾卡场景（仓库行自动注入尾卡）')
     # 独立性派发齐全性：acceptance.md 存在且已采用 dispatch-log 时，四角度记录必须齐；
@@ -838,6 +863,13 @@ def cmd_qc(spec, realrun=True, spec_path=None):
                    data.get('repoFooter') or 'data.json 缺 repoFooter，先重跑 build'))
     tail = [x['scene'].get('repoLine', '') for x in data.get('segs', []) if x['scene'].get('type') == 'summary']
     checks.append(('仓库五处·尾卡含仓库行', bool(tail) and repo['url'] in tail[-1] and repo['chapter_dir'] in tail[-1], tail[-1] if tail else '无 summary 尾卡'))
+    # 开场标题溢出数值门：显示宽单位（CJK=1/ASCII=0.55）与模板自适应字号下限
+    first_sc = (spec['segments'][0].get('scene') or {}) if spec.get('segments') else {}
+    hl = str(first_sc.get('headline') or '')
+    units = sum(1.0 if ord(c) > 127 else 0.55 for c in hl if c != ' ')
+    font = min(118, int(1760 / units)) if units else 118
+    checks.append(('开场标题不截断溢出', bool(hl) and units <= 20 and font >= 88,
+                   f'headline {hl!r} 显示宽 {units:.1f} 单位，自适应字号 {font}px（门槛 ≤20 单位/≥88px）'))
     # 字幕与旁白逐条一致 + 字幕数值门（单行≤20 / 单条≤36 / 阅读速度≤8字每秒）。
     # 数值门只在 qc 红线拦截，不进 validate，不阻塞 build（旧集整句字幕预期变红，如实报告）。
     srt_p = out / f"{spec['episode']['id']}.srt"

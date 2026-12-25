@@ -49,7 +49,7 @@ segments:
   scene:
     type: title
     kicker: 第 1 章 · 1.4 章末集
-    headline: 搜到关键词，为什么还列错？
+    headline: TaskFlow 搜到关键词为何列错？
     subline: 标题是一道判断 · 状态是另一道 · **只过一道就收下，名单必错**
     footer: 本集不改代码：先算清判断，再写一份能复查的故障记录
   handout: 上一集已定位：程序只看标题、没看状态。本集不改代码，先算清「标题匹配」与「状态待办」两道判断，再把故障缩小成别人能复查的记录，最后小结第 1 章并预告第 2 章。本集全程离线，不调用任何模型、不需要密钥。
@@ -400,3 +400,7 @@ continuity:
   - 1.3 对照实验结论
   - 1.2 的 demo 运行方式
   next_hook: 2.1 为什么搜 login 会找到已完成的任务？（第2章开始亲手补代码）
+  opening:
+    subject: TaskFlow
+    scene: 待办名单/关键词
+    question: 搜到关键词为什么还列错

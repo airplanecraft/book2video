@@ -26,6 +26,10 @@ continuity:
   - 已按顺序跟做 2.1、2.2，在自己累积的 start 里补好固定版 reply、三行版 dialogue 与 build_messages（全新克隆是空壳，不要从零跳到本集）
   - 站在能同时看到 lab.py 和 edualc/ 的那层运行；书中 ch02/start 即仓库 taskflow-source/ch02/start
   - 能分清 role 与 content、说清四条消息顺序（2.2）；本集回放不需要密钥、不联网
+  opening:
+    subject: Edualc
+    scene: 第一问/模型
+    question: 发出第一问取回正文
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -64,7 +68,7 @@ segments:
   scene:
     type: title
     kicker: 第 2 章 · 2.3 本章最重一集
-    headline: 发出第一问，取回正文
+    headline: Edualc 发出第一问取回正文
     subline: 补三个函数 · 改一行 · **离线回放，不联网**
     footer: 本集只问一轮；追问是下一集的事
   handout: 承接 2.2：`role` 回答「谁说的」、`content` 回答「说了什么」，`build_messages` 已把 system 规则与首问排成两条，并预演首答、追问接在后面的四条顺序，但消息尚未送出。本集补 `make_payload`、`read_reply`，把 2.1 的固定版 `reply` 改走网关，再把 `dialogue` 改一行，用离线回放发出第一问并取回正文。回放读的是存档录制，不联网、不花钱、不需要密钥；现场调用只讲规则。路径映射：书中 `ch02/start` 就是 git 仓库的 `taskflow-source/ch02/start`，所有命令都在能看到 `lab.py` 和 `edualc/` 的那层运行。

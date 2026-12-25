@@ -28,6 +28,9 @@ continuity:               # 必填，承前启后（照 episodes/continuity.md �
   prereq: [看本集前必须已会什么，须在前面集数出现过]  # 非空列表
   next_hook: 本集结尾抛给下一集的问题（须与下一集 prev_hook 对上）
   project_state: 本集贯穿项目长到哪一步（一句话，如「Edualc 能带历史追问，但还读不到本机文件」；开场须回收项目进度，照 course.yaml project.growth_line 填）
+  opening: {subject: 主语（谁/什么，如 TaskFlow 任务）, scene: 场景（什么系统/在哪，如 待办清单）, question: 本集问题}
+  # 开场硬规则：段1大标题自带主语+场景（标题/副题/眉题须出现）、显示宽≤20单位禁止截断溢出
+  # （模板自适应字号、qc 数值门）；旁白前180字约30秒先交代项目场景再抛问题
 project_panorama:         # 导读集（section 0/章=导读）必填，贯穿项目全景；正文集不写
   final_demo: {description: 成品演示什么, segment: 段号}   # 该段须配 verify 真跑或 terminal.expected_output，真实输出不口头描述
   testbed: 实验台是什么、为什么用它（照 course.yaml project.testbed）

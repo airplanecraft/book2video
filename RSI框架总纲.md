@@ -127,6 +127,7 @@
 | 讲义 | 与视频同步的 Markdown：完整可复制代码（仓库原文）+ 检查点 + 留题答案（答案只进讲义不进画面） |
 | 仓库五处必带 | 讲义头部（clone 地址+本章 start/end 路径）/ 视频底部常驻 footer / summary 尾卡大字（仓库+`docs/handouts/<ep>.md`）/ 简介完整 clone 地址+本章目录+讲义直达链接 / 置顶评论完整地址+本章目录+讲义直达链接；validate/qc 自动查，缺一不过 |
 | 衔接五字段 | spec 必填 continuity：prev_hook / new_concepts / prereq / next_hook / project_state（本集贯穿项目长到哪一步），照台账填，validate 查非空；开场回收上集钩子与项目进度，结尾抛下集问题 |
+| 开场标题 | 每集段1大标题自带主语+场景（谁/什么系统/发生了什么，continuity.opening 必填 subject/scene/question），显示宽≤20单位、模板自适应字号禁止截断溢出（qc 数值门）；开场30秒先交代项目场景再抛问题；学生验收查开场能否复述本集问题（不能=P0） |
 | 导读四件事+项目全景 | 导读集必填 intro_briefing 四件事（①代码在哪里：仓库地址+start/end 目录 ②讲义在哪里：docs/handouts 路径+怎么用 ③项目是什么 ④我们如何讲：一节一集/先真实运行再重演/讲重点不逐行/script·replay·live/检查点留题/承前启后）+ project_panorama 三段（成品演示真实输出/实验台/章节成长路线，照 course.yaml project）；validate 四项缺一报错，学生验收查四问能答（答不出 P0） |
 | 演示标注 | script / replay / live 写进 spec 并显示在画面与讲义；离线明示，不冒充真实调用；用工具外壳+后端时如实标注后端 |
 | 代码讲解 | 讲重点、解释重点：决定行为的关键行讲透为什么，支撑代码讲作用；不逐文件逐行讲，完整代码放讲义并标仓库路径 |

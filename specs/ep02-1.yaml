@@ -30,6 +30,10 @@ continuity:
   - 能在终端进入仓库 taskflow-source/ch02/start 并运行 python 命令（Python 前缀沿用第1章选择）
   - 读懂基本 Python：函数定义、return、input/print、只装一个元素的列表 [question]
   - 知道 JSON 是键值嵌套结构，能顺着 request/response 的字段往下找值；本集离线，不需要 API 密钥
+  opening:
+    subject: Edualc
+    scene: TaskFlow/login
+    question: 搜 login 为什么找到已完成任务
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -68,7 +72,7 @@ segments:
   scene:
     type: title
     kicker: 第 2 章 · 2.1 两轮对话
-    headline: 搜 login，为什么找到已完成的 T1？
+    headline: Edualc 搜 login 找到已完成 T1？
     subline: 先读录制 · 再补清单 2.1 · **本集不联网、不花钱**
     footer: demo 是录制回放，固定答复是本地程序，都不是实时模型回答
   handout: 上一章搜 login 列出了已完成的 T1 与待办的 T2。上一集（1.4）结尾预告：下一章亲手把问题送给 DeepSeek，再追问一次，看看模型能不能说出本机文件名。本集先不真送，先提出新问题「发出去的请求到底长什么样」，打开录制的第一轮 request 看清结构；追问「其中哪项该留在待办清单里」没有任务编号，最后要打开第二个请求看状态从哪里来。本集先读随书录制（回放），再补清单 2.1 两个函数；全程离线，不需要密钥。

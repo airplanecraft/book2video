@@ -11,6 +11,7 @@ episode:
   - 说清三张任务卡按约定该挑哪张，并写下自己的答案和程序对照
   - 分清「只问症状」和「拿本机证据」的区别，知道大语言模型答复的边界
   - 搞懂编程助手、工具、替身模型三个词，知道本章为什么不用账号和密钥
+  redo_opening: 需改开场（2026-12-25用户截图：大标题截断且没主语；标题已改带TaskFlow主语，旁白开场须先交代TaskFlow待办场景再抛问题，重渲前改旁白）
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -24,10 +25,18 @@ repo:
   url: https://github.com/airplanecraft/education-edualc.git
   chapter_dir: taskflow-source/ch01
 publish:
-  title: "《从零构建编程智能体》1.1 为什么已经关闭的 Login timeout 还在待办里？"
-  description: "三张任务卡纸面推演，分清只问症状与拿本机证据。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep01-1.md，完整代码、检查点、留题答案都在里面。"
-  tags: [编程智能体, coding agent, AI Agent, Python, Claude Code, DeepSeek, 编程入门, 人工智能]
-  pinned_comment: "【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep01-1.md，先打开讲义再跟敲。"
+  title: 《从零构建编程智能体》1.1 为什么已经关闭的 Login timeout 还在待办里？
+  description: 三张任务卡纸面推演，分清只问症状与拿本机证据。代码仓库 education-edualc，本章 taskflow-source/ch01。 代码仓库：git clone https://github.com/airplanecraft/education-edualc.git 本章 taskflow-source/ch01/start（起点）与 taskflow-source/ch01/end（对照）。 同步讲义在仓库 docs/handouts/ep01-1.md，完整代码、检查点、留题答案都在里面。
+  tags:
+  - 编程智能体
+  - coding agent
+  - AI Agent
+  - Python
+  - Claude Code
+  - DeepSeek
+  - 编程入门
+  - 人工智能
+  pinned_comment: 【代码仓库】git clone https://github.com/airplanecraft/education-edualc.git 本章代码在 taskflow-source/ch01/ 下，start 是跟做起点、end 是对照答案。每集先暂停跟敲再往下看，卡住先对同步讲义的检查点。 同步讲义：仓库 docs/handouts/ep01-1.md，先打开讲义再跟敲。
 cover:
   series: 从零构建编程智能体
   episodeLabel: 第1章 1.1
@@ -41,7 +50,7 @@ segments:
   scene:
     type: title
     kicker: 第 1 章 · 第一次相遇
-    headline: 已关闭，为什么还在待办里？
+    headline: TaskFlow 已关闭任务为何还在待办？
     subline: 昨天关掉的 Login timeout · 今天搜 login 又出现了
     footer: 先亲手挑一遍，再和程序的选择对照
   handout: 昨天关闭的登录超时任务，今天搜 `login` 又出现在待办里。本集先当值班同事亲手挑卡，再与程序的选择对照。这个「对不上」是全课起点。
@@ -67,23 +76,23 @@ segments:
     title: 三张任务卡 · 先看清标题和状态
     fontSize: 42
     lines:
-    - t: '编号   标题              状态'
-      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
+    - t: 编号   标题              状态
+      transform: comment
       c: muted
-    - t: 'T1     Login timeout     done（已完成）'
-      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
+    - t: T1     Login timeout     done（已完成）
+      transform: comment
       c: red
       note: ← 标题有 login
-    - t: 'T2     Login button      open（待办）'
-      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
+    - t: T2     Login button      open（待办）
+      transform: comment
       c: green
       note: ← 标题也有 login
-    - t: 'T3     Export report     open（待办）'
-      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
+    - t: T3     Export report     open（待办）
+      transform: comment
       note: ← 标题没有 login
     - t: ''
     - t: '# 两个区别：标题含不含 login，状态是不是 done'
-      transform: comment  # 任务卡示意表，由 tasks.json 原文改写排版，非仓库逐字行
+      transform: comment
       c: yellow
     notes:
     - T1、T2 标题都含 login；只有 T1 是已完成 done
@@ -196,11 +205,11 @@ segments:
     title: 现场对话卡 · 真实调用回放（2026-12-22）
     fontSize: 40
     lines:
-    - t: '问：T1 Login timeout is done.'
+    - t: 问：T1 Login timeout is done.
     - t: '    T2 Login button is open.'
     - t: '    Both match login. Why?'
     - t: ''
-    - t: '答：the search matches on shared'
+    - t: 答：the search matches on shared
       c: blue
     - t: '    keywords/tags, not on task status'
       c: blue
@@ -304,7 +313,7 @@ segments:
     - 编程助手让模型请本机程序用工具查文件；先用替身离线排练
     exercise: 改搜 export，按约定该留哪张？为什么？
     exerciseNote: 答案在讲义里 · 做完在评论区对一下
-    next: '下一集 1.2：在自己的电脑上搜一次 login'
+    next: 下一集 1.2：在自己的电脑上搜一次 login
   handout: 小结三句见画面。留题答案见集末。下一集 1.2 在自己的电脑上搜一次 login。
 exercise:
   question: 如果改搜 export，按搜索约定该把哪张卡交给同事？为什么 T1、T2 不入选？
@@ -313,6 +322,15 @@ next_episode: 1.2 在自己的电脑上搜一次 login
 continuity:
   project_state: Edualc 还不存在：先在实验台 TaskFlow 发现已关闭的 Login timeout 还在待办名单，学会只问症状与拿本机证据的区别
   prev_hook: 导读预告的问题：已关闭的 Login timeout 为什么还在待办名单里
-  new_concepts: [搜索约定两条件（标题匹配+状态待办）, 编程助手/工具/替身模型, 只问症状与拿本机证据的区别]
-  prereq: [导读的环境与仓库克隆, 知道 start/end 是什么]
+  new_concepts:
+  - 搜索约定两条件（标题匹配+状态待办）
+  - 编程助手/工具/替身模型
+  - 只问症状与拿本机证据的区别
+  prereq:
+  - 导读的环境与仓库克隆
+  - 知道 start/end 是什么
   next_hook: '1.2 在自己的电脑上搜一次 login，亲手复现 Matches: T1 T2'
+  opening:
+    subject: TaskFlow/任务
+    scene: 待办清单/待办
+    question: 已关闭的任务为什么还在待办里

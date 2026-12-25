@@ -6,7 +6,7 @@
 | 集号 | 小节 | 标题 | 源稿位置 | 状态 |
 |---|---|---|---|---|
 | ep00 | 导读 | 这套课讲什么、怎么跟做、装环境 | 无源稿，agent 按全书结构写稿，用户审 | 📤 已发布 AgentCoding BV131SYzsEP6（2026-12-25 11:17:25，合集《从零构建编程智能体》ID 9893082 第1/10，置顶已确认；旧BV1FMSezzEaJ/BV1jiSYzhEt9作废）；⚠️需重做加项目全景段（2026-12-25用户指出导读没讲贯穿项目Edualc+TaskFlow，按四问骨架重做中，不投稿等确认替换） |
-| ep01-1 | 1.1 | 为什么已经关闭的 Login timeout 还在待办里？ | `taskflow/chapters/01-first/zh/chapter.md` 第1行起 | 📤 已发布 AgentCoding BV1t3SYzmEum（2026-12-25 11:21:50，合集第2/10，置顶已确认；旧BV1UNSbzKELK已删除作废） |
+| ep01-1 | 1.1 | 为什么已经关闭的 Login timeout 还在待办里？ | `taskflow/chapters/01-first/zh/chapter.md` 第1行起 | 📤 已发布 AgentCoding BV1t3SYzmEum（2026-12-25 11:21:50，合集第2/10，置顶已确认；旧BV1UNSbzKELK已删除作废） | ⚠️需改开场（标题已补TaskFlow主语，旁白开场须点名场景后重渲）
 | ep01-2 | 1.2 | 在自己的电脑上搜一次 login | `taskflow/chapters/01-first/zh/chapter.md` 第29行起 | 📤 已发布 AgentCoding BV1U3SYzmEn8（2026-12-25 11:24:57，合集第3/10，置顶已确认；旧BV1C5SbzFEJr已删除作废） |
 | ep01-3 | 1.3 | 让助手找出决定名单的那一行 | `taskflow/chapters/01-first/zh/chapter.md` 第123行起 | 📤 已发布 AgentCoding BV11jSYz5ESo（2026-12-25 11:29:31，合集第4/10，置顶已确认；旧BV1WGSbzhEEP已删除作废） |
 | ep01-4 | 1.4 | 为什么搜到了关键词，仍然列错了任务？ | `taskflow/chapters/01-first/zh/chapter.md` 第173行起 | 📤 已发布 AgentCoding BV1x5SYz1Et5（2026-12-25 11:32:20，合集第5/10，置顶已确认；旧BV1kjSbzZE5j已删除作废） |

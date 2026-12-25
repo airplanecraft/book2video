@@ -25,6 +25,10 @@ continuity:
   - 列表别名、list() 浅拷贝（新列表、旧字典）与逐条新建字典留底的区别
   - 输入用量账：55 是两轮输入之差、123 是两次实际输入之和，首答回送又占输入的一部分
   next_hook: 2.5《模型能说出本机文件名吗？》——本集证明历史是我们亲手写进请求才存在的；反过来，没写进请求的东西，模型那边有没有？下一集切回你补过的 start，做 name-a / name-b 对照实验，只看待发请求里到底有什么。先猜：文件名从没写进请求，它能说出来吗？
+  opening:
+    subject: Edualc
+    scene: 追问/首答
+    question: 追问「其中」指谁
 voice:
   id: avocado_v2:MAI_03_zh_cn_033d776d
   language: zh
@@ -63,7 +67,7 @@ segments:
   scene:
     type: title
     kicker: 第 2 章 · 2.4 两次请求
-    headline: 追问只写「其中」，它指谁？
+    headline: Edualc 追问「其中」指谁？
     subline: 首答存进 first · 原样追加 · **再问第二次**
     footer: 本集回放本地存档：不联网、不花钱、不需要密钥
   handout: 承接 2.3：上一集 dialogue 还是三行版、只问一轮，打印完首答就结束，首答没有被存下来。本集用清单 2.6 整体替换它：首答存进 `first`、打印、原样以 assistant 身份追加，再追加追问并发出第二次请求。随后跑本章自查、做列表别名练习、算费用。本集演示为 replay（读本地录制存档逐项比对），不是 live 真实调用。
